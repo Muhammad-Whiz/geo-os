@@ -1,4 +1,7 @@
 import { getDb } from '@/lib/db'
+import type { PrismaClient } from '@prisma/client'
+
+type TransactionClient = Parameters<Parameters<PrismaClient['$transaction']>[0]>[0]
 
 // Runtime DDL guard for production Postgres: idempotent CREATE TABLE IF NOT
 // EXISTS for every model in prisma/schema.prisma, so the very first request
@@ -312,15 +315,71 @@ const INDEXES: string[] = [
   `CREATE UNIQUE INDEX IF NOT EXISTS "Camera_streamKey_key" ON "Camera"("streamKey")`,
 ]
 
+// Application-specific advisory lock key (arbitrary constant, stable across
+// deploys). Serializes schema provisioning between concurrent serverless
+// instances so their CREATE TABLE/INDEX statements cannot dead-lock against
+// each other on the Postgres catalog.
+const SCHEMA_LOCK_KEY = 726101
+
+type SchemaProbe = { tables_ok: boolean; cam_cols_ok: boolean; conn_cols_ok: boolean }
+
+async function schemaComplete(client: PrismaClient | TransactionClient): Promise<boolean> {
+  // Single catalog round trip, no locks taken: present means present.
+  const rows = await client.$queryRawUnsafe<SchemaProbe[]>(`SELECT
+    (to_regclass('public."User"') IS NOT NULL
+     AND to_regclass('public."LoginEvent"') IS NOT NULL
+     AND to_regclass('public."Campus"') IS NOT NULL
+     AND to_regclass('public."Building"') IS NOT NULL
+     AND to_regclass('public."Floor"') IS NOT NULL
+     AND to_regclass('public."Camera"') IS NOT NULL
+     AND to_regclass('public."CameraGroup"') IS NOT NULL
+     AND to_regclass('public."CameraGroupMember"') IS NOT NULL
+     AND to_regclass('public."NvrDevice"') IS NOT NULL
+     AND to_regclass('public."Credential"') IS NOT NULL
+     AND to_regclass('public."Connector"') IS NOT NULL
+     AND to_regclass('public."IntegrationConfig"') IS NOT NULL
+     AND to_regclass('public."Incident"') IS NOT NULL
+     AND to_regclass('public."IncidentNote"') IS NOT NULL
+     AND to_regclass('public."FootageRequest"') IS NOT NULL
+     AND to_regclass('public."ExportJob"') IS NOT NULL
+     AND to_regclass('public."MaintenanceRecord"') IS NOT NULL
+     AND to_regclass('public."AuditLog"') IS NOT NULL
+     AND to_regclass('public."Notification"') IS NOT NULL
+     AND to_regclass('public."SystemSetting"') IS NOT NULL
+    ) AS tables_ok,
+    EXISTS (SELECT 1 FROM information_schema.columns WHERE table_schema = 'public' AND table_name = 'Camera' AND column_name = 'streamKey') AS cam_cols_ok,
+    EXISTS (SELECT 1 FROM information_schema.columns WHERE table_schema = 'public' AND table_name = 'Connector' AND column_name = 'mediaKey') AS conn_cols_ok`)
+  const probe = rows[0]
+  if (!probe) return false
+  return Boolean(probe.tables_ok && probe.cam_cols_ok && probe.conn_cols_ok)
+}
+
 async function runDdl(): Promise<void> {
   const url = process.env.DATABASE_URL ?? ''
   if (url.startsWith('file:')) return // sqlite sandbox: schema comes from db:push
   const db = getDb()
-  for (const stmt of TABLES) await db.$queryRawUnsafe(stmt)
-  for (const stmt of INDEXES) await db.$queryRawUnsafe(stmt)
-  for (const stmt of COLUMN_ALTERS) {
-    try { await db.$queryRawUnsafe(stmt) } catch { /* duplicate column on sqlite-flavored runs */ }
-  }
+  // Fast path: steady-state cold starts pay one catalog query, zero DDL.
+  if (await schemaComplete(db)) return
+  // Slow path (fresh or upgraded schema): take a transaction-scoped advisory
+  // lock so only ONE instance provisions at a time; every statement below is
+  // IF NOT EXISTS idempotent, so late runners are cheap no-ops. lock_timeout
+  // plus the transaction timeout bound the wait: no request can wedge forever
+  // on catalog locks (this exact hang took down the first 2026-12-02 deploy).
+  await db.$transaction(
+    async (tx) => {
+      await tx.$queryRawUnsafe(`SELECT pg_advisory_xact_lock(${SCHEMA_LOCK_KEY})`)
+      await tx.$queryRawUnsafe(`SET LOCAL lock_timeout = '20s'`)
+      if (!(await schemaComplete(tx))) {
+        // Order matters: column additions must land BEFORE indexes that
+        // reference those columns (Camera_streamKey_key needs
+        // Camera."streamKey"), otherwise the guard fails with 42703.
+        for (const stmt of TABLES) await tx.$queryRawUnsafe(stmt)
+        for (const stmt of COLUMN_ALTERS) await tx.$queryRawUnsafe(stmt)
+        for (const stmt of INDEXES) await tx.$queryRawUnsafe(stmt)
+      }
+    },
+    { timeout: 45000, maxWait: 15000 },
+  )
 }
 
 export function ensureSchema(): Promise<void> {

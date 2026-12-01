@@ -22,10 +22,15 @@ export function SignInScreen({ institution }: { institution: string | null }) {
       const res = await signIn('credentials', { email, password, redirect: false })
       if (!res || res.error) {
         setError('Invalid email or password, or the account is suspended.')
+        setBusy(false)
+        return
       }
+      // Hard navigation on success: the session cookie is set at this point, so
+      // a full load deterministically lands in the app without depending on the
+      // SessionProvider refetch timing (which visibly stalled once in practice).
+      window.location.replace('/')
     } catch (err) {
       setError(err instanceof Error ? err.message : String(err))
-    } finally {
       setBusy(false)
     }
   }

@@ -19,16 +19,40 @@ export function getDb(): PrismaClient {
 }
 
 // Proxy so `db.camera.findMany()` style access works while keeping the
-// connection strictly lazy, and so production DDL (db-bootstrap) runs before
-// the first query of each cold instance.
+// connection strictly lazy, and so the production DDL guard (db-bootstrap)
+// runs before the first query of each cold instance.
+//
+// CRITICAL (fixed after the Connector table never got created in prod):
+// model access is `db.connector.findMany()`. `db.connector` is a delegate
+// OBJECT, not a function, so wrapping only function properties silently
+// skipped ensureSchema() for every model operation. Both layers are wrapped
+// now: top-level functions ($queryRaw, $transaction, ...) and every method
+// of every model delegate.
 import { ensureSchema } from '@/lib/db-bootstrap'
+
+type UnknownRecord = Record<string | symbol, unknown>
+
+function wrapSchemaReady<T extends UnknownRecord>(target: T, thisArg: object): T {
+  return new Proxy(target, {
+    get(_t, method) {
+      const fn = target[method]
+      if (typeof fn === 'function') {
+        return (...args: unknown[]) => ensureSchema().then(() => fn.apply(thisArg, args))
+      }
+      return fn
+    },
+  })
+}
 
 export const db = new Proxy({} as PrismaClient, {
   get(_t, prop) {
-    const client = getDb() as unknown as Record<string | symbol, unknown>
+    const client = getDb() as unknown as UnknownRecord
     const value = client[prop]
     if (typeof value === 'function') {
-      return (...args: unknown[]) => ensureSchema().then(() => value.apply(client, args))
+      return (...args: unknown[]) => ensureSchema().then(() => (value as (...a: unknown[]) => unknown).apply(client, args))
+    }
+    if (value && typeof value === 'object') {
+      return wrapSchemaReady(value as UnknownRecord, client)
     }
     return value
   },

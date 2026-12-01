@@ -48,3 +48,14 @@ APP_ENCRYPTION_KEY=(in COC-SECRETS.local.md; prod Vercel value must match if cre
 - Owner sheet photo kept untracked at agent-ctx/owner-campus-photo.jpeg. The sheet mailbox (Pinehills.admin@gmail.com) is noted on the NVR records; its password is NOT stored in the portal.
 - Sheet passwords are factory/weak (hik12345 on both NVRs): recommend rotating them on the devices and updating the vault entries in Infrastructure afterwards.
 - Still needed from the owner: campus layout or plan for the 3D map, per-camera inventory (channels come from the NVRs once a gateway is connected), and the network path decision (mini PC/Pi connector, or WireGuard/Tailscale VPN).
+
+## 2026-12-02 session (deploy fixes, all verified on production)
+- Deployed the connector-era single-page portal to production (aliases: caught-on-camera-iota.vercel.app, caught-on-camera-muhammad-whiz-s-projects.vercel.app).
+- BUG 1 (critical): src/lib/db.ts proxy only wrapped FUNCTION properties with ensureSchema, so db.connector.findMany() style MODEL access skipped the runtime DDL guard entirely; the new Connector table never got created in prod. Fixed: both layers proxied now (top-level functions and every method of every model delegate).
+- BUG 2 (critical): db-bootstrap ran CREATE INDEX on Camera."streamKey" BEFORE the ALTER adding the column -> 42703 poisoned every query. Fixed: order is now TABLES -> COLUMN_ALTERS -> INDEXES.
+- BUG 3 (critical): concurrent serverless cold starts raced the DDL guard and wedged on Postgres catalog locks (/api/setup hung 45s+). Fixed: schemaComplete() fast probe (one catalog query, steady-state cold starts skip DDL), then a single $transaction holding pg_advisory_xact_lock(726101) with SET LOCAL lock_timeout='20s' and transaction timeout 45s. Verified: 3 concurrent /api/setup -> all 200 in ~5s.
+- BUG 4: sign-in success never navigated (stuck on sign-in screen). Fixed: window.location.replace('/') after a successful credentials signIn.
+- NVR credentials sealed on production for Pine Hills NVR 1 + NVR 2 (admin / factory password from the device sheet, via PUT /api/nvrs/:id/credentials). Biometric intentionally has none.
+- Connector record exists on production in WAITING status (issued during package download test). Rotate the token from the Connector page before giving the package to the campus PC so no earlier-issued token stays valid.
+- Production admin login verified working: admin@caughtoncamera.test with the 2IjB... password noted in the previous session summary (COC-SECRETS.local.md was lost in the recycle; rotate this password from Settings soon).
+- Still lost after recycle: GitHub PAT (repo private, push pending), COC-SECRETS.local.md values (Supabase db password, Vercel/GitHub tokens). Vercel token was re-issued by the owner in chat on 2026-12-02.
