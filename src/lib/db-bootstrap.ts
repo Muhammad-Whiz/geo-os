@@ -84,6 +84,8 @@ const TABLES: string[] = [
     "ip" TEXT,
     "port" INTEGER,
     "protocol" TEXT,
+    "channel" INTEGER,
+    "streamKey" TEXT,
     "streamPath" TEXT,
     "hasCredentials" BOOLEAN NOT NULL DEFAULT false,
     "mapX" DOUBLE PRECISION,
@@ -134,6 +136,21 @@ const TABLES: string[] = [
     "cipherText" TEXT NOT NULL,
     "iv" TEXT NOT NULL,
     "tag" TEXT NOT NULL,
+    "updatedAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP
+  )`,
+  `CREATE TABLE IF NOT EXISTS "Connector" (
+    "id" TEXT PRIMARY KEY,
+    "name" TEXT NOT NULL UNIQUE,
+    "tokenHash" TEXT NOT NULL UNIQUE,
+    "hostname" TEXT,
+    "version" TEXT,
+    "status" TEXT NOT NULL DEFAULT 'pending',
+    "tunnelUrl" TEXT,
+    "lanUrl" TEXT,
+    "mediaKey" TEXT,
+    "lastSeenAt" TIMESTAMP(3),
+    "lastError" TEXT,
+    "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
     "updatedAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP
   )`,
   `CREATE TABLE IF NOT EXISTS "IntegrationConfig" (
@@ -256,6 +273,14 @@ const TABLES: string[] = [
   )`,
 ]
 
+const COLUMN_ALTERS: string[] = [
+  // Idempotent column additions for pre-existing installs (ADD COLUMN IF NOT
+  // EXISTS is Postgres-only; the sqlite sandbox uses db push instead).
+  `ALTER TABLE "Camera" ADD COLUMN IF NOT EXISTS "channel" INTEGER`,
+  `ALTER TABLE "Camera" ADD COLUMN IF NOT EXISTS "streamKey" TEXT`,
+  `ALTER TABLE "Connector" ADD COLUMN IF NOT EXISTS "mediaKey" TEXT`,
+]
+
 const INDEXES: string[] = [
   `CREATE INDEX IF NOT EXISTS "LoginEvent_createdAt_idx" ON "LoginEvent"("createdAt")`,
   `CREATE INDEX IF NOT EXISTS "LoginEvent_email_idx" ON "LoginEvent"("email")`,
@@ -284,6 +309,7 @@ const INDEXES: string[] = [
   `CREATE INDEX IF NOT EXISTS "AuditLog_userId_idx" ON "AuditLog"("userId")`,
   `CREATE INDEX IF NOT EXISTS "Notification_userId_readAt_idx" ON "Notification"("userId", "readAt")`,
   `CREATE INDEX IF NOT EXISTS "Notification_createdAt_idx" ON "Notification"("createdAt")`,
+  `CREATE UNIQUE INDEX IF NOT EXISTS "Camera_streamKey_key" ON "Camera"("streamKey")`,
 ]
 
 async function runDdl(): Promise<void> {
@@ -292,6 +318,9 @@ async function runDdl(): Promise<void> {
   const db = getDb()
   for (const stmt of TABLES) await db.$queryRawUnsafe(stmt)
   for (const stmt of INDEXES) await db.$queryRawUnsafe(stmt)
+  for (const stmt of COLUMN_ALTERS) {
+    try { await db.$queryRawUnsafe(stmt) } catch { /* duplicate column on sqlite-flavored runs */ }
+  }
 }
 
 export function ensureSchema(): Promise<void> {

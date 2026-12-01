@@ -1,0 +1,99 @@
+// Shared client types for the connector session payload returned by
+// GET /api/connector/session. One request feeds the whole UI.
+
+export interface SessionCamera {
+  id: string
+  code: string
+  name: string
+  status: string
+  integrationStatus: string
+  integrationError: string | null
+  lastSeenAt: string | null
+  channel: number | null
+  streamKey: string | null
+  category: string
+  locationNote: string | null
+  room: string | null
+  nvr: { id: string; name: string; status: string } | null
+  building: { id: string; name: string; code: string } | null
+  playable: boolean
+}
+
+export interface SessionConnector {
+  id: string
+  name: string
+  status: string
+  tunnelUrl: string | null
+  lanUrl: string | null
+  mediaKey?: string
+  hostname: string | null
+  version: string | null
+  lastSeenAt: string | null
+  lastError: string | null
+}
+
+export interface SessionNvr {
+  id: string
+  name: string
+  status: string
+  ip: string | null
+  channels: number | null
+  manufacturer: string | null
+  deviceType: string
+  hasCredentials: boolean
+}
+
+export interface WallData {
+  user: { id: string; name: string; email: string; role: string; canManage: boolean; canManageCameras: boolean }
+  connector: SessionConnector | null
+  connectors: SessionConnector[]
+  nvrs: SessionNvr[]
+  cameras: SessionCamera[]
+  serverTime: string
+}
+
+export interface RecordingFile {
+  name: string
+  size: number
+  mtime: number
+  url: string
+}
+
+// Build a playable HLS URL for a camera through the connector tunnel.
+export function hlsUrl(connector: SessionConnector | null, camera: SessionCamera): string | null {
+  if (!connector?.tunnelUrl || !connector.mediaKey || !camera.streamKey) return null
+  const base = connector.tunnelUrl.replace(/\/+$/, '')
+  return `${base}/api/stream.m3u8?src=${encodeURIComponent(camera.streamKey)}&k=${encodeURIComponent(connector.mediaKey)}`
+}
+
+export function recordingUrl(connector: SessionConnector | null, camera: SessionCamera, file: RecordingFile): string | null {
+  if (!connector?.tunnelUrl || !connector.mediaKey) return null
+  const base = connector.tunnelUrl.replace(/\/+$/, '')
+  return `${base}${file.url}?k=${encodeURIComponent(connector.mediaKey)}`
+}
+
+export function liveClipUrl(connector: SessionConnector | null, camera: SessionCamera, seconds: number): string | null {
+  if (!connector?.tunnelUrl || !connector.mediaKey || !camera.streamKey) return null
+  const base = connector.tunnelUrl.replace(/\/+$/, '')
+  return `${base}/api/stream.mp4?src=${encodeURIComponent(camera.streamKey)}&duration=${seconds}&k=${encodeURIComponent(connector.mediaKey)}`
+}
+
+export function formatBytes(bytes: number): string {
+  if (bytes < 1024) return `${bytes} B`
+  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`
+  if (bytes < 1024 * 1024 * 1024) return `${(bytes / (1024 * 1024)).toFixed(1)} MB`
+  return `${(bytes / (1024 * 1024 * 1024)).toFixed(2)} GB`
+}
+
+export function timeAgo(iso: string | null): string {
+  if (!iso) return 'never'
+  const diff = Date.now() - new Date(iso).getTime()
+  const s = Math.floor(diff / 1000)
+  if (s < 10) return 'just now'
+  if (s < 60) return `${s}s ago`
+  const m = Math.floor(s / 60)
+  if (m < 60) return `${m}m ago`
+  const h = Math.floor(m / 60)
+  if (h < 24) return `${h}h ago`
+  return `${Math.floor(h / 24)}d ago`
+}
