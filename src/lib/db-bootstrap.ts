@@ -274,6 +274,15 @@ const TABLES: string[] = [
     "updatedBy" TEXT,
     "updatedAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP
   )`,
+  `CREATE TABLE IF NOT EXISTS "DetectionEvent" (
+    "id" TEXT PRIMARY KEY,
+    "cameraId" TEXT REFERENCES "Camera"("id") ON DELETE SET NULL,
+    "streamKey" TEXT,
+    "kind" TEXT NOT NULL,
+    "count" INTEGER NOT NULL DEFAULT 1,
+    "occurredAt" TIMESTAMP(3) NOT NULL,
+    "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP
+  )`,
 ]
 
 const COLUMN_ALTERS: string[] = [
@@ -313,6 +322,9 @@ const INDEXES: string[] = [
   `CREATE INDEX IF NOT EXISTS "Notification_userId_readAt_idx" ON "Notification"("userId", "readAt")`,
   `CREATE INDEX IF NOT EXISTS "Notification_createdAt_idx" ON "Notification"("createdAt")`,
   `CREATE UNIQUE INDEX IF NOT EXISTS "Camera_streamKey_key" ON "Camera"("streamKey")`,
+  `CREATE INDEX IF NOT EXISTS "DetectionEvent_occurredAt_idx" ON "DetectionEvent"("occurredAt")`,
+  `CREATE INDEX IF NOT EXISTS "DetectionEvent_cameraId_occurredAt_idx" ON "DetectionEvent"("cameraId", "occurredAt")`,
+  `CREATE INDEX IF NOT EXISTS "DetectionEvent_kind_occurredAt_idx" ON "DetectionEvent"("kind", "occurredAt")`,
 ]
 
 // Application-specific advisory lock key (arbitrary constant, stable across
@@ -346,6 +358,7 @@ async function schemaComplete(client: PrismaClient | TransactionClient): Promise
      AND to_regclass('public."AuditLog"') IS NOT NULL
      AND to_regclass('public."Notification"') IS NOT NULL
      AND to_regclass('public."SystemSetting"') IS NOT NULL
+     AND to_regclass('public."DetectionEvent"') IS NOT NULL
     ) AS tables_ok,
     EXISTS (SELECT 1 FROM information_schema.columns WHERE table_schema = 'public' AND table_name = 'Camera' AND column_name = 'streamKey') AS cam_cols_ok,
     EXISTS (SELECT 1 FROM information_schema.columns WHERE table_schema = 'public' AND table_name = 'Connector' AND column_name = 'mediaKey') AS conn_cols_ok`)
@@ -367,7 +380,10 @@ async function runDdl(): Promise<void> {
   // on catalog locks (this exact hang took down the first 2026-12-02 deploy).
   await db.$transaction(
     async (tx) => {
-      await tx.$queryRawUnsafe(`SELECT pg_advisory_xact_lock(${SCHEMA_LOCK_KEY})`)
+      // pg_advisory_xact_lock() itself returns void, which Prisma's raw query
+      // deserializer cannot handle ("column of type 'void'"), so the call is
+      // wrapped in a CTE and reduced to a countable bigint here.
+      await tx.$queryRawUnsafe(`WITH lock_gate AS (SELECT pg_advisory_xact_lock(${SCHEMA_LOCK_KEY})) SELECT count(*) AS locked FROM lock_gate`)
       await tx.$queryRawUnsafe(`SET LOCAL lock_timeout = '20s'`)
       if (!(await schemaComplete(tx))) {
         // Order matters: column additions must land BEFORE indexes that

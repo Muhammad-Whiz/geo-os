@@ -14,6 +14,8 @@ export interface SessionCamera {
   category: string
   locationNote: string | null
   room: string | null
+  mapX: number | null
+  mapY: number | null
   nvr: { id: string; name: string; status: string } | null
   building: { id: string; name: string; code: string } | null
   playable: boolean

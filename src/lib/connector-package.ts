@@ -11,7 +11,7 @@
 // NOTE: the connector code avoids template literals on purpose so it can be
 // embedded here without escaping headaches.
 
-export const CONNECTOR_VERSION = '1.4.0'
+export const CONNECTOR_VERSION = '1.5.0'
 
 const CONNECTOR_MAIN = String.raw`#!/usr/bin/env node
 'use strict'
@@ -49,7 +49,7 @@ const API_BASE = (process.env.COC_API_BASE || '').replace(/\/+$/, '')
 const TOKEN = process.env.COC_TOKEN || ''
 const NAME = process.env.COC_NAME || 'pinehills-main'
 const MAX_CHANNEL = parseInt(process.env.COC_MAX_CHANNEL || '16', 10)
-const RETENTION_HOURS = parseInt(process.env.COC_RETENTION_HOURS || '168', 10)
+const RETENTION_HOURS = parseInt(process.env.COC_RETENTION_HOURS || '2400', 10) // default 100 days
 const SEGMENT_SECONDS = parseInt(process.env.COC_SEGMENT_SECONDS || '60', 10)
 const GO2RTC_PORT = parseInt(process.env.COC_GO2RTC_PORT || '1984', 10)
 const PROXY_PORT = parseInt(process.env.COC_PROXY_PORT || '8080', 10)
@@ -77,6 +77,9 @@ const state = {
   nvrs: [],
   cameras: {},        // streamKey -> { nvrId, channel, name, online, lastBytes }
   recording: {},      // streamKey -> true while a loop runs
+  channelToKey: {},   // nvrId:channel -> streamKey (for smart-event mapping)
+  events: [],         // buffered detection events awaiting flush
+  eventTimers: {},    // streamKey:kind -> last flush timestamp (10s throttle)
   startedAt: Date.now(),
   lastError: null,
 }
@@ -558,6 +561,105 @@ async function heartbeat() {
   if (!r.ok) log('heartbeat failed ' + r.status)
 }
 
+// ---------- smart events (person / vehicle / motion via Hikvision alertStream) ----------
+const EVENT_KINDS = {
+  linedetection: 'line_crossing',
+  fielddetection: 'region_intrusion',
+  motiondetection: 'motion',
+  vandalproof: 'tamper',
+  videoloss: null,
+  tamperdetection: 'tamper',
+  facesnap: 'person',
+  humanmisclassification: 'person',
+  peoplecounting: 'person',
+  scenechangedetection: 'motion',
+  audioexception: null,
+  diskfull: null,
+  diskerror: null,
+  ipconflict: null,
+}
+function xmlTagNum(xml, tag) {
+  const m = xml.match(new RegExp('<' + tag + '>(\\d+)<'))
+  return m ? parseInt(m[1], 10) : null
+}
+function xmlTagStr(xml, tag) {
+  const m = xml.match(new RegExp('<' + tag + '>([^<]*)<'))
+  return m ? m[1].trim() : null
+}
+async function flushEvents() {
+  if (state.events.length === 0) return
+  const batch = state.events.splice(0, 100)
+  try {
+    const r = await api('/api/connector/events', { events: batch })
+    if (!r.ok) log('event flush failed ' + r.status)
+  } catch (e) {
+    log('event flush error: ' + e.message)
+  }
+}
+function queueEvent(streamKey, kind, count, at) {
+  if (!streamKey || !kind) return
+  const now = Date.now()
+  const gate = state.eventTimers[streamKey + ':' + kind] || 0
+  if (now - gate < 10000) return // Hikvision repeats active alerts; throttle to one per 10s
+  state.eventTimers[streamKey + ':' + kind] = now
+  state.events.push({ camera: streamKey, kind, count: count || 1, at: (at || new Date()).toISOString() })
+  if (state.events.length > 200) state.events.splice(0, state.events.length - 200)
+}
+async function pollNvrEvents(item) {
+  const nvr = item.nvr
+  if (!nvr.host || !nvr.username) return
+  const base = 'http://' + nvr.host + ':' + nvr.httpPort
+  const user = nvr.username || ''
+  const pass = nvr.password || ''
+  const uri = '/ISAPI/Event/notification/alertStream'
+  let buffer = ''
+  while (state.running) {
+    let res = null
+    try {
+      const first = await fetch(base + uri, { headers: { Accept: 'application/xml' } })
+      if (first.status === 401) {
+        const challenge = first.headers.get('www-authenticate') || ''
+        try { const b = await first.arrayBuffer() } catch (e) {}
+        if (!challenge) throw new Error('alertStream auth failed: no challenge')
+        const auth = digestHeader('GET', uri, challenge, user, pass)
+        res = await fetch(base + uri, { headers: { Authorization: auth, Accept: 'application/xml' } })
+      } else {
+        res = first
+      }
+      if (!res.ok || !res.body) throw new Error('alertStream status ' + res.status)
+      log('smart-event stream connected: ' + nvr.name)
+      buffer = ''
+      for await (const chunk of res.body) {
+        buffer += Buffer.from(chunk).toString('utf8')
+        if (buffer.length > 400000) buffer = buffer.slice(-100000) // safety cap
+        let idx
+        while ((idx = buffer.indexOf('</EventNotificationAlert>')) !== -1) {
+          const end = idx + '</EventNotificationAlert>'.length
+          const block = buffer.slice(0, end)
+          buffer = buffer.slice(end)
+          try {
+            const state2 = (xmlTagStr(block, 'eventState') || 'active').toLowerCase()
+            if (state2 !== 'active' && state2 !== 'alarm') continue
+            const rawType = (xmlTagStr(block, 'eventType') || '').toLowerCase()
+            const kind = EVENT_KINDS[rawType] !== undefined ? EVENT_KINDS[rawType] : (rawType || 'other')
+            if (!kind) continue // videoloss / disk noise: not a detection
+            const chan = xmlTagNum(block, 'channelID') || xmlTagNum(block, 'dynChannelID')
+            const key = chan ? state.channelToKey[nvr.id + ':' + chan] : null
+            const count = xmlTagNum(block, 'targetNum') || xmlTagNum(block, 'DetectionTargetNum') || 1
+            const at = xmlTagStr(block, 'dateTime')
+            queueEvent(key, kind, count, at ? new Date(at) : new Date())
+          } catch (e) {}
+        }
+      }
+      log('smart-event stream ended for ' + nvr.name + '; retrying')
+    } catch (e) {
+      log('smart-event stream ' + nvr.name + ': ' + (e.message || e).toString().slice(0, 120))
+    }
+    try { if (res) { try { const a = await res.arrayBuffer() } catch (e) {} } } catch (e) {}
+    await sleep(30000)
+  }
+}
+
 async function main() {
   log('connector ' + VERSION + ' starting (max channel ' + MAX_CHANNEL + ', retention ' + RETENTION_HOURS + 'h, segment ' + SEGMENT_SECONDS + 's)')
   state.running = true
@@ -625,6 +727,15 @@ async function main() {
   for (const key of Object.keys(state.cameras)) {
     if (state.cameras[key].online) recordLoop(key)
   }
+
+  // channel map for smart events + event pollers per NVR + batch flush
+  for (const item of perNvr) {
+    for (const ch of item.channels) {
+      state.channelToKey[item.nvr.id + ':' + ch.channel] = item.slug + '-c' + ch.channel
+    }
+  }
+  for (const item of perNvr) { try { pollNvrEvents(item) } catch (e) { log('event poller error: ' + e.message) } }
+  setInterval(() => { try { flushEvents() } catch (e) {} }, 5000)
 
   // public tunnel
   state.tunnelUrl = await startTunnel()
@@ -741,7 +852,7 @@ WHAT IT DOES UNDER THE HOOD
   - Reads the NVR logins already saved in the portal (never stored here).
   - Probes every channel: only channels that really stream get registered.
   - Records 60-second segments per camera into data/recordings/<camera>/
-    and deletes segments older than 7 days (change COC_RETENTION_HOURS
+    and deletes segments older than 100 days (change COC_RETENTION_HOURS
     in .env).
   - Reconnects itself after network or power cuts, and re-probes offline
     channels every 2 minutes.

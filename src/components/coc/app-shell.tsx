@@ -3,7 +3,7 @@
 import { useEffect, useMemo } from 'react'
 import { signOut, useSession } from 'next-auth/react'
 import dynamic from 'next/dynamic'
-import { Menu, MonitorPlay, Cable, Scissors, LogOut } from 'lucide-react'
+import { Menu, MonitorPlay, Cable, Scissors, Map as MapIcon, LogOut } from 'lucide-react'
 import { useUI, SECTIONS, type SectionId } from '@/lib/store'
 import { cn } from '@/lib/utils'
 import { BrandLockup } from './brand'
@@ -14,8 +14,16 @@ import { LiveWall } from './live-wall'
 
 const SECTION_VIEW: Record<SectionId, React.ComponentType> = {
   live: LiveWall,
+  map: dynamic(() => import('./site-map').then((m) => m.SiteMap), { ssr: false }),
   studio: dynamic(() => import('./studio').then((m) => m.Studio), { ssr: false }),
   connector: dynamic(() => import('./connector-view').then((m) => m.ConnectorView), { ssr: false }),
+}
+
+const SECTION_ICONS: Record<SectionId, typeof MonitorPlay> = {
+  live: MonitorPlay,
+  map: MapIcon,
+  studio: Scissors,
+  connector: Cable,
 }
 
 export function AppShell() {
@@ -81,7 +89,7 @@ function Header({
 
         <nav className="ml-2 flex items-center gap-1" aria-label="Sections">
           {SECTIONS.map((s) => {
-            const IconCmp = s.id === 'live' ? MonitorPlay : s.id === 'studio' ? Scissors : Cable
+            const IconCmp = SECTION_ICONS[s.id]
             return (
               <button
                 key={s.id}

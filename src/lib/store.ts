@@ -8,10 +8,11 @@
 import { create } from 'zustand'
 import type { WallData } from '@/lib/wall-types'
 
-export type SectionId = 'live' | 'studio' | 'connector'
+export type SectionId = 'live' | 'map' | 'studio' | 'connector'
 
 export const SECTIONS: { id: SectionId; label: string; icon: string }[] = [
   { id: 'live', label: 'Live Wall', icon: 'MonitorPlay' },
+  { id: 'map', label: 'Site Map', icon: 'Map' },
   { id: 'studio', label: 'Export Studio', icon: 'Scissors' },
   { id: 'connector', label: 'Connector', icon: 'Cable' },
 ]

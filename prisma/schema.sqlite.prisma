@@ -138,6 +138,7 @@ model Camera {
  heading Float? // degrees, 0 = north (+y on plan)
  fovDeg Float? // horizontal field of view
  mountHeightM Float?
+ events     DetectionEvent[]
  notes String?
  createdAt DateTime @default(now())
  updatedAt DateTime @updatedAt
@@ -413,4 +414,19 @@ model SystemSetting {
  value String // JSON string
  updatedBy String?
  updatedAt DateTime @updatedAt
+}
+
+model DetectionEvent {
+ id String @id @default(cuid())
+ cameraId String?
+ camera Camera? @relation(fields: [cameraId], references: [id], onDelete: SetNull)
+ streamKey String? // raw stream key from the connector when the camera row is not matched
+ kind String // motion | person | vehicle | line_crossing | region_intrusion | tamper | other
+ count Int @default(1) // target count reported by the device (best effort)
+ occurredAt DateTime
+ createdAt DateTime @default(now())
+
+ @@index([occurredAt])
+ @@index([cameraId, occurredAt])
+ @@index([kind, occurredAt])
 }

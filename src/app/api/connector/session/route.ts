@@ -16,7 +16,7 @@ export const GET = route(async () => {
       select: {
         id: true, code: true, name: true, status: true, integrationStatus: true,
         integrationError: true, lastSeenAt: true, channel: true, streamKey: true,
-        category: true, locationNote: true, room: true,
+        category: true, locationNote: true, room: true, mapX: true, mapY: true,
         nvr: { select: { id: true, name: true, status: true } },
         building: { select: { id: true, name: true, code: true } },
       },

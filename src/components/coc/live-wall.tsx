@@ -8,7 +8,7 @@ import { cn } from '@/lib/utils'
 import { HlsPlayer } from './hls-player'
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
-import { Cable, Camera, Download, Maximize2, RefreshCw, Signal, VideoOff } from 'lucide-react'
+import { Cable, Camera, Crosshair, Download, Eye, HardDriveDownload, Maximize2, RefreshCw, Radio, Signal, VideoOff } from 'lucide-react'
 
 // THE product surface: every camera, live, on one screen, phone to desktop.
 // Design rules baked in here:
@@ -18,6 +18,14 @@ import { Cable, Camera, Download, Maximize2, RefreshCw, Signal, VideoOff } from 
 
 const MAX_SLOTS_DESKTOP = 9
 const MAX_SLOTS_MOBILE = 4
+
+interface ActivityPayload {
+  window: string
+  total: number
+  targets: number
+  byKind: { kind: string; events: number; targets: number }[]
+  recent: { id: string; kind: string; count: number; at: string; cameraName: string | null }[]
+}
 
 export function LiveWall() {
   const [data, setData] = useState<WallData | null>(null)
@@ -125,6 +133,7 @@ export function LiveWall() {
   return (
     <div className="flex flex-col gap-4">
       <WallHeader data={data} refreshing={refreshing} onRefresh={() => load(true)} />
+      <ActivityStrip />
 
       {grouped.live.length > 0 && (
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
@@ -161,22 +170,130 @@ function WallHeader({ data, refreshing, onRefresh }: { data: WallData; refreshin
   const online = data.cameras.filter((c) => c.status === 'connected').length
   const total = data.cameras.length
   const conn = data.connector
+  const connSeen = conn?.lastSeenAt ? Date.now() - new Date(conn.lastSeenAt).getTime() : Infinity
+  const connState: 'online' | 'waiting' | 'offline' = !conn
+    ? 'waiting'
+    : conn.status === 'online' && connSeen < 90000
+      ? 'online'
+      : 'offline'
   return (
-    <div className="flex flex-wrap items-center justify-between gap-3">
-      <div className="flex items-baseline gap-3">
+    <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-800 bg-[#0a1018] px-4 py-3">
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
         <h1 className="text-lg font-semibold tracking-tight text-slate-100">Live Wall</h1>
-        <span className="text-xs text-slate-500">
-          {online}/{total} streaming
+        <div className="flex items-center gap-1.5 text-[11px] text-slate-400">
+          <Eye className="h-3.5 w-3.5 text-slate-500" />
+          <span className="font-semibold text-slate-200">{online}</span>
+          <span>streaming</span>
+          <span className="text-slate-600">/ {total} registered</span>
+        </div>
+        <div className="hidden items-center gap-1.5 text-[11px] text-slate-400 sm:flex">
+          <Crosshair className="h-3.5 w-3.5 text-slate-500" />
+          <span className="font-semibold text-slate-200">{data.nvrs.filter((n) => n.deviceType === 'nvr').length}</span>
+          <span>NVR</span>
+        </div>
+        <div className="hidden items-center gap-1.5 text-[11px] text-slate-400 lg:flex" title="Rolling retention on the campus PC disk, configurable in the connector .env">
+          <HardDriveDownload className="h-3.5 w-3.5 text-slate-500" />
+          <span>100-day rolling recordings</span>
+        </div>
+        <span
+          className={cn(
+            'inline-flex items-center gap-1.5 rounded-full border px-2 py-0.5 text-[11px] font-medium',
+            connState === 'online'
+              ? 'border-emerald-900/50 bg-emerald-950/40 text-emerald-300'
+              : connState === 'waiting'
+                ? 'border-slate-700 bg-slate-900/60 text-slate-400'
+                : 'border-red-900/50 bg-red-950/40 text-red-300',
+          )}
+        >
+          <span
+            className={cn(
+              'h-1.5 w-1.5 rounded-full',
+              connState === 'online' ? 'animate-pulse bg-emerald-400' : connState === 'waiting' ? 'bg-slate-500' : 'animate-pulse bg-red-400',
+            )}
+          />
+          connector {connState}
+          {connState === 'online' && conn?.version ? ` v${conn.version}` : ''}
         </span>
-        {conn && (
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-900/50 bg-emerald-950/40 px-2 py-0.5 text-[11px] font-medium text-emerald-300">
-            <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-emerald-400" /> connector online
-          </span>
-        )}
       </div>
       <Button size="sm" variant="ghost" onClick={onRefresh} className="text-slate-400 hover:text-slate-200">
         <RefreshCw className={cn('mr-1.5 h-3.5 w-3.5', refreshing && 'animate-spin')} /> Refresh
       </Button>
+    </div>
+  )
+}
+
+const KIND_LABEL: Record<string, string> = {
+  person: 'person',
+  vehicle: 'vehicle',
+  motion: 'motion',
+  line_crossing: 'line crossing',
+  region_intrusion: 'region intrusion',
+  tamper: 'tamper',
+  other: 'event',
+}
+
+function ActivityStrip() {
+  const [activity, setActivity] = useState<ActivityPayload | null>(null)
+
+  useEffect(() => {
+    let alive = true
+    const pull = () =>
+      api
+        .get<ActivityPayload>('/api/events?hours=24')
+        .then((a) => {
+          if (alive) setActivity(a)
+        })
+        .catch(() => {})
+    pull()
+    const t = setInterval(() => {
+      if (!document.hidden) pull()
+    }, 30000)
+    return () => {
+      alive = false
+      clearInterval(t)
+    }
+  }, [])
+
+  return (
+    <div className="flex flex-wrap items-center gap-x-4 gap-y-2 rounded-xl border border-slate-800/70 bg-[#0a1018]/60 px-4 py-2.5">
+      <div className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+        <Radio className="h-3.5 w-3.5 text-red-400" /> 24h activity
+      </div>
+      {activity ? (
+        <>
+          <div className="flex items-center gap-1.5 text-[11px] text-slate-400">
+            <span className="font-semibold text-slate-200">{activity.total}</span>
+            <span>events</span>
+            <span className="text-slate-600">/ {activity.targets} targets</span>
+          </div>
+          {activity.byKind.length > 0 && (
+            <div className="flex flex-wrap items-center gap-1.5">
+              {activity.byKind.map((k) => (
+                <span key={k.kind} className="rounded-md border border-slate-800 bg-slate-900/70 px-1.5 py-0.5 text-[10px] text-slate-300">
+                  {KIND_LABEL[k.kind] ?? k.kind} <span className="font-semibold text-slate-100">{k.targets}</span>
+                </span>
+              ))}
+            </div>
+          )}
+          {activity.recent.length > 0 ? (
+            <div className="hidden min-w-0 flex-1 items-center gap-2 overflow-hidden lg:flex">
+              {activity.recent.slice(0, 3).map((e) => (
+                <span key={e.id} className="truncate whitespace-nowrap text-[10px] text-slate-500">
+                  <span className="text-slate-400">{timeAgo(e.at)}</span> {KIND_LABEL[e.kind] ?? e.kind}
+                  {e.count > 1 ? ` x${e.count}` : ''}
+                  {e.cameraName ? ` at ${e.cameraName}` : ''}
+                </span>
+              ))}
+            </div>
+          ) : (
+            <span className="text-[10px] text-slate-600">
+              no smart events reported yet; depends on camera model support once the connector is live
+            </span>
+          )}
+        </>
+      ) : (
+        <span className="text-[11px] text-slate-600">activity feed loads once signed in</span>
+      )}
     </div>
   )
 }

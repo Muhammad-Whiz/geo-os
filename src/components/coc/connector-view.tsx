@@ -381,6 +381,16 @@ function SetupCard({
                   Rotate token
                 </Button>
               )}
+              <p className="text-[11px] leading-relaxed text-slate-500">
+                Or use the direct link on any device (you stay signed in here, so the file is private):
+                <a
+                  href="/api/connector/bundle"
+                  className="ml-1 break-all font-mono text-slate-400 underline underline-offset-2 hover:text-slate-200"
+                >
+                  /api/connector/bundle
+                </a>
+                . Every download issues a fresh token and silently retires the previous one.
+              </p>
             </>
           ) : (
             <p className="text-xs leading-relaxed text-slate-500">
