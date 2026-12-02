@@ -22,6 +22,7 @@ interface HeartbeatBody {
   mediaKey?: string
   lastError?: string
   cameras?: HeartbeatCamera[]
+  diagnostics?: unknown
 }
 
 export const POST = route(async (req: NextRequest) => {
@@ -32,6 +33,18 @@ export const POST = route(async (req: NextRequest) => {
 
   const isOnline = Array.isArray(body.cameras) || Boolean(body.tunnelUrl)
 
+  // Diagnostics snapshot (connector v1.7.0+): keep the latest one. Bound the
+  // size so a broken connector cannot abuse the column.
+  let diagnosticsJson: string | undefined = undefined
+  if (body.diagnostics !== undefined && body.diagnostics !== null) {
+    try {
+      const json = JSON.stringify(body.diagnostics)
+      if (json.length <= 16384) diagnosticsJson = json
+    } catch {
+      diagnosticsJson = undefined
+    }
+  }
+
   await db.connector.update({
     where: { id: connector.id },
     data: {
@@ -41,6 +54,7 @@ export const POST = route(async (req: NextRequest) => {
       lanUrl: body.lanUrl ?? undefined,
       version: body.version ?? undefined,
       mediaKey: body.mediaKey ?? undefined,
+      diagnostics: diagnosticsJson,
       lastError: body.lastError ?? null,
     },
   })

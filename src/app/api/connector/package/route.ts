@@ -26,9 +26,9 @@ export const POST = route(async (req: NextRequest) => {
     `COC_TOKEN=${token}`,
     'COC_NAME=' + name,
     '# Optional overrides:',
-    '# COC_MAX_CHANNEL=16      (probe channels 1..N; default 16)',
-    '# COC_RETENTION_HOURS=168 (keep recordings for 7 days)',
-    '# COC_SEGMENT_SECONDS=60  (recording segment length)',
+    '# COC_MAX_CHANNEL=16        (probe channels 1..N; default 16)',
+    '# COC_RETENTION_HOURS=2400  (keep recordings for 100 days - the default)',
+    '# COC_SEGMENT_SECONDS=60    (recording segment length)',
   ].join('\n')
 
   const files: Record<string, string> = {}

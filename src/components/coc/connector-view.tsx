@@ -3,11 +3,11 @@
 import { useCallback, useEffect, useState } from 'react'
 import { api } from '@/lib/api-client'
 import { useUI } from '@/lib/store'
-import { timeAgo, type SessionConnector, type SessionNvr, type WallData } from '@/lib/wall-types'
+import { timeAgo, type ConnectorDiagnosticsNvr, type SessionConnector, type SessionNvr, type WallData } from '@/lib/wall-types'
 import { cn } from '@/lib/utils'
 import { triggerDownload } from '@/lib/download'
 import { Button } from '@/components/ui/button'
-import { Cable, CheckCircle2, Clock, Download, HardDrive, KeyRound, Loader2, PackageOpen, Pencil, Plus, RefreshCw, Server, ShieldCheck, XCircle } from 'lucide-react'
+import { Cable, CheckCircle2, Clock, Download, HardDrive, KeyRound, Loader2, PackageOpen, Pencil, Plus, RefreshCw, Server, ShieldCheck, Wifi, XCircle } from 'lucide-react'
 
 // Connector: the bridge between the campus PC (24/7) and this portal. Shows
 // live status, the NVR fleet, and hands the admin a one-download package with
@@ -85,6 +85,8 @@ export function ConnectorView() {
         <StatusCard connector={connector ?? anyConnector} />
         <NvrCard nvrs={data?.nvrs ?? []} canManage={data?.user.canManage ?? false} onReload={load} />
       </div>
+
+      <DiagnosticsCard connector={connector ?? anyConnector} canManage={data?.user.canManage ?? false} />
 
       <SetupCard
         canManage={data?.user.canManage ?? false}
@@ -166,6 +168,150 @@ function Row({ label, value, mono }: { label: string; value: string; mono?: bool
     <div className="flex items-start justify-between gap-3">
       <dt className="shrink-0 text-slate-500">{label}</dt>
       <dd className={cn('min-w-0 break-all text-right text-slate-300', mono && 'font-mono text-[11px]')}>{value}</dd>
+    </div>
+  )
+}
+
+// ---------- Network diagnostics (connector v1.7.0+) ----------
+// The connector probes Tailscale, every NVR (HTTP + RTSP), ISAPI login and the
+// tunnel on its own machine, and reports the plain-English result here. This
+// exists because the #1 failure mode is a network path problem that is
+// invisible from the portal side.
+
+type Tone = 'ok' | 'warn' | 'bad' | 'idle'
+
+interface DiagRow {
+  label: string
+  status: string
+  tone: Tone
+  action?: string
+}
+
+function diagTone(tone: Tone) {
+  if (tone === 'ok') return { dot: 'bg-emerald-400', text: 'text-emerald-300' }
+  if (tone === 'warn') return { dot: 'bg-amber-400', text: 'text-amber-300' }
+  if (tone === 'bad') return { dot: 'bg-red-400', text: 'text-red-300' }
+  return { dot: 'bg-slate-600', text: 'text-slate-400' }
+}
+
+function tailscaleRow(diag: NonNullable<SessionConnector['diagnostics']>): DiagRow {
+  if (diag.tailscale === 'connected') {
+    return { label: 'Tailscale (this PC)', status: 'connected' + (diag.tailscaleIp ? ' - ' + diag.tailscaleIp : ''), tone: 'ok' }
+  }
+  if (diag.tailscale === 'installed_not_connected') {
+    return {
+      label: 'Tailscale (this PC)',
+      status: 'installed, not signed in',
+      tone: 'warn',
+      action: 'Run: tailscale up, then sign in. Needed only if this PC must reach the Admin Office NVR network from outside it.',
+    }
+  }
+  return {
+    label: 'Tailscale (this PC)',
+    status: 'not installed',
+    tone: 'idle',
+    action: 'Only needed when this PC is NOT on the NVR network. Follow the Tailscale section in the setup guide below.',
+  }
+}
+
+function nvrDiagRow(n: ConnectorDiagnosticsNvr): DiagRow {
+  if (n.http === 'open' && n.isapi === 'ok' && n.stream === 'ok') {
+    return { label: n.name + ' (' + n.host + ')', status: 'online, video confirmed', tone: 'ok' }
+  }
+  if (n.http === 'no-answer') {
+    return {
+      label: n.name + ' (' + n.host + ')',
+      status: 'unreachable from this PC',
+      tone: 'bad',
+      action:
+        'This PC cannot open a connection to ' + n.host + '. If this PC is outside the Admin Office network: install Tailscale and approve the subnet route (guide below). If it is inside: check the NVR power, cable and IP, and update the IP here via Edit if it changed.',
+    }
+  }
+  if (n.isapi === 'auth_failed') {
+    return {
+      label: n.name + ' (' + n.host + ')',
+      status: 'login refused' + (n.detail ? ' (' + n.detail + ')' : ''),
+      tone: 'bad',
+      action: 'The NVR rejected the username/password. Fix it: Edit the device above, save the correct login, then restart the connector (close and re-run start.bat).',
+    }
+  }
+  if (n.isapi === 'http_error') {
+    return {
+      label: n.name + ' (' + n.host + ')',
+      status: 'web service error' + (n.detail ? ' (' + n.detail + ')' : ''),
+      tone: 'warn',
+      action: 'The NVR answered but ISAPI failed. Reboot the NVR and confirm ISAPI is enabled (Configuration > Network > Advanced Settings > Integration Protocol).',
+    }
+  }
+  if (n.http === 'open' && n.stream !== 'ok') {
+    return {
+      label: n.name + ' (' + n.host + ')',
+      status: 'reachable, no video data',
+      tone: 'warn',
+      action: 'HTTP works but no camera stream flows. Check RTSP (port 554) is enabled on the NVR and at least one camera channel is connected to it.',
+    }
+  }
+  return { label: n.name + ' (' + n.host + ')', status: 'checking', tone: 'idle' }
+}
+
+function DiagnosticsCard({ connector, canManage }: { connector: SessionConnector | null; canManage: boolean }) {
+  if (!canManage) return null
+  const diag = connector?.diagnostics ?? null
+  if (!diag) {
+    if (!connector) return null
+    return (
+      <div className="rounded-xl border border-slate-800 bg-slate-900/40 p-5">
+        <div className="flex items-center gap-2 text-sm font-semibold text-slate-200">
+          <Wifi className="h-4 w-4 text-slate-400" /> Network diagnostics
+        </div>
+        <p className="mt-3 text-xs leading-relaxed text-slate-500">
+          Connector v1.7.0 reports a live network health check here every 15 seconds: Tailscale state, every NVR (HTTP, RTSP, ISAPI login),
+          and the Cloudflare tunnel, each with the exact fix. Download the package again on the campus PC to get it.
+        </p>
+      </div>
+    )
+  }
+  const rows: DiagRow[] = [
+    { label: 'Connector', status: 'running' + (connector?.hostname ? ' on ' + connector.hostname : ''), tone: 'ok' },
+    tailscaleRow(diag),
+    diag.tunnel === 'connected'
+      ? { label: 'Cloudflare tunnel', status: 'connected', tone: 'ok' }
+      : diag.tunnel === 'starting'
+        ? { label: 'Cloudflare tunnel', status: 'starting', tone: 'warn', action: 'The connector opens the tunnel shortly after start. If this stays stuck, check this PC has internet.' }
+        : { label: 'Cloudflare tunnel', status: 'down', tone: 'bad', action: 'The tunnel could not open. Check this PC has internet; the connector retries by itself.' },
+    ...diag.nvrs.map(nvrDiagRow),
+  ]
+  const problems = rows.filter((r) => r.tone === 'bad').length
+  return (
+    <div className="rounded-xl border border-slate-800 bg-slate-900/40 p-5">
+      <div className="flex items-center justify-between gap-3">
+        <div className="flex items-center gap-2 text-sm font-semibold text-slate-200">
+          <Wifi className="h-4 w-4 text-slate-400" /> Network diagnostics
+        </div>
+        <span className="text-[11px] text-slate-500">checked {timeAgo(diag.checkedAt)}</span>
+      </div>
+      <p className={cn('mt-1.5 text-[11px]', problems === 0 ? 'text-emerald-300/80' : 'text-amber-300/80')}>
+        {problems === 0
+          ? 'Everything the connector can see from this PC checks out.'
+          : problems + ' item(s) need attention. Fix the red rows top to bottom.'}
+      </p>
+      <ul className="mt-4 space-y-3">
+        {rows.map((r) => {
+          const tone = diagTone(r.tone)
+          return (
+            <li key={r.label} className="rounded-lg border border-slate-800 bg-slate-900/60 px-3 py-2.5">
+              <div className="flex items-start justify-between gap-3">
+                <div className="flex min-w-0 items-center gap-2">
+                  <span className={cn('h-2 w-2 shrink-0 rounded-full', tone.dot)} />
+                  <span className="truncate text-xs font-medium text-slate-200">{r.label}</span>
+                </div>
+                <span className={cn('shrink-0 text-[11px]', tone.text)}>{r.status}</span>
+              </div>
+              {r.action && <p className="mt-1.5 pl-4 text-[11px] leading-relaxed text-slate-400">{r.action}</p>}
+            </li>
+          )
+        })}
+      </ul>
     </div>
   )
 }

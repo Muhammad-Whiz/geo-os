@@ -26,7 +26,7 @@ export const GET = route(async () => {
       orderBy: { createdAt: 'asc' },
       select: {
         id: true, name: true, status: true, tunnelUrl: true, lanUrl: true, mediaKey: true,
-        hostname: true, version: true, lastSeenAt: true, lastError: true,
+        hostname: true, version: true, lastSeenAt: true, lastError: true, diagnostics: true,
       },
     }),
     db.nvrDevice.findMany({
@@ -41,6 +41,19 @@ export const GET = route(async () => {
   const active = connectors.find((c) => connectorOnline(c)) ?? null
   const activeAny = connectors.find((c) => c.status === 'online' && c.tunnelUrl) ?? active
 
+  // Parse the stored diagnostics JSON defensively: a corrupt snapshot must
+  // never break the live wall payload.
+  function parseDiagnostics(raw: string | null): unknown {
+    if (!raw) return null
+    try {
+      const parsed = JSON.parse(raw) as unknown
+      if (parsed && typeof parsed === 'object') return parsed
+      return null
+    } catch {
+      return null
+    }
+  }
+
   return jsonOk({
     user: {
       id: session.user.id,
@@ -51,9 +64,9 @@ export const GET = route(async () => {
       canManageCameras,
     },
     connector: active
-      ? { ...active, mediaKey: active.mediaKey ?? undefined }
+      ? { ...active, mediaKey: active.mediaKey ?? undefined, diagnostics: parseDiagnostics(active.diagnostics) }
       : null,
-    connectors: connectors.map((c) => ({ ...c, mediaKey: undefined })),
+    connectors: connectors.map((c) => ({ ...c, mediaKey: undefined, diagnostics: parseDiagnostics(c.diagnostics) })),
     nvrs: nvrs.map((n) => ({
       id: n.id,
       name: n.name,

@@ -87,7 +87,7 @@ function Header({
           <MobileNav section={section} setSection={setSection} userName={userName} />
         </div>
 
-        <nav className="ml-2 flex items-center gap-1" aria-label="Sections">
+        <nav className="ml-2 flex min-w-0 items-center gap-1" aria-label="Sections">
           {SECTIONS.map((s) => {
             const IconCmp = SECTION_ICONS[s.id]
             return (
@@ -96,14 +96,14 @@ function Header({
                 type="button"
                 onClick={() => setSection(s.id)}
                 className={cn(
-                  'flex h-9 items-center gap-1.5 rounded-lg px-3 text-xs font-medium transition-colors',
+                  'flex h-9 shrink-0 items-center gap-1.5 rounded-lg px-3 text-xs font-medium transition-colors',
                   section === s.id ? 'bg-red-950/50 text-red-300' : 'text-slate-400 hover:bg-slate-800/60 hover:text-slate-200',
                 )}
                 aria-current={section === s.id ? 'page' : undefined}
+                aria-label={s.label}
               >
                 <IconCmp className="h-3.5 w-3.5" />
                 <span className="hidden md:inline">{s.label}</span>
-                <span className="md:hidden">{s.label.split(' ')[0]}</span>
               </button>
             )
           })}

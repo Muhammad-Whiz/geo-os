@@ -11,7 +11,7 @@
 // NOTE: the connector code avoids template literals on purpose so it can be
 // embedded here without escaping headaches.
 
-export const CONNECTOR_VERSION = '1.5.0'
+export const CONNECTOR_VERSION = '1.7.0'
 
 const CONNECTOR_MAIN = String.raw`#!/usr/bin/env node
 'use strict'
@@ -24,10 +24,11 @@ const CONNECTOR_MAIN = String.raw`#!/usr/bin/env node
 const fs = require('fs')
 const path = require('path')
 const http = require('http')
+const net = require('net')
 const { spawn } = require('child_process')
 const crypto = require('crypto')
 
-const VERSION = '1.4.0'
+const VERSION = '1.7.0'
 const ROOT = __dirname
 const BIN = path.join(ROOT, 'bin')
 const DATA = path.join(ROOT, 'data')
@@ -80,6 +81,8 @@ const state = {
   channelToKey: {},   // nvrId:channel -> streamKey (for smart-event mapping)
   events: [],         // buffered detection events awaiting flush
   eventTimers: {},    // streamKey:kind -> last flush timestamp (10s throttle)
+  nvrStatus: {},      // nvrId -> { host, name, http, rtsp, isapi, detail } (network diagnostics)
+  diagnostics: null,  // assembled snapshot sent with every heartbeat
   startedAt: Date.now(),
   lastError: null,
 }
@@ -101,6 +104,38 @@ if (!MEDIA_KEY) {
 }
 
 function sleep(ms) { return new Promise((r) => setTimeout(r, ms)) }
+
+// ---------- Tailscale detection (zero cost, no spawn unless needed) ----------
+// Tailscale gives itself addresses in 100.64.0.0/10 (CGNAT range), so a
+// network interface holding one of those means this PC is logged in to a
+// tailnet right now.
+function tailscaleIface() {
+  try {
+    const ifaces = require('os').networkInterfaces()
+    for (const list of Object.values(ifaces)) {
+      for (const a of list || []) {
+        if (a.family !== 'IPv4' || a.internal) continue
+        const m = a.address.match(/^100\.(6[4-9]|[7-9]\d|1[01]\d|12[0-7])\./)
+        if (m) return a.address
+      }
+    }
+  } catch (e) {}
+  return null
+}
+function tailscaleCliExists() {
+  try {
+    if (process.platform === 'win32') {
+      const p = 'C:\\Program Files\\Tailscale\\tailscale.exe'
+      if (fs.existsSync(p)) return true
+      require('child_process').execSync('where tailscale', { stdio: 'ignore' })
+      return true
+    }
+    require('child_process').execSync('which tailscale', { stdio: 'ignore' })
+    return true
+  } catch (e) {}
+  return false
+}
+
 function ts(d) {
   const x = d || new Date()
   const p = (n, l) => String(n).padStart(l || 2, '0')
@@ -110,6 +145,24 @@ function api(pathname, body) {
   const opts = { headers: { 'Authorization': 'Bearer ' + TOKEN, 'Content-Type': 'application/json' } }
   if (body) { opts.method = 'POST'; opts.body = JSON.stringify(body) }
   return fetch(API_BASE + pathname, opts)
+}
+
+// ---------- network preflight ----------
+// A fast TCP connect test. Telling "your PC cannot even open a TCP connection
+// to the NVR" apart from "auth failed" is the difference between a 2 minute
+// fix and a week of confusion, so every NVR gets this check first.
+function tcpProbe(host, port, timeoutMs) {
+  return new Promise((resolve) => {
+    if (!host) return resolve(false)
+    const s = new net.Socket()
+    let done = false
+    const finish = (ok) => { if (done) return; done = true; try { s.destroy() } catch (e) {}; resolve(ok) }
+    s.setTimeout(timeoutMs || 4000)
+    s.once('connect', () => finish(true))
+    s.once('timeout', () => finish(false))
+    s.once('error', () => finish(false))
+    try { s.connect(port || 80, host) } catch (e) { finish(false) }
+  })
 }
 
 // ---------- HTTP digest auth (RFC 2617, qop=auth, MD5) ----------
@@ -163,13 +216,52 @@ async function digestFetch(url, user, pass, timeoutMs) {
 function platformKey() {
   return process.platform + '-' + process.arch
 }
-async function downloadTo(url, destPath) {
+async function downloadTo(url, destPath, minBytes) {
   log('download ' + url)
   const res = await fetch(url, { redirect: 'follow' })
   if (!res.ok) throw new Error('download failed ' + res.status + ' for ' + url)
   const buf = Buffer.from(await res.arrayBuffer())
+  if (minBytes && buf.length < minBytes) {
+    throw new Error('download incomplete (' + buf.length + ' bytes, expected at least ' + minBytes + ') - this network probably blocks github.com')
+  }
   fs.writeFileSync(destPath, buf)
   return buf.length
+}
+async function fetchWithRetry(url, destPath, minBytes, tries) {
+  let lastErr = null
+  for (let i = 1; i <= (tries || 3); i++) {
+    try { return await downloadTo(url, destPath, minBytes) }
+    catch (e) {
+      lastErr = e
+      log('download attempt ' + i + '/' + (tries || 3) + ' failed: ' + e.message)
+      if (i < (tries || 3)) await sleep(4000)
+    }
+  }
+  throw lastErr
+}
+function extractZip(zipPath, destDir) {
+  if (process.platform === 'win32') {
+    const ps = "Expand-Archive -Path '" + zipPath + "' -DestinationPath '" + destDir + "' -Force"
+    try {
+      require('child_process').execSync('powershell -nologo -noprofile -command "' + ps + '"', { stdio: 'ignore' })
+      return
+    } catch (e) { log('Expand-Archive failed, trying tar instead') }
+    try {
+      require('child_process').execSync('tar -xf ' + JSON.stringify(zipPath) + ' -C ' + JSON.stringify(destDir), { stdio: 'ignore' })
+      return
+    } catch (e) {}
+    throw new Error('could not unzip automatically - extract ' + zipPath + ' by hand (right click > Extract All) into ' + destDir)
+  }
+  try {
+    require('child_process').execSync('cd ' + JSON.stringify(destDir) + ' && unzip -o ' + JSON.stringify(zipPath), { stdio: 'ignore' })
+  } catch (e) {
+    require('child_process').execSync('tar -xf ' + JSON.stringify(zipPath) + ' -C ' + JSON.stringify(destDir), { stdio: 'ignore' })
+  }
+}
+function antivirusHint() {
+  log('NOTE: if a file keeps disappearing from bin\\, your antivirus removed it:')
+  log('  Windows Security > Virus & threat protection > Manage settings > Exclusions')
+  log('  > Add an exclusion > Folder > select this connector folder, then run start.bat again')
 }
 // Direct release URLs: no GitHub API round trip, so no rate limit problems.
 const GO2RTC_ASSETS = {
@@ -186,43 +278,88 @@ const CLOUDFLARED_ASSETS = {
   'darwin-x64': 'cloudflared-darwin-amd64.tgz',
   'darwin-arm64': 'cloudflared-darwin-arm64.tgz',
 }
+const BINARY_MIN_BYTES = 1000000 // real helper binaries are several MB; smaller means a block page or a truncated download
 async function ensureGo2rtc() {
   const exe = process.platform === 'win32' ? path.join(BIN, 'go2rtc.exe') : path.join(BIN, 'go2rtc')
-  if (fs.existsSync(exe)) return exe
+  if (fs.existsSync(exe)) {
+    const st = fs.statSync(exe)
+    if (st.size > BINARY_MIN_BYTES) return exe
+    log('bin/go2rtc exists but is suspiciously small (' + st.size + ' bytes) - reinstalling it')
+    try { fs.unlinkSync(exe) } catch (e) {}
+  }
   const asset = GO2RTC_ASSETS[platformKey()]
   if (!asset) throw new Error('unsupported platform ' + platformKey())
   log('fetching go2rtc binary')
   const url = 'https://github.com/AlexxIT/go2rtc/releases/latest/download/' + asset
   const tmp = path.join(BIN, asset)
-  await downloadTo(url, tmp)
-  if (tmp.endsWith('.zip')) {
-    if (process.platform === 'win32') {
-      const ps = "Expand-Archive -Path '" + tmp + "' -DestinationPath '" + BIN + "' -Force"
-      require('child_process').execSync('powershell -nologo -noprofile -command "' + ps + '"')
+  try {
+    await fetchWithRetry(url, tmp, BINARY_MIN_BYTES, 3)
+    if (tmp.endsWith('.zip')) extractZip(tmp, BIN)
+    else fs.renameSync(tmp, exe)
+    if (process.platform !== 'win32') { try { fs.chmodSync(exe, 0o755) } catch (e) {} }
+  } catch (e) {
+    log('')
+    log('!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!')
+    log('COULD NOT INSTALL go2rtc: ' + e.message)
+    log('MANUAL FIX (takes 2 minutes):')
+    log('  1. In a browser open: https://github.com/AlexxIT/go2rtc/releases')
+    log('  2. Download ' + asset)
+    if (asset.endsWith('.zip')) {
+      log('  3. It is a zip: extract go2rtc.exe from it')
     } else {
-      require('child_process').execSync('cd ' + JSON.stringify(BIN) + ' && unzip -o ' + JSON.stringify(tmp))
+      log('  3. Save it and rename it to: go2rtc')
     }
-  } else {
-    fs.renameSync(tmp, exe)
+    log('  4. Put the file into this folder: ' + BIN)
+    log('  5. Run start.bat again.')
+    antivirusHint()
+    log('!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!')
+    throw new Error('go2rtc install failed: ' + e.message)
   }
-  if (process.platform !== 'win32') fs.chmodSync(exe, 0o755)
+  if (!fs.existsSync(exe)) {
+    antivirusHint()
+    throw new Error('go2rtc file vanished right after install - your antivirus most likely deleted it; add this folder to the antivirus exclusions and run start.bat again')
+  }
   return exe
 }
 async function ensureCloudflared() {
   const exe = process.platform === 'win32' ? path.join(BIN, 'cloudflared.exe') : path.join(BIN, 'cloudflared')
-  if (fs.existsSync(exe)) return exe
+  if (fs.existsSync(exe)) {
+    const st = fs.statSync(exe)
+    if (st.size > BINARY_MIN_BYTES) return exe
+    log('bin/cloudflared exists but is suspiciously small (' + st.size + ' bytes) - reinstalling it')
+    try { fs.unlinkSync(exe) } catch (e) {}
+  }
   const asset = CLOUDFLARED_ASSETS[platformKey()]
   if (!asset) throw new Error('unsupported platform ' + platformKey())
   log('fetching cloudflared binary')
   const url = 'https://github.com/cloudflare/cloudflared/releases/latest/download/' + asset
   const tmp = path.join(BIN, asset)
-  await downloadTo(url, tmp)
-  if (asset.endsWith('.tgz')) {
-    require('child_process').execSync('tar -xzf ' + JSON.stringify(tmp) + ' -C ' + JSON.stringify(BIN))
-  } else if (process.platform !== 'win32') {
-    fs.renameSync(tmp, exe)
+  try {
+    await fetchWithRetry(url, tmp, BINARY_MIN_BYTES, 3)
+    if (asset.endsWith('.tgz')) {
+      require('child_process').execSync('tar -xzf ' + JSON.stringify(tmp) + ' -C ' + JSON.stringify(BIN), { stdio: 'ignore' })
+    } else if (process.platform !== 'win32') {
+      fs.renameSync(tmp, exe)
+    }
+    if (process.platform !== 'win32') { try { fs.chmodSync(exe, 0o755) } catch (e) {} }
+  } catch (e) {
+    log('')
+    log('!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!')
+    log('COULD NOT INSTALL cloudflared: ' + e.message)
+    log('MANUAL FIX (takes 2 minutes):')
+    log('  1. In a browser open: https://github.com/cloudflare/cloudflared/releases')
+    log('  2. Download ' + asset)
+    log('  3. Rename it to: ' + (process.platform === 'win32' ? 'cloudflared.exe' : 'cloudflared'))
+    log('  4. Put the file into this folder: ' + BIN)
+    log('  5. Run start.bat again.')
+    antivirusHint()
+    log('!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!')
+    throw new Error('cloudflared install failed: ' + e.message)
   }
-  if (process.platform !== 'win32') fs.chmodSync(exe, 0o755)
+  if (!fs.existsSync(exe)) {
+    antivirusHint()
+    throw new Error('cloudflared file vanished right after install - your antivirus most likely deleted it; add this folder to the antivirus exclusions and run start.bat again')
+  }
   return exe
 }
 
@@ -254,7 +391,12 @@ async function startGo2rtc(streams) {
   const exe = await ensureGo2rtc()
   writeGo2rtcConfig(streams)
   if (go2rtcProc) { try { go2rtcProc.kill() } catch (e) {} }
+  if (!fs.existsSync(exe)) {
+    antivirusHint()
+    throw new Error('go2rtc.exe is missing right before launch - run start.bat again; if it keeps vanishing, add this folder to the antivirus exclusions')
+  }
   go2rtcProc = spawn(exe, ['-config', path.join(DATA, 'go2rtc.yaml')], { stdio: ['ignore', 'pipe', 'pipe'] })
+  go2rtcProc.on('error', (e) => { log('go2rtc could not start: ' + e.message); go2rtcProc = null })
   go2rtcProc.stdout.on('data', (d) => { const s = d.toString(); if (/ERR|error/i.test(s)) log('go2rtc: ' + s.trim().split('\n')[0]) })
   go2rtcProc.stderr.on('data', (d) => log('go2rtc!: ' + d.toString().trim().split('\n')[0]))
   go2rtcProc.on('exit', (code) => { log('go2rtc exited ' + code); go2rtcProc = null })
@@ -284,6 +426,21 @@ async function discoverNvr(nvr) {
   const pass = nvr.password || ''
   let reachable = false
   let deviceName = ''
+  // Preflight: can this PC even open a TCP connection to the NVR?
+  const ports = await Promise.all([tcpProbe(nvr.host, nvr.httpPort, 4000), tcpProbe(nvr.host, nvr.rtspPort, 4000)])
+  if (!ports[0]) {
+    log('NVR UNREACHABLE ' + nvr.host + ' (http port ' + (ports[0] ? 'open' : 'no answer') + ', rtsp port ' + (ports[1] ? 'open' : 'no answer') + ' from this PC)')
+    log('  this PC is NOT on the same network as ' + nvr.name + ' (' + nvr.host + ') - see the NETWORK PROBLEM block below')
+    state.nvrStatus[nvr.id] = { name: nvr.name, host: nvr.host, http: 'no-answer', rtsp: ports[1] ? 'open' : 'no-answer', isapi: 'unreachable', detail: '' }
+    // keep the channel candidates so the connector can adopt the cameras
+    // automatically the moment the network is fixed, without a restart
+    for (let c = 1; c <= MAX_CHANNEL; c++) found.set(c, '')
+    const channels = []
+    for (const [ch, name] of found) channels.push({ channel: ch, name: name || '', rtspPath: '/Streaming/Channels/' + ch + '01' })
+    channels.sort((a, b) => a.channel - b.channel)
+    return { channels, reachable: false, deviceName: '', unreachable: true }
+  }
+  state.nvrStatus[nvr.id] = { name: nvr.name, host: nvr.host, http: 'open', rtsp: ports[1] ? 'open' : 'no-answer', isapi: 'not_checked', detail: '' }
   try {
     const r = await digestFetch(base + '/ISAPI/System/deviceInfo', user, pass, 8000)
     if (r.ok) {
@@ -291,10 +448,20 @@ async function discoverNvr(nvr) {
       reachable = true
       deviceName = (xmlTexts(xml, 'deviceName')[0] || '')
       log('ISAPI ok: ' + nvr.name + ' (' + (xmlTexts(xml, 'model')[0] || '?') + ')')
+      state.nvrStatus[nvr.id].isapi = 'ok'
+      state.nvrStatus[nvr.id].detail = (xmlTexts(xml, 'model')[0] || '') + ' ' + (xmlTexts(xml, 'firmwareVersion')[0] || '')
+    } else if (r.status === 401 || r.status === 403) {
+      state.nvrStatus[nvr.id].isapi = 'auth_failed'
+      state.nvrStatus[nvr.id].detail = 'HTTP ' + r.status + ' login refused'
+      log('ISAPI ' + nvr.host + ' login refused (' + r.status + ')')
     } else {
+      state.nvrStatus[nvr.id].isapi = 'http_error'
+      state.nvrStatus[nvr.id].detail = 'HTTP ' + r.status
       log('ISAPI ' + nvr.host + ' status ' + r.status)
     }
   } catch (e) {
+    state.nvrStatus[nvr.id].isapi = 'unreachable'
+    state.nvrStatus[nvr.id].detail = (e.message || '').slice(0, 120)
     log('ISAPI unreachable ' + nvr.host + ': ' + e.message)
   }
   if (reachable) {
@@ -392,6 +559,10 @@ function startAuthProxy() {
     if (k !== TOKEN && k !== MEDIA_KEY && authHeader !== TOKEN && authHeader !== MEDIA_KEY) {
       res.writeHead(401, Object.assign({ 'Content-Type': 'application/json' }, cors))
       return res.end(JSON.stringify({ error: 'unauthorized' }))
+    }
+    if (u.pathname === '/diagnostics') {
+      res.writeHead(200, Object.assign({ 'Content-Type': 'application/json' }, cors))
+      return res.end(JSON.stringify({ ok: true, diagnostics: runDiagnostics() }))
     }
     const targetPort = u.pathname.startsWith('/recordings/') || u.pathname.startsWith('/recapi/') ? REC_PORT : GO2RTC_PORT
     const target = { host: '127.0.0.1', port: targetPort, path: req.url, method: req.method, headers: Object.assign({}, req.headers, { host: '127.0.0.1:' + targetPort }) }
@@ -528,7 +699,12 @@ async function startTunnel() {
   const exe = await ensureCloudflared()
   return new Promise((resolve) => {
     log('starting cloudflared quick tunnel')
+    if (!fs.existsSync(exe)) {
+      antivirusHint()
+      throw new Error('cloudflared is missing right before launch - run start.bat again')
+    }
     tunnelProc = spawn(exe, ['tunnel', '--url', 'http://127.0.0.1:' + PROXY_PORT, '--no-autoupdate', '--protocol', 'http2'], { stdio: ['ignore', 'pipe', 'pipe'] })
+    tunnelProc.on('error', (e) => { log('cloudflared could not start: ' + e.message); tunnelProc = null })
     let found = null
     const onData = (d) => {
       const s = d.toString()
@@ -544,6 +720,45 @@ async function startTunnel() {
 }
 
 // ---------- main cycle ----------
+// ---------- network diagnostics snapshot ----------
+// Assembled from cached discovery results (never blocks): sent with every
+// heartbeat so the portal can show a plain-English network health card, and
+// served locally at GET /diagnostics behind the media key.
+let tailscaleCliCache = null
+function runDiagnostics() {
+  const tsAddr = tailscaleIface()
+  if (tailscaleCliCache === null) tailscaleCliCache = tailscaleCliExists()
+  const diag = {
+    checkedAt: new Date().toISOString(),
+    connector: 'online',
+    tailscale: tsAddr ? 'connected' : (tailscaleCliCache ? 'installed_not_connected' : 'not_installed'),
+    tailscaleIp: tsAddr || null,
+    tunnel: state.tunnelUrl ? 'connected' : (state.running ? 'starting' : 'down'),
+    tunnelUrl: state.tunnelUrl || null,
+    nvrs: [],
+  }
+  for (const item of state.perNvr || []) {
+    const st = state.nvrStatus[item.nvr.id] || {}
+    let streamOk = false
+    for (const ch of item.channels) {
+      const cam = state.cameras[item.slug + '-c' + ch.channel]
+      if (cam && cam.online) { streamOk = true; break }
+    }
+    diag.nvrs.push({
+      id: item.nvr.id,
+      name: item.nvr.name,
+      host: item.nvr.host || '',
+      http: st.http || 'not_checked',
+      rtsp: st.rtsp || 'not_checked',
+      isapi: st.isapi || 'not_checked',
+      detail: st.detail || '',
+      stream: streamOk ? 'ok' : (item.unreachable ? 'unreachable' : 'no_data'),
+    })
+  }
+  state.diagnostics = diag
+  return diag
+}
+
 async function handshake() {
   const r = await api('/api/connector/handshake', { hostname: require('os').hostname(), version: VERSION, lanUrl: null, mediaKey: MEDIA_KEY })
   if (!r.ok) throw new Error('handshake failed ' + r.status + ': ' + (await r.text()).slice(0, 160))
@@ -555,8 +770,9 @@ async function registerCameras(nvrId, channels) {
   return r.json()
 }
 async function heartbeat() {
+  const diagnostics = runDiagnostics()
   const cameras = Object.entries(state.cameras).map(([streamKey, c]) => ({ streamKey, online: !!c.online, error: c.error || undefined }))
-  const body = { tunnelUrl: state.tunnelUrl || undefined, version: VERSION, mediaKey: MEDIA_KEY, cameras, lastError: state.lastError || undefined }
+  const body = { tunnelUrl: state.tunnelUrl || undefined, version: VERSION, mediaKey: MEDIA_KEY, cameras, lastError: state.lastError || undefined, diagnostics }
   const r = await api('/api/connector/heartbeat', body)
   if (!r.ok) log('heartbeat failed ' + r.status)
 }
@@ -683,21 +899,56 @@ async function main() {
     const num = words.filter((w) => /^\d+$/.test(w))
     const alpha = words.filter((w) => /^[a-z]{3,}$/.test(w)).slice(0, 1)
     const slug = [...alpha, ...num].join('-') || 'nvr'
-    perNvr.push({ nvr, slug, channels: disc.channels })
+    perNvr.push({ nvr, slug, channels: disc.channels, unreachable: !!disc.unreachable })
     for (const ch of disc.channels) {
       const key = slug + '-c' + ch.channel
       streams[key] = rtspUrl(nvr, ch.rtspPath)
     }
+  }
+  state.perNvr = perNvr
+  const unreachableCount = perNvr.filter((i) => i.unreachable).length
+  if (unreachableCount > 0) {
+    state.lastError = unreachableCount === perNvr.length
+      ? 'This PC cannot reach ANY NVR - it is not on the campus NVR network'
+      : unreachableCount + ' of ' + perNvr.length + ' NVRs are not reachable from this PC'
+    log('')
+    log('====================================================================')
+    log('  NETWORK PROBLEM: ' + state.lastError)
+    log('')
+    log('  The connector MUST run on a PC that is connected to the SAME')
+    log('  network as the NVRs (192.168.100.x). It will keep watching and')
+    log('  will connect the cameras by itself once the network is fixed.')
+    log('')
+    log('  HOW TO FIX (pick one):')
+    log('   1. Connect THIS PC to the campus NVR network (cable or WiFi).')
+    log('      A PC can be on both networks at once: WiFi for internet +')
+    log('      one network cable into the NVR switch/router for cameras.')
+    log('   2. OR copy this connector folder to any PC that IS inside the')
+    log('      campus network, install Node.js there (nodejs.org), and run')
+    log('      start.bat on that PC instead.')
+    log('')
+    log('  THE TEST: on this PC, open http://192.168.100.101 in a browser.')
+    log('  When the Hikvision login page appears, the cameras will follow.')
+    log('====================================================================')
+    log('')
   }
   const allKeys = Object.keys(streams)
   if (allKeys.length === 0) { state.lastError = 'No candidate channels to probe; check NVR IPs and credentials in the portal'; log(state.lastError) }
   if (allKeys.length > 0) {
     await startGo2rtc(streams)
     log('probing ' + allKeys.length + ' candidate channel(s)')
-    for (const key of allKeys) {
-      const res = await probeChannel(key)
-      state.cameras[key] = { nvrId: null, online: res.online, lastBytes: res.online ? Date.now() : 0, error: res.error }
-      log('probe ' + key + ': ' + (res.online ? 'ONLINE' : 'offline (' + (res.error || '?') + ')'))
+    for (const item of perNvr) {
+      for (const ch of item.channels) {
+        const key = item.slug + '-c' + ch.channel
+        if (item.unreachable) {
+          // no point burning 12 seconds per channel on a network we cannot reach
+          state.cameras[key] = { nvrId: null, online: false, lastBytes: 0, error: 'NVR ' + item.nvr.host + ' not reachable from this PC (check network)' }
+          continue
+        }
+        const res = await probeChannel(key)
+        state.cameras[key] = { nvrId: null, online: res.online, lastBytes: res.online ? Date.now() : 0, error: res.error }
+        log('probe ' + key + ': ' + (res.online ? 'ONLINE' : 'offline (' + (res.error || '?') + ')'))
+      }
     }
   }
 
@@ -749,6 +1000,9 @@ async function main() {
     try {
       if (!state.running || allKeys.length === 0) return
       for (const item of perNvr) {
+        // cheap gate: skip the whole NVR while this PC cannot even reach it
+        const up = await tcpProbe(item.nvr.host, item.nvr.httpPort, 3000)
+        if (!up) continue
         const changed = []
         for (const ch of item.channels) {
           const key = item.slug + '-c' + ch.channel
@@ -761,12 +1015,15 @@ async function main() {
               recordLoop(key)
               try { await registerCameras(item.nvr.id, [{ channel: ch.channel, name: ch.name || '', online: true, rtspPath: ch.rtspPath }]) } catch (e) {}
               log('recovered ' + key)
+            } else {
+              st.error = (res.error || 'offline').slice(0, 120)
             }
           }
           changed.push(key)
         }
       }
     } catch (e) { log('rediscovery error: ' + e.message) }
+    try { runDiagnostics() } catch (e) {}
   }, 120000)
 
   log('connector fully started; ' + Object.values(state.cameras).filter((c) => c.online).length + ' camera(s) online')
@@ -774,6 +1031,7 @@ async function main() {
 
 process.on('SIGINT', () => { log('shutting down'); state.running = false; try { go2rtcProc && go2rtcProc.kill() } catch (e) {}; try { tunnelProc && tunnelProc.kill() } catch (e) {}; setTimeout(() => process.exit(0), 1500) })
 process.on('unhandledRejection', (e) => { log('unhandled: ' + (e && e.message ? e.message : String(e))) })
+process.on('uncaughtException', (e) => { try { log('caught internal error (connector keeps running): ' + (e && e.message ? e.message : String(e))) } catch (e2) {} })
 
 main().catch((e) => { state.lastError = e.message; log('FATAL: ' + e.message); log('the connector keeps retrying every 60s'); setInterval(() => { main().catch(() => {}) }, 60000) })
 `
@@ -803,25 +1061,73 @@ exit /b 1
 echo Starting the campus connector with %RUNTIME% ...
 %RUNTIME% connector.cjs
 echo.
-echo The connector stopped. Press any key to close this window.
-pause >nul
+echo The connector stopped. Restarting in 10 seconds ...
+echo (Close this window to stop the connector for good)
+timeout /t 10 /nobreak >nul
+goto run
 `
 
 const START_SH = String.raw`#!/usr/bin/env bash
-set -e
 cd "$(dirname "$0")"
+RUNTIME=""
 if command -v node >/dev/null 2>&1; then
-  exec node connector.cjs
+  RUNTIME=node
 elif command -v bun >/dev/null 2>&1; then
-  exec bun connector.cjs
+  RUNTIME=bun
 else
   echo "Node.js is required: install from https://nodejs.org then run ./start.sh" >&2
   exit 1
 fi
+while true; do
+  echo "Starting the campus connector with $RUNTIME ..."
+  "$RUNTIME" connector.cjs
+  echo ""
+  echo "The connector stopped. Restarting in 10 seconds (press Ctrl+C again to stop it for good) ..."
+  sleep 10 || exit 0
+done
 `
 
 const README = `CAUGHT ON CAMERA - campus connector (built for Pine Hills)
 ============================================================
+
+THE ONE REQUIREMENT (read this first)
+  This connector must run on a PC that is connected to the SAME
+  network as the NVRs. Your NVRs live on the campus network at
+  192.168.100.x. The connector PC must be able to reach them.
+
+  QUICK TEST on the connector PC:
+    1. Open a browser and go to:  http://192.168.100.101
+    2. If the Hikvision login page appears: you are on the right
+       network and the cameras WILL work.
+    3. If the page does not load: this PC is on the wrong network.
+       Fix it one of these ways:
+       - Connect the PC to the campus NVR network (cable or WiFi).
+         A laptop can be on both at once: WiFi for internet + one
+         network cable into the NVR switch/router for the cameras.
+       - OR copy this connector folder to any PC that IS inside the
+         campus network (for example the PC in the DVR/NVR room),
+         install Node.js there, and run start.bat on that PC.
+
+  The connector does NOT need any router port forwarding. It only
+  makes outgoing connections (to the portal and to the NVRs), so
+  keep it behind the normal firewall - that is the secure setup.
+
+CONNECTING FROM A DIFFERENT NETWORK (TAILSCALE)
+  If this PC is NOT on the NVR network and cannot be cabled into it,
+  use Tailscale (free for personal use, tailscale.com):
+    1. In the Admin Office: install Tailscale on an always-on device
+       (any PC that stays on) and run:  tailscale up
+       Then advertise the NVR subnet once:
+         tailscale up --advertise-routes=192.168.100.0/24
+       (use the ACTUAL NVR subnet - check it on the NVR network screen)
+    2. In the Tailscale admin console (login.tailscale.com) approve
+       that subnet route under Machines > ... > Edit route settings.
+    3. On THIS PC: install Tailscale and run:  tailscale up
+    4. Test: open http://192.168.100.101 in a browser. The Hikvision
+       login page must appear. The connector then works unchanged -
+       it only needs normal IP reachability, Tailscale provides it.
+  Ordinary portal users NEVER need Tailscale: they watch through the
+  portal and the Cloudflare tunnel, authenticated by the portal itself.
 
 WHAT THIS IS
   A small service that runs on the campus PC (the one that stays on 24/7).
@@ -840,6 +1146,9 @@ SETUP (Windows)
      The black window must stay open (it is the connector). To start it
      automatically after reboot, put a shortcut to start.bat into the
      Startup folder: press Win+R, type shell:startup, press Enter.
+  5. If the window says NVR UNREACHABLE, do the QUICK TEST above.
+     Once the network is right, the connector picks the cameras up by
+     itself within 2 minutes - no restart needed.
 
 SETUP (Linux / Mac)
   1. Unzip, open a terminal in this folder.
@@ -854,17 +1163,37 @@ WHAT IT DOES UNDER THE HOOD
   - Records 60-second segments per camera into data/recordings/<camera>/
     and deletes segments older than 100 days (change COC_RETENTION_HOURS
     in .env).
-  - Reconnects itself after network or power cuts, and re-probes offline
-    channels every 2 minutes.
+  - Reconnects itself after network or power cuts, re-probes offline
+    channels every 2 minutes, and start.bat restarts it if it ever stops.
+
+IF THE HELPER DOWNLOAD FAILS OR FILES VANISH FROM bin\\
+  Some campus networks block github.com, and some antivirus tools delete
+  unsigned helper programs. The connector prints exact manual steps in
+  that case. Short version:
+    - go2rtc:   download go2rtc_win64.zip from
+                https://github.com/AlexxIT/go2rtc/releases
+                and extract go2rtc.exe into the bin\\ folder.
+    - cloudflared: download cloudflared-windows-amd64.exe from
+                https://github.com/cloudflare/cloudflared/releases
+                rename it to cloudflared.exe and put it into bin\\.
+    - Antivirus: Windows Security > Virus & threat protection >
+                Manage settings > Exclusions > Add an exclusion >
+                Folder > select this connector folder.
 
 SECURITY
   - The public tunnel URL only serves video if the caller knows the
-    connector token from .env. Keep this folder private on the PC.
+    media key or connector token from .env. Keep this folder private.
+  - Nothing on the campus network is exposed to the internet: the
+    connector only makes OUTGOING connections.
   - The token can be rotated any time from the portal Connector page
     (issuing a new package invalidates the old token).
 
 TROUBLESHOOTING
-  - Camera shows offline: confirm the campus PC can ping the NVR IPs.
+  - NVR UNREACHABLE in the window: the PC is not on the NVR network.
+    Do the QUICK TEST at the top of this file.
+  - Camera shows offline but the NVR is reachable: confirm ISAPI is
+    enabled on the NVR (Configuration > Network > Advanced Settings >
+    Integration Protocol) and that the password in the portal matches.
   - All cameras offline: the NVR password may have changed; update it in
     the portal Infrastructure records, then restart this connector.
   - Check data/connector.log for details.

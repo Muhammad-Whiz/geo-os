@@ -291,6 +291,7 @@ const COLUMN_ALTERS: string[] = [
   `ALTER TABLE "Camera" ADD COLUMN IF NOT EXISTS "channel" INTEGER`,
   `ALTER TABLE "Camera" ADD COLUMN IF NOT EXISTS "streamKey" TEXT`,
   `ALTER TABLE "Connector" ADD COLUMN IF NOT EXISTS "mediaKey" TEXT`,
+  `ALTER TABLE "Connector" ADD COLUMN IF NOT EXISTS "diagnostics" TEXT`,
 ]
 
 const INDEXES: string[] = [
@@ -333,7 +334,7 @@ const INDEXES: string[] = [
 // each other on the Postgres catalog.
 const SCHEMA_LOCK_KEY = 726101
 
-type SchemaProbe = { tables_ok: boolean; cam_cols_ok: boolean; conn_cols_ok: boolean }
+type SchemaProbe = { tables_ok: boolean; cam_cols_ok: boolean; conn_cols_ok: boolean; conn_diag_ok: boolean }
 
 async function schemaComplete(client: PrismaClient | TransactionClient): Promise<boolean> {
   // Single catalog round trip, no locks taken: present means present.
@@ -361,10 +362,11 @@ async function schemaComplete(client: PrismaClient | TransactionClient): Promise
      AND to_regclass('public."DetectionEvent"') IS NOT NULL
     ) AS tables_ok,
     EXISTS (SELECT 1 FROM information_schema.columns WHERE table_schema = 'public' AND table_name = 'Camera' AND column_name = 'streamKey') AS cam_cols_ok,
-    EXISTS (SELECT 1 FROM information_schema.columns WHERE table_schema = 'public' AND table_name = 'Connector' AND column_name = 'mediaKey') AS conn_cols_ok`)
+    EXISTS (SELECT 1 FROM information_schema.columns WHERE table_schema = 'public' AND table_name = 'Connector' AND column_name = 'mediaKey') AS conn_cols_ok,
+    EXISTS (SELECT 1 FROM information_schema.columns WHERE table_schema = 'public' AND table_name = 'Connector' AND column_name = 'diagnostics') AS conn_diag_ok`)
   const probe = rows[0]
   if (!probe) return false
-  return Boolean(probe.tables_ok && probe.cam_cols_ok && probe.conn_cols_ok)
+  return Boolean(probe.tables_ok && probe.cam_cols_ok && probe.conn_cols_ok && probe.conn_diag_ok)
 }
 
 async function runDdl(): Promise<void> {

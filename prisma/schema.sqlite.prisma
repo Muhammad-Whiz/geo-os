@@ -235,6 +235,7 @@ model Connector {
  tunnelUrl String? // public HTTPS entry served by the connector (cloudflared)
  lanUrl String? // optional direct LAN address for on-campus viewing
  mediaKey String? // capability key for video access through the tunnel; sent by the connector, shared only with signed-in live.view users
+ diagnostics String? // JSON snapshot from the connector: tailscale state, per-NVR reachability, ISAPI auth, tunnel health
  lastSeenAt DateTime?
  lastError String?
  createdAt DateTime @default(now())

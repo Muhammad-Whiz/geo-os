@@ -21,6 +21,29 @@ export interface SessionCamera {
   playable: boolean
 }
 
+// Network health snapshot produced by connector v1.7.0+ every heartbeat.
+// Statuses are plain strings so older snapshots stay compatible.
+export interface ConnectorDiagnosticsNvr {
+  id: string
+  name: string
+  host: string
+  http: string   // open | no-answer | not_checked
+  rtsp: string   // open | no-answer | not_checked
+  isapi: string  // ok | auth_failed | http_error | unreachable | not_checked
+  detail: string
+  stream: string // ok | no_data | unreachable
+}
+
+export interface ConnectorDiagnostics {
+  checkedAt: string
+  connector: string
+  tailscale: string        // connected | installed_not_connected | not_installed
+  tailscaleIp: string | null
+  tunnel: string           // connected | starting | down
+  tunnelUrl: string | null
+  nvrs: ConnectorDiagnosticsNvr[]
+}
+
 export interface SessionConnector {
   id: string
   name: string
@@ -32,6 +55,7 @@ export interface SessionConnector {
   version: string | null
   lastSeenAt: string | null
   lastError: string | null
+  diagnostics?: ConnectorDiagnostics | null
 }
 
 export interface SessionNvr {
