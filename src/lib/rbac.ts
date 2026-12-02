@@ -39,6 +39,8 @@ export const PERMS = [
   'audit.view',
   'report.view',
   'settings.manage',
+  'ai.use', // AI assistant chat + voice
+  'ai.manage', // configure AI providers (API keys) - super_admin only
 ] as const
 export type Perm = (typeof PERMS)[number]
 
@@ -52,6 +54,7 @@ const MATRIX: Record<Role, Perm[]> = {
     'maintenance.view', 'maintenance.manage',
     'nvr.view', 'nvr.manage',
     'user.view', 'audit.view', 'report.view',
+    'ai.use',
   ],
   security_officer: [
     'dashboard.view', 'map.view',
@@ -59,6 +62,7 @@ const MATRIX: Record<Role, Perm[]> = {
     'live.view', 'archive.view', 'archive.request',
     'incident.view', 'incident.create', 'incident.manage',
     'maintenance.view', 'nvr.view',
+    'ai.use',
   ],
   technician: [
     'dashboard.view', 'map.view', 'map.edit',
@@ -67,6 +71,7 @@ const MATRIX: Record<Role, Perm[]> = {
     'incident.view', 'incident.create',
     'maintenance.view', 'maintenance.manage',
     'nvr.view', 'nvr.manage',
+    'ai.use',
   ],
   management: [
     'dashboard.view', 'map.view',
@@ -75,6 +80,7 @@ const MATRIX: Record<Role, Perm[]> = {
     'incident.view',
     'maintenance.view', 'nvr.view',
     'report.view',
+    'ai.use',
   ],
   auditor: [
     'dashboard.view', 'map.view',

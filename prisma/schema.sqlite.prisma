@@ -226,20 +226,20 @@ model Credential {
 // Modular integration layer: the future bridge to real hardware lives here,
 // separate from core application tables.
 model Connector {
- id String @id @default(cuid())
- name String @unique // campus connector identity, e.g. pinehills-main
- tokenHash String @unique // sha256 hex of the bearer token; token shown once at creation
- hostname String?
- version String?
- status String @default("pending") // pending | online | offline
- tunnelUrl String? // public HTTPS entry served by the connector (cloudflared)
- lanUrl String? // optional direct LAN address for on-campus viewing
- mediaKey String? // capability key for video access through the tunnel; sent by the connector, shared only with signed-in live.view users
- diagnostics String? // JSON snapshot from the connector: tailscale state, per-NVR reachability, ISAPI auth, tunnel health
- lastSeenAt DateTime?
- lastError String?
- createdAt DateTime @default(now())
- updatedAt DateTime @updatedAt
+  id String @id @default(cuid())
+  name String @unique // campus connector identity, e.g. pinehills-main
+  tokenHash String @unique // sha256 hex of the bearer token; token shown once at creation
+  hostname String?
+  version String?
+  status String @default("pending") // pending | online | offline
+  tunnelUrl String? // public HTTPS entry served by the connector (cloudflared)
+  lanUrl String? // optional direct LAN address for on-campus viewing
+  mediaKey String? // capability key for video access through the tunnel; sent by the connector, shared only with signed-in live.view users
+  diagnostics String? // JSON snapshot from the connector: tailscale state, per-NVR reachability, ISAPI auth, tunnel health
+  lastSeenAt DateTime?
+  lastError String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 }
 
 model IntegrationConfig {
@@ -414,6 +414,30 @@ model SystemSetting {
  key String @unique
  value String // JSON string
  updatedBy String?
+ updatedAt DateTime @updatedAt
+}
+
+// AI gateway providers. API keys are sealed with AES-256-GCM exactly like
+// camera credentials and are never returned by any API (no plaintext ever
+// leaves the server). kind: zai (built-in) | gemini | groq | openrouter |
+// openai_compatible (all OpenAI-compatible chat endpoints).
+model AiProvider {
+ id String @id @default(cuid())
+ name String @unique
+ kind String
+ baseUrl String? // required for openai_compatible
+ model String
+ apiKeyCipherText String?
+ apiKeyIv String?
+ apiKeyTag String?
+ enabled Boolean @default(true)
+ priority Int @default(100) // lower number is tried first
+ lastStatus String? // ok | auth_failed | error | untested
+ lastError String?
+ lastCheckedAt DateTime?
+ callsOk Int @default(0)
+ callsFailed Int @default(0)
+ createdAt DateTime @default(now())
  updatedAt DateTime @updatedAt
 }
 

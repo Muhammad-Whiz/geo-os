@@ -191,9 +191,9 @@ function WallHeader({ data, refreshing, onRefresh }: { data: WallData; refreshin
           <span className="font-semibold text-slate-200">{data.nvrs.filter((n) => n.deviceType === 'nvr').length}</span>
           <span>NVR</span>
         </div>
-        <div className="hidden items-center gap-1.5 text-[11px] text-slate-400 lg:flex" title="Rolling retention on the campus PC disk, configurable in the connector .env">
+        <div className="hidden items-center gap-1.5 text-[11px] text-slate-400 lg:flex" title="Since connector v2.0.0 permanent recordings stay on the NVRs; the bridge stores nothing.">
           <HardDriveDownload className="h-3.5 w-3.5 text-slate-500" />
-          <span>100-day rolling recordings</span>
+          <span>recordings live on the NVRs</span>
         </div>
         <span
           className={cn(

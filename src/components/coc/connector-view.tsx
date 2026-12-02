@@ -151,7 +151,7 @@ function StatusCard({ connector }: { connector: SessionConnector | null }) {
       </dl>
       {online ? (
         <p className="mt-3 flex items-center gap-1.5 text-[11px] text-emerald-300/80">
-          <CheckCircle2 className="h-3.5 w-3.5" /> Streaming and recording are live. Check the wall.
+          <CheckCircle2 className="h-3.5 w-3.5" /> Live streaming is up. Recordings stay on the NVRs; searches read them directly.
         </p>
       ) : (
         <p className="mt-3 text-[11px] leading-relaxed text-slate-500">
@@ -265,14 +265,17 @@ function DiagnosticsCard({ connector, canManage }: { connector: SessionConnector
           <Wifi className="h-4 w-4 text-slate-400" /> Network diagnostics
         </div>
         <p className="mt-3 text-xs leading-relaxed text-slate-500">
-          Connector v1.7.0 reports a live network health check here every 15 seconds: Tailscale state, every NVR (HTTP, RTSP, ISAPI login),
+          Connector v2.0.0 reports a live network health check here every 15 seconds: Tailscale state, every NVR (HTTP, RTSP, ISAPI login),
           and the Cloudflare tunnel, each with the exact fix. Download the package again on the campus PC to get it.
         </p>
       </div>
     )
   }
   const rows: DiagRow[] = [
-    { label: 'Connector', status: 'running' + (connector?.hostname ? ' on ' + connector.hostname : ''), tone: 'ok' },
+    { label: 'Connector', status: 'running' + (connector?.hostname ? ' on ' + connector.hostname : '') + (diag.version ? ' (v' + diag.version + ')' : ''), tone: 'ok' },
+    diag.storageMode === 'nvr-native'
+      ? { label: 'Storage mode', status: 'NVR-native (bridge stores nothing)', tone: 'ok' }
+      : { label: 'Storage mode', status: 'legacy connector before v2.0.0 (writes local segments)', tone: 'warn', action: 'Download the v2.0.0 package and run it on the campus PC: the bridge must not archive video; the NVRs are the only permanent storage.' },
     tailscaleRow(diag),
     diag.tunnel === 'connected'
       ? { label: 'Cloudflare tunnel', status: 'connected', tone: 'ok' }
@@ -505,8 +508,15 @@ function SetupCard({
             <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-red-950/60 text-[11px] font-bold text-red-400">3</span>
             <span>
               Double-click <span className="rounded bg-slate-800 px-1 font-mono text-[10px]">start.bat</span> and leave the window open. First run downloads two
-              helper programs (go2rtc, cloudflared), then it discovers every camera channel on both NVRs, registers them here, starts the live
-              streams and 24/7 recording.
+              helper programs (go2rtc, cloudflared), then it discovers every camera channel on the three NVRs, registers them here and starts the
+              live streams. v2.0.0 is a pure bridge: recordings stay on the NVRs and nothing is written to this PC.
+            </span>
+          </li>
+          <li className="flex gap-2.5">
+            <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-red-950/60 text-[11px] font-bold text-red-400">4</span>
+            <span>
+              For automatic start after Windows reboots, double-click <span className="rounded bg-slate-800 px-1 font-mono text-[10px]">install-autostart.bat</span>{' '}
+              once. Undo any time with remove-autostart.bat.
             </span>
           </li>
         </ol>
@@ -563,7 +573,8 @@ function SecurityNote() {
       The connector runs entirely on your side. It reaches out to this portal (outbound HTTPS only, no open ports on
       your network), opens one encrypted Cloudflare tunnel for video, and everything it serves requires the media key.
       NVR passwords stay sealed in this portal and are handed only to the connector over that authenticated channel.
-      Recordings live on the campus PC disk and prune automatically after the retention window.
+      Since connector v2.0.0 the Windows PC is a pure bridge: permanent footage lives ONLY on the three Hikvision NVRs,
+      and recording searches/playback read the NVRs directly.
     </div>
   )
 }

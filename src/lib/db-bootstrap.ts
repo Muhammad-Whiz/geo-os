@@ -283,6 +283,25 @@ const TABLES: string[] = [
     "occurredAt" TIMESTAMP(3) NOT NULL,
     "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP
   )`,
+  `CREATE TABLE IF NOT EXISTS "AiProvider" (
+    "id" TEXT PRIMARY KEY,
+    "name" TEXT NOT NULL UNIQUE,
+    "kind" TEXT NOT NULL,
+    "baseUrl" TEXT,
+    "model" TEXT NOT NULL,
+    "apiKeyCipherText" TEXT,
+    "apiKeyIv" TEXT,
+    "apiKeyTag" TEXT,
+    "enabled" BOOLEAN NOT NULL DEFAULT true,
+    "priority" INTEGER NOT NULL DEFAULT 100,
+    "lastStatus" TEXT,
+    "lastError" TEXT,
+    "lastCheckedAt" TIMESTAMP(3),
+    "callsOk" INTEGER NOT NULL DEFAULT 0,
+    "callsFailed" INTEGER NOT NULL DEFAULT 0,
+    "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "updatedAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP
+  )`,
 ]
 
 const COLUMN_ALTERS: string[] = [
@@ -360,6 +379,7 @@ async function schemaComplete(client: PrismaClient | TransactionClient): Promise
      AND to_regclass('public."Notification"') IS NOT NULL
      AND to_regclass('public."SystemSetting"') IS NOT NULL
      AND to_regclass('public."DetectionEvent"') IS NOT NULL
+     AND to_regclass('public."AiProvider"') IS NOT NULL
     ) AS tables_ok,
     EXISTS (SELECT 1 FROM information_schema.columns WHERE table_schema = 'public' AND table_name = 'Camera' AND column_name = 'streamKey') AS cam_cols_ok,
     EXISTS (SELECT 1 FROM information_schema.columns WHERE table_schema = 'public' AND table_name = 'Connector' AND column_name = 'mediaKey') AS conn_cols_ok,

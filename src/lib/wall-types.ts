@@ -37,6 +37,9 @@ export interface ConnectorDiagnosticsNvr {
 export interface ConnectorDiagnostics {
   checkedAt: string
   connector: string
+  version?: string          // connector v2.0.0+
+  storageMode?: string      // 'nvr-native' since v2.0.0
+  localArchive?: string     // 'disabled' since v2.0.0
   tailscale: string        // connected | installed_not_connected | not_installed
   tailscaleIp: string | null
   tunnel: string           // connected | starting | down

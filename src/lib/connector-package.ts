@@ -5,13 +5,12 @@
 // The connector is a zero-dependency Node script (Node 18+) that runs on the
 // campus PC: it pulls the NVR fleet from this portal, discovers every camera
 // channel (Hikvision ISAPI plus RTSP liveness probes), serves low-latency
-// HLS/WebRTC through go2rtc behind an authenticated proxy, opens a public
-// HTTPS tunnel via cloudflared, records continuous segments, and heartbeats
-// camera liveness back to the portal.
-// NOTE: the connector code avoids template literals on purpose so it can be
-// embedded here without escaping headaches.
+// HLS/WebRTC through go2rtc behind an authenticated proxy, relays NVR
+// recordings on demand (search via ISAPI, playback via RTSP), and heartbeats
+// camera liveness back to the portal. Since v2.0.0 it is a pure BRIDGE:
+// permanent footage stays on the NVRs and the connector never archives video.
 
-export const CONNECTOR_VERSION = '1.7.0'
+export const CONNECTOR_VERSION = '2.0.0'
 
 const CONNECTOR_MAIN = String.raw`#!/usr/bin/env node
 'use strict'
@@ -28,7 +27,7 @@ const net = require('net')
 const { spawn } = require('child_process')
 const crypto = require('crypto')
 
-const VERSION = '1.7.0'
+const VERSION = '2.0.0'
 const ROOT = __dirname
 const BIN = path.join(ROOT, 'bin')
 const DATA = path.join(ROOT, 'data')
@@ -50,11 +49,15 @@ const API_BASE = (process.env.COC_API_BASE || '').replace(/\/+$/, '')
 const TOKEN = process.env.COC_TOKEN || ''
 const NAME = process.env.COC_NAME || 'pinehills-main'
 const MAX_CHANNEL = parseInt(process.env.COC_MAX_CHANNEL || '16', 10)
-const RETENTION_HOURS = parseInt(process.env.COC_RETENTION_HOURS || '2400', 10) // default 100 days
-const SEGMENT_SECONDS = parseInt(process.env.COC_SEGMENT_SECONDS || '60', 10)
 const GO2RTC_PORT = parseInt(process.env.COC_GO2RTC_PORT || '1984', 10)
 const PROXY_PORT = parseInt(process.env.COC_PROXY_PORT || '8080', 10)
 const REC_PORT = parseInt(process.env.COC_REC_PORT || '8099', 10)
+
+// STORAGE RULE (v2.0.0): this connector is a BRIDGE, not a recorder. Permanent
+// footage lives ONLY on the NVRs. The connector streams live video through
+// go2rtc and relays NVR playback on demand; it never writes video files to
+// disk. A data/recordings folder from connector v1.x may still exist with
+// legacy local segments; they are listed as legacy and are never written to.
 
 if (!API_BASE || !TOKEN) {
   console.error('[connector] Missing COC_API_BASE or COC_TOKEN in .env')
@@ -77,8 +80,8 @@ const state = {
   tunnelUrl: null,
   nvrs: [],
   cameras: {},        // streamKey -> { nvrId, channel, name, online, lastBytes }
-  recording: {},      // streamKey -> true while a loop runs
   channelToKey: {},   // nvrId:channel -> streamKey (for smart-event mapping)
+  playbackStreams: {},// playbackKey -> createdAt (dynamic go2rtc streams for NVR playback)
   events: [],         // buffered detection events awaiting flush
   eventTimers: {},    // streamKey:kind -> last flush timestamp (10s throttle)
   nvrStatus: {},      // nvrId -> { host, name, http, rtsp, isapi, detail } (network diagnostics)
@@ -136,11 +139,6 @@ function tailscaleCliExists() {
   return false
 }
 
-function ts(d) {
-  const x = d || new Date()
-  const p = (n, l) => String(n).padStart(l || 2, '0')
-  return x.getFullYear() + p(x.getMonth() + 1) + p(x.getDate()) + '-' + p(x.getHours()) + p(x.getMinutes()) + p(x.getSeconds())
-}
 function api(pathname, body) {
   const opts = { headers: { 'Authorization': 'Bearer ' + TOKEN, 'Content-Type': 'application/json' } }
   if (body) { opts.method = 'POST'; opts.body = JSON.stringify(body) }
@@ -193,21 +191,31 @@ function digestHeader(method, uri, challenge, user, pass) {
     (p.opaque ? ', opaque="' + p.opaque + '"' : '')
 }
 async function digestFetch(url, user, pass, timeoutMs) {
+  return digestRequest('GET', url, null, user, pass, timeoutMs)
+}
+
+// Generic digest-auth request with method + body support. ISAPI recording
+// search is a POST with an XML body, so GET-only helpers are not enough.
+async function digestRequest(method, url, body, user, pass, timeoutMs) {
   const u = new URL(url)
   const full = u.pathname + u.search
   const ac = new AbortController()
   const timer = setTimeout(() => ac.abort(), timeoutMs || 8000)
   try {
-    const first = await fetch(url, { signal: ac.signal, headers: {} })
+    const opts = { method, signal: ac.signal, headers: {} }
+    if (body) { opts.body = body; opts.headers['Content-Type'] = 'application/xml' }
+    const first = await fetch(url, opts)
     if (first.status !== 401) return first
     const challenge = first.headers.get('www-authenticate') || ''
     if (!challenge) return first
     try { await first.arrayBuffer() } catch (e) {}
-    const auth = digestHeader('GET', full, challenge, user, pass)
+    const auth = digestHeader(method, full, challenge, user, pass)
     const ac2 = new AbortController()
     const timer2 = setTimeout(() => ac2.abort(), timeoutMs || 8000)
     try {
-      return await fetch(url, { signal: ac2.signal, headers: { Authorization: auth } })
+      const opts2 = { method, signal: ac2.signal, headers: { Authorization: auth } }
+      if (body) { opts2.body = body; opts2.headers['Content-Type'] = 'application/xml' }
+      return await fetch(url, opts2)
     } finally { clearTimeout(timer2) }
   } finally { clearTimeout(timer) }
 }
@@ -540,6 +548,153 @@ async function readSome(body, max) {
   return Buffer.concat(chunks)
 }
 
+// ---------- NVR recordings: search, storage info, playback relay ----------
+// All of this talks to the NVR and relays results. Nothing is written to disk.
+
+function nvrSlug(nvr) {
+  const words = (nvr.name || '').toLowerCase().replace(/[^a-z0-9\s-]/g, ' ').trim().split(/\s+/)
+  const num = words.filter((w) => /^\d+$/.test(w))
+  const alpha = words.filter((w) => /^[a-z]{3,}$/.test(w)).slice(0, 1)
+  return [...alpha, ...num].join('-') || 'nvr'
+}
+
+function findNvrBySlug(slug) {
+  for (const item of state.perNvr || []) {
+    if (item.slug === slug) return item.nvr
+  }
+  return null
+}
+
+// Hikvision ISAPI recording search (POST /ISAPI/ContentMgmt/search).
+// Returns segments per channel: [{ channel, start, end }]
+function hiFormat(d) {
+  return d.toISOString().replace(/[-:]/g, '').replace(/\.\d{3}Z$/, 'Z') // 20260212T090000Z
+}
+function searchBody(startISO, endISO, max) {
+  return '<CMSearchDescription>' +
+    '<searchID>C4-COC</searchID>' +
+    '<searchResultPosition>0</searchResultPosition>' +
+    '<maxResults>' + (max || 200) + '</maxResults>' +
+    '<taxonomies>taxontology</taxonomies>' +
+    '<timeSpanList><timeSpan>' +
+    '<startTime>' + startISO + '</startTime>' +
+    '<endTime>' + endISO + '</endTime>' +
+    '</timeSpan></timeSpanList>' +
+    '<metadataList>/metadata.xml/Tracks/myreceiver Tracks, /metadata.xml/CustomTracks/extension</metadataList>' +
+    '</CMSearchDescription>'
+}
+function parseSearchResult(xml) {
+  const segments = []
+  const itemRe = /<searchMatchItem>[\s\S]*?<\/searchMatchItem>/g
+  const tag = (block, name) => {
+    const m = block.match(new RegExp('<' + name + '>([^<]*)<'))
+    return m ? m[1].trim() : null
+  }
+  let m
+  while ((m = itemRe.exec(xml))) {
+    const block = m[0]
+    const trackId = tag(block, 'trackID') || ''
+    const tm = trackId.match(/(\d+)/)
+    if (!tm) continue
+    const trackNum = parseInt(tm[1], 10)
+    const channel = Math.floor(trackNum / 100) // videoid_101 -> channel 1
+    const start = tag(block, 'startTime')
+    const end = tag(block, 'endTime')
+    if (channel >= 1 && start && end) {
+      segments.push({ channel, start, end })
+    }
+  }
+  return segments
+}
+async function searchNvrRecordings(nvr, startISO, endISO, max) {
+  const base = 'http://' + nvr.host + ':' + nvr.httpPort
+  const res = await digestRequest('POST', base + '/ISAPI/ContentMgmt/search', searchBody(startISO, endISO, max), nvr.username || '', nvr.password || '', 15000)
+  if (res.status === 401 || res.status === 403) throw new Error('NVR auth failed (' + res.status + ')')
+  if (!res.ok) throw new Error('NVR search returned HTTP ' + res.status)
+  const xml = await res.text()
+  return parseSearchResult(xml)
+}
+
+// HDD + device facts (used by the portal NVR health cards and AI tools).
+async function nvrSystemInfo(nvr) {
+  const base = 'http://' + nvr.host + ':' + nvr.httpPort
+  const info = { host: nvr.host, name: nvr.name || '', device: null, time: null, storage: null }
+  try {
+    const r = await digestFetch(base + '/ISAPI/System/deviceInfo', nvr.username || '', nvr.password || '', 8000)
+    if (r.ok) {
+      const xml = await r.text()
+      info.device = {
+        model: xmlTexts(xml, 'model')[0] || null,
+        firmware: xmlTexts(xml, 'firmwareVersion')[0] || null,
+        serial: xmlTexts(xml, 'serialNumber')[0] || null,
+        deviceName: xmlTexts(xml, 'deviceName')[0] || null,
+      }
+    }
+  } catch (e) {}
+  try {
+    const r = await digestFetch(base + '/ISAPI/System/time', nvr.username || '', nvr.password || '', 8000)
+    if (r.ok) {
+      const xml = await r.text()
+      info.time = { localTime: xmlTexts(xml, 'localTime')[0] || null, timeZone: xmlTexts(xml, 'timeZone')[0] || null }
+    }
+  } catch (e) {}
+  try {
+    const r = await digestFetch(base + '/ISAPI/ContentMgmt/Storage', nvr.username || '', nvr.password || '', 8000)
+    if (r.ok) {
+      const xml = await r.text()
+      const disks = []
+      const re = /<HDD>[\s\S]*?<\/HDD>/g
+      let m
+      while ((m = re.exec(xml))) {
+        const b = m[0]
+        const num = (t) => { const v = parseInt(t, 10); return isNaN(v) ? null : v }
+        disks.push({
+          id: xmlTexts(b, 'id')[0] || null,
+          name: xmlTexts(b, 'hddName')[0] || null,
+          status: xmlTexts(b, 'status')[0] || null,
+          type: xmlTexts(b, 'hddType')[0] || null,
+          capacityGB: num(xmlTexts(b, 'capacity')[0]),
+          freeGB: num(xmlTexts(b, 'freeSpace')[0]),
+        })
+      }
+      if (disks.length > 0) info.storage = { disks }
+    }
+  } catch (e) {}
+  return info
+}
+
+// Playback relay: register a temporary go2rtc stream that sources the NVR's
+// RTSP playback endpoint for one channel + time window, then hand back the
+// HLS/MP4 URLs the browser can open through the same authenticated proxy.
+function playbackRtspUrl(nvr, channel, start, end) {
+  const u = encodeURIComponent(nvr.username || '')
+  const p = encodeURIComponent(nvr.password || '')
+  return 'rtsp://' + u + ':' + p + '@' + nvr.host + ':' + nvr.rtspPort + '/Streaming/tracks/' + channel + '01?starttime=' + hiFormat(start) + '&endtime=' + hiFormat(end)
+}
+async function registerPlaybackStream(nvr, channel, start, end) {
+  const key = 'pb-' + nvrSlug(nvr) + '-c' + channel + '-' + hiFormat(start)
+  const src = playbackRtspUrl(nvr, channel, start, end)
+  const res = await fetch('http://127.0.0.1:' + GO2RTC_PORT + '/api/streams?name=' + encodeURIComponent(key) + '&src=' + encodeURIComponent(src), { method: 'POST' })
+  if (!res.ok) throw new Error('go2rtc rejected playback stream (' + res.status + ')')
+  state.playbackStreams[key] = Date.now()
+  return key
+}
+// Prune playback streams older than 10 minutes so go2rtc stays lean.
+setInterval(() => {
+  const cutoff = Date.now() - 10 * 60 * 1000
+  for (const [key, at] of Object.entries(state.playbackStreams)) {
+    if (at < cutoff) {
+      fetch('http://127.0.0.1:' + GO2RTC_PORT + '/api/streams?name=' + encodeURIComponent(key), { method: 'DELETE' }).catch(() => {})
+      delete state.playbackStreams[key]
+    }
+  }
+}, 120000).unref()
+
+function isoMs(iso) {
+  const t = Date.parse(iso)
+  return isNaN(t) ? null : t
+}
+
 // ---------- auth proxy (public entry behind the tunnel) ----------
 let authProxyServer = null
 let recServer = null
@@ -563,6 +718,80 @@ function startAuthProxy() {
     if (u.pathname === '/diagnostics') {
       res.writeHead(200, Object.assign({ 'Content-Type': 'application/json' }, cors))
       return res.end(JSON.stringify({ ok: true, diagnostics: runDiagnostics() }))
+    }
+    // --- NVR bridge endpoints (portal Recording Explorer + AI tools) ---
+    if (u.pathname === '/recapi/nvr-search') {
+      const slug = u.searchParams.get('nvr') || ''
+      const startISO = u.searchParams.get('start') || ''
+      const endISO = u.searchParams.get('end') || ''
+      const onlyCh = parseInt(u.searchParams.get('channel') || '0', 10)
+      const nvr = findNvrBySlug(slug)
+      const handleErr = (msg) => {
+        res.writeHead(200, Object.assign({ 'Content-Type': 'application/json' }, cors))
+        return res.end(JSON.stringify({ ok: false, error: msg, segments: [] }))
+      }
+      if (!nvr) return handleErr('unknown NVR (not discovered by this connector)')
+      if (!nvr.host) return handleErr('NVR has no IP address configured')
+      const st = isoMs(startISO), en = isoMs(endISO)
+      if (st === null || en === null) return handleErr('start and end must be ISO timestamps')
+      if (en <= st) return handleErr('end must be after start')
+      if (en - st > 24 * 3600 * 1000) return handleErr('window too large (max 24 hours per search)')
+      searchNvrRecordings(nvr, new Date(st).toISOString(), new Date(en).toISOString(), 400)
+        .then((segments) => {
+          const filtered = onlyCh >= 1 ? segments.filter((s) => s.channel === onlyCh) : segments
+          res.writeHead(200, Object.assign({ 'Content-Type': 'application/json' }, cors))
+          res.end(JSON.stringify({ ok: true, nvr: slug, host: nvr.host, segments: filtered, source: 'nvr' }))
+        })
+        .catch((e) => handleErr((e.message || 'NVR search failed').slice(0, 200)))
+      return
+    }
+    if (u.pathname === '/recapi/nvr-info') {
+      const slug = u.searchParams.get('nvr') || ''
+      const nvr = findNvrBySlug(slug)
+      const handleErr = (msg) => {
+        res.writeHead(200, Object.assign({ 'Content-Type': 'application/json' }, cors))
+        return res.end(JSON.stringify({ ok: false, error: msg, info: null }))
+      }
+      if (!nvr) return handleErr('unknown NVR (not discovered by this connector)')
+      if (!nvr.host) return handleErr('NVR has no IP address configured')
+      nvrSystemInfo(nvr)
+        .then((info) => {
+          res.writeHead(200, Object.assign({ 'Content-Type': 'application/json' }, cors))
+          res.end(JSON.stringify({ ok: true, info }))
+        })
+        .catch((e) => handleErr((e.message || 'NVR info failed').slice(0, 200)))
+      return
+    }
+    if (u.pathname === '/playapi/create') {
+      const slug = u.searchParams.get('nvr') || ''
+      const ch = parseInt(u.searchParams.get('ch') || '0', 10)
+      const startISO = u.searchParams.get('start') || ''
+      const endISO = u.searchParams.get('end') || ''
+      const nvr = findNvrBySlug(slug)
+      const handleErr = (msg, code) => {
+        res.writeHead(200, Object.assign({ 'Content-Type': 'application/json' }, cors))
+        return res.end(JSON.stringify({ ok: false, error: msg }))
+      }
+      if (!nvr) return handleErr('unknown NVR (not discovered by this connector)')
+      if (!nvr.host) return handleErr('NVR has no IP address configured')
+      if (ch < 1) return handleErr('channel must be 1 or higher')
+      const st = isoMs(startISO), en = isoMs(endISO)
+      if (st === null || en === null) return handleErr('start and end must be ISO timestamps')
+      if (en <= st) return handleErr('end must be after start')
+      if (en - st > 120 * 60 * 1000) return handleErr('playback window too large (max 120 minutes)')
+      registerPlaybackStream(nvr, ch, new Date(st), new Date(en))
+        .then((key) => {
+          res.writeHead(200, Object.assign({ 'Content-Type': 'application/json' }, cors))
+          res.end(JSON.stringify({
+            ok: true,
+            stream: key,
+            hls: '/api/stream.m3u8?src=' + encodeURIComponent(key),
+            mp4: '/api/stream.mp4?src=' + encodeURIComponent(key),
+            source: 'nvr',
+          }))
+        })
+        .catch((e) => handleErr((e.message || 'playback setup failed').slice(0, 200)))
+      return
     }
     const targetPort = u.pathname.startsWith('/recordings/') || u.pathname.startsWith('/recapi/') ? REC_PORT : GO2RTC_PORT
     const target = { host: '127.0.0.1', port: targetPort, path: req.url, method: req.method, headers: Object.assign({}, req.headers, { host: '127.0.0.1:' + targetPort }) }
@@ -597,7 +826,9 @@ function startRecServer() {
         }
       }
       res.writeHead(200, Object.assign({ 'Content-Type': 'application/json' }, cors))
-      return res.end(JSON.stringify({ src, files }))
+      // legacy: v1.x connectors wrote local segments here; v2.0.0 never writes
+      // video files. Permanent recordings live on the NVRs (see /recapi/nvr-search).
+      return res.end(JSON.stringify({ src, files, legacy: true, note: files.length > 0 ? 'Legacy local segments from connector v1.x (read-only). Permanent recordings are on the NVR.' : null }))
     }
     const m = u.pathname.match(/^\/recordings\/([a-z0-9-]+)\/([A-Za-z0-9._-]+\.mp4)$/i)
     if (!m) { res.writeHead(404, cors); return res.end('not found') }
@@ -631,66 +862,6 @@ function startRecServer() {
   return new Promise((resolve) => {
     server.listen(REC_PORT, '127.0.0.1', () => { log('recordings server on 127.0.0.1:' + REC_PORT); recServer = server; resolve(server) })
   })
-}
-
-// ---------- recording loops ----------
-async function pruneCamera(key) {
-  const dir = path.join(REC, key)
-  if (!fs.existsSync(dir)) return
-  const cutoff = Date.now() - RETENTION_HOURS * 3600 * 1000
-  let bytes = 0
-  for (const f of fs.readdirSync(dir)) {
-    const p = path.join(dir, f)
-    try {
-      const st = fs.statSync(p)
-      if (st.mtimeMs < cutoff) { fs.unlinkSync(p); continue }
-      bytes += st.size
-    } catch (e) {}
-  }
-  return bytes
-}
-async function recordLoop(key) {
-  if (state.recording[key]) return
-  state.recording[key] = true
-  const dir = path.join(REC, key)
-  try { fs.mkdirSync(dir, { recursive: true }) } catch (e) {}
-  log('recording loop start ' + key)
-  while (state.running) {
-    try {
-      const name = ts() + '.mp4'
-      const tmp = path.join(dir, name + '.part')
-      const res = await fetch('http://127.0.0.1:' + GO2RTC_PORT + '/api/stream.mp4?src=' + encodeURIComponent(key) + '&duration=' + SEGMENT_SECONDS)
-      if (!res.ok || !res.body) throw new Error('segment status ' + res.status)
-      const w = fs.createWriteStream(tmp)
-      let count = 0
-      await new Promise((resolve, reject) => {
-        w.on('error', reject)
-        w.on('finish', resolve)
-        ;(async () => {
-          try {
-            for await (const chunk of res.body) {
-              count += chunk.length
-              w.write(Buffer.from(chunk))
-            }
-            w.end()
-          } catch (e) { try { w.end() } catch (e2) {} reject(e) }
-        })()
-      })
-      if (count > 4096) {
-        fs.renameSync(tmp, path.join(dir, name))
-        state.cameras[key] = Object.assign(state.cameras[key] || {}, { online: true, lastBytes: Date.now(), error: null })
-      } else {
-        try { fs.unlinkSync(tmp) } catch (e) {}
-        throw new Error('segment too small (' + count + ' bytes)')
-      }
-    } catch (e) {
-      state.cameras[key] = Object.assign(state.cameras[key] || {}, { online: false, error: (e.message || '').slice(0, 120) })
-      await sleep(5000)
-    }
-    try { await pruneCamera(key) } catch (e) {}
-  }
-  delete state.recording[key]
-  log('recording loop stop ' + key)
 }
 
 // ---------- cloudflared tunnel ----------
@@ -731,6 +902,9 @@ function runDiagnostics() {
   const diag = {
     checkedAt: new Date().toISOString(),
     connector: 'online',
+    version: VERSION,
+    storageMode: 'nvr-native',   // v2.0.0: permanent footage lives ONLY on the NVRs
+    localArchive: 'disabled',    // the connector never writes video files
     tailscale: tsAddr ? 'connected' : (tailscaleCliCache ? 'installed_not_connected' : 'not_installed'),
     tailscaleIp: tsAddr || null,
     tunnel: state.tunnelUrl ? 'connected' : (state.running ? 'starting' : 'down'),
@@ -877,7 +1051,7 @@ async function pollNvrEvents(item) {
 }
 
 async function main() {
-  log('connector ' + VERSION + ' starting (max channel ' + MAX_CHANNEL + ', retention ' + RETENTION_HOURS + 'h, segment ' + SEGMENT_SECONDS + 's)')
+  log('connector ' + VERSION + ' starting (bridge mode: max channel ' + MAX_CHANNEL + ', storage stays on the NVRs)')
   state.running = true
 
   const hand = await handshake()
@@ -895,10 +1069,7 @@ async function main() {
   const perNvr = []
   for (const nvr of withHost) {
     const disc = await discoverNvr(nvr)
-    const words = nvr.name.toLowerCase().replace(/[^a-z0-9\s-]/g, ' ').trim().split(/\s+/)
-    const num = words.filter((w) => /^\d+$/.test(w))
-    const alpha = words.filter((w) => /^[a-z]{3,}$/.test(w)).slice(0, 1)
-    const slug = [...alpha, ...num].join('-') || 'nvr'
+    const slug = nvrSlug(nvr)
     perNvr.push({ nvr, slug, channels: disc.channels, unreachable: !!disc.unreachable })
     for (const ch of disc.channels) {
       const key = slug + '-c' + ch.channel
@@ -974,12 +1145,8 @@ async function main() {
     }
   }
 
-  // start recording loops for online channels
-  for (const key of Object.keys(state.cameras)) {
-    if (state.cameras[key].online) recordLoop(key)
-  }
-
-  // channel map for smart events + event pollers per NVR + batch flush
+  // probe offline channels periodically so recovery needs no restart (no local
+  // recording anymore: NVRs hold the recordings, this PC is only a bridge)
   for (const item of perNvr) {
     for (const ch of item.channels) {
       state.channelToKey[item.nvr.id + ':' + ch.channel] = item.slug + '-c' + ch.channel
@@ -1012,7 +1179,6 @@ async function main() {
             const res = await probeChannel(key)
             if (res.online) {
               st.online = true; st.error = null
-              recordLoop(key)
               try { await registerCameras(item.nvr.id, [{ channel: ch.channel, name: ch.name || '', online: true, rtspPath: ch.rtspPath }]) } catch (e) {}
               log('recovered ' + key)
             } else {
@@ -1087,13 +1253,16 @@ while true; do
 done
 `
 
-const README = `CAUGHT ON CAMERA - campus connector (built for Pine Hills)
-============================================================
+const README = `CAUGHT ON CAMERA - campus connector v2.0.0 (bridge edition)
+=============================================================
 
 THE ONE REQUIREMENT (read this first)
   This connector must run on a PC that is connected to the SAME
-  network as the NVRs. Your NVRs live on the campus network at
-  192.168.100.x. The connector PC must be able to reach them.
+  network as the NVRs. Your three NVRs live on the campus network
+  at 192.168.100.x:
+    - NVR 1: 192.168.100.101
+    - NVR 2: 192.168.100.102
+    - NVR 3: 192.168.100.103
 
   QUICK TEST on the connector PC:
     1. Open a browser and go to:  http://192.168.100.101
@@ -1101,41 +1270,22 @@ THE ONE REQUIREMENT (read this first)
        network and the cameras WILL work.
     3. If the page does not load: this PC is on the wrong network.
        Fix it one of these ways:
-       - Connect the PC to the campus NVR network (cable or WiFi).
-         A laptop can be on both at once: WiFi for internet + one
-         network cable into the NVR switch/router for the cameras.
-       - OR copy this connector folder to any PC that IS inside the
-         campus network (for example the PC in the DVR/NVR room),
-         install Node.js there, and run start.bat on that PC.
+       - Connect the PC to the campus NVR network. The Admin Office
+         network is already linked to the Computer Lab by Ethernet,
+         so a PC in the Lab should normally reach the NVRs.
+       - OR use Tailscale (section below).
 
-  The connector does NOT need any router port forwarding. It only
-  makes outgoing connections (to the portal and to the NVRs), so
-  keep it behind the normal firewall - that is the secure setup.
-
-CONNECTING FROM A DIFFERENT NETWORK (TAILSCALE)
-  If this PC is NOT on the NVR network and cannot be cabled into it,
-  use Tailscale (free for personal use, tailscale.com):
-    1. In the Admin Office: install Tailscale on an always-on device
-       (any PC that stays on) and run:  tailscale up
-       Then advertise the NVR subnet once:
-         tailscale up --advertise-routes=192.168.100.0/24
-       (use the ACTUAL NVR subnet - check it on the NVR network screen)
-    2. In the Tailscale admin console (login.tailscale.com) approve
-       that subnet route under Machines > ... > Edit route settings.
-    3. On THIS PC: install Tailscale and run:  tailscale up
-    4. Test: open http://192.168.100.101 in a browser. The Hikvision
-       login page must appear. The connector then works unchanged -
-       it only needs normal IP reachability, Tailscale provides it.
-  Ordinary portal users NEVER need Tailscale: they watch through the
-  portal and the Cloudflare tunnel, authenticated by the portal itself.
-
-WHAT THIS IS
-  A small service that runs on the campus PC (the one that stays on 24/7).
-  It connects the portal to your two Hikvision NVRs:
-    - NVR 1: 192.168.100.101
-    - NVR 2: 192.168.100.100
-  It automatically discovers EVERY camera channel on both NVRs, registers
-  them in the portal, serves the live view, and records continuously.
+STORAGE RULE (what changed in v2.0.0)
+  The NVRs are the ONLY permanent recording storage. This connector
+  is a BRIDGE: it streams live video and reads recordings straight
+  from the NVRs on demand. It NEVER writes video files to disk.
+  - If you upgraded from v1.x, the old data/recordings folder may
+    still hold legacy segments. The connector leaves them untouched
+    (read-only). Delete that folder by hand when you no longer need
+    the legacy copies to reclaim disk space.
+  - Recording search and playback in the portal read the NVRs
+    directly. If an NVR cannot supply footage for a time window,
+    the portal says so instead of pretending.
 
 SETUP (Windows)
   1. Unzip this whole folder anywhere on the campus PC (example: Desktop).
@@ -1143,12 +1293,10 @@ SETUP (Windows)
      (the green LTS button, then next-next-finish).
   3. Double-click start.bat and leave the window open.
   4. Within a minute or two, every camera appears online in the portal.
-     The black window must stay open (it is the connector). To start it
-     automatically after reboot, put a shortcut to start.bat into the
-     Startup folder: press Win+R, type shell:startup, press Enter.
-  5. If the window says NVR UNREACHABLE, do the QUICK TEST above.
-     Once the network is right, the connector picks the cameras up by
-     itself within 2 minutes - no restart needed.
+  5. AUTOMATIC START AFTER REBOOT: double-click install-autostart.bat
+     once. It registers a Windows scheduled task so the connector
+     starts by itself every time the PC boots or the user logs on.
+     Use remove-autostart.bat to undo it.
 
 SETUP (Linux / Mac)
   1. Unzip, open a terminal in this folder.
@@ -1160,9 +1308,10 @@ WHAT IT DOES UNDER THE HOOD
     cloudflared for the secure public tunnel). They are stored in bin/.
   - Reads the NVR logins already saved in the portal (never stored here).
   - Probes every channel: only channels that really stream get registered.
-  - Records 60-second segments per camera into data/recordings/<camera>/
-    and deletes segments older than 100 days (change COC_RETENTION_HOURS
-    in .env).
+  - Serves live video (HLS) through an authenticated proxy + tunnel.
+  - Searches NVR recordings (Hikvision ISAPI) and relays NVR playback
+    (RTSP) on demand. Nothing is stored locally.
+  - Reports NVR health: model, firmware, time and HDD capacity/free space.
   - Reconnects itself after network or power cuts, re-probes offline
     channels every 2 minutes, and start.bat restarts it if it ever stops.
 
@@ -1180,6 +1329,30 @@ IF THE HELPER DOWNLOAD FAILS OR FILES VANISH FROM bin\\
                 Manage settings > Exclusions > Add an exclusion >
                 Folder > select this connector folder.
 
+CONNECTING FROM A DIFFERENT NETWORK (TAILSCALE)
+  If the bridge PC is NOT on the NVR network and cannot be cabled into
+  it, use Tailscale (free, tailscale.com):
+    1. In the Admin Office: install Tailscale on an always-on device
+       and run:  tailscale up --advertise-routes=192.168.100.0/24
+       (use the ACTUAL NVR subnet - check it on the NVR network screen)
+    2. In the Tailscale admin console (login.tailscale.com) approve
+       that subnet route under Machines > ... > Edit route settings.
+    3. On THIS PC: install Tailscale and run:  tailscale up
+    4. Test: open http://192.168.100.101 in a browser. The Hikvision
+       login page must appear. The connector then works unchanged -
+       it only needs normal IP reachability, Tailscale provides it.
+  Ordinary portal users NEVER need Tailscale: they watch through the
+  portal and the Cloudflare tunnel, authenticated by the portal itself.
+
+NVR PLAYBACK REQUIREMENTS
+  Playback reads recordings from the NVRs over RTSP. On the NVR make
+  sure RTSP is enabled (Configuration > Network > Advanced Settings >
+  Integration Protocol) and that the NVR records normally (HDD healthy,
+  cameras assigned to channels). If a firmware refuses RTSP playback,
+  the portal will say "the NVR cannot supply this window" - that is a
+  hardware/firmware limitation, not a portal bug. Report the NVR model
+  and firmware so it can be checked against the Hikvision spec sheet.
+
 SECURITY
   - The public tunnel URL only serves video if the caller knows the
     media key or connector token from .env. Keep this folder private.
@@ -1196,12 +1369,57 @@ TROUBLESHOOTING
     Integration Protocol) and that the password in the portal matches.
   - All cameras offline: the NVR password may have changed; update it in
     the portal Infrastructure records, then restart this connector.
+  - Recording search returns nothing: check the NVR actually records
+    (playback inside the NVR web UI works?), then check the time window.
   - Check data/connector.log for details.
+`
+
+const INSTALL_AUTOSTART_BAT = `@echo off
+title CAUGHT ON CAMERA - Enable automatic start
+cd /d "%~dp0"
+echo This registers a Windows scheduled task that starts the campus
+echo connector automatically every time this PC boots / you log on.
+echo Task name: CaughtOnCameraConnector
+choice /c YN /m "Register the automatic start task now"
+if errorlevel 2 (
+  echo Cancelled. Nothing was changed.
+  pause
+  exit /b 0
+)
+set SCRIPT="%~dp0start.bat"
+schtasks /create /tn "CaughtOnCameraConnector" /tr "%SCRIPT%" /sc onlogon /rl limited /f
+if %errorlevel%==0 (
+  echo.
+  echo Done. The connector will now start automatically after every reboot.
+  echo To undo: double-click remove-autostart.bat
+) else (
+  echo.
+  echo Could not create the task. Try running this file as administrator
+  echo (right-click > Run as administrator), or keep using start.bat manually
+  echo with a shortcut in the Startup folder: press Win+R, type shell:startup
+)
+echo.
+pause
+`
+
+const REMOVE_AUTOSTART_BAT = `@echo off
+title CAUGHT ON CAMERA - Remove automatic start
+echo Removing the CaughtOnCameraConnector scheduled task...
+schtasks /delete /tn "CaughtOnCameraConnector" /f
+if %errorlevel%==0 (
+  echo Done. The connector no longer starts automatically.
+) else (
+  echo No task found (automatic start was probably never installed).
+)
+echo.
+pause
 `
 
 export const CONNECTOR_FILES: Record<string, string> = {
   'connector.cjs': CONNECTOR_MAIN,
   'start.bat': START_BAT,
   'start.sh': START_SH,
+  'install-autostart.bat': INSTALL_AUTOSTART_BAT,
+  'remove-autostart.bat': REMOVE_AUTOSTART_BAT,
   'README.txt': README,
 }

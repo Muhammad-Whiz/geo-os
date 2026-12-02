@@ -33,8 +33,14 @@ export const GET = route(async (req: NextRequest) => {
       signal: controller.signal,
     })
     if (!res.ok) throw new Error(`connector responded ${res.status}`)
-    const data = (await res.json()) as { files?: { name: string; size: number; mtime: number; url: string }[] }
-    return jsonOk({ camera, connector: { name: connector.name }, files: data.files ?? [] })
+    const data = (await res.json()) as { files?: { name: string; size: number; mtime: number; url: string }[]; legacy?: boolean; note?: string | null }
+    return jsonOk({
+      camera,
+      connector: { name: connector.name },
+      files: data.files ?? [],
+      legacy: Boolean(data.legacy),
+      note: data.note ?? (data.files?.length ? 'Legacy local segments from connector v1.x (read-only). Permanent recordings are on the NVR.' : null),
+    })
   } catch (e) {
     return jsonOk({
       camera,
