@@ -100,18 +100,38 @@ export const AI_TOOLS: GatewayTool[] = [
   },
   {
     name: 'search_events',
-    description: 'Search detection events (motion, person, vehicle, line crossing, region intrusion, tamper) in a time window.',
+    description: 'Search detection events (motion, person, vehicle, face, line crossing, region intrusion, tamper) in a time window.',
     perm: 'camera.view',
     parameters: {
       type: 'object',
       properties: {
         camera: { type: 'string', description: 'Optional camera name or code filter' },
-        kind: { type: 'string', enum: ['motion', 'person', 'vehicle', 'line_crossing', 'region_intrusion', 'tamper', 'other'], description: 'Optional event kind filter' },
+        kind: { type: 'string', enum: ['motion', 'person', 'vehicle', 'face', 'line_crossing', 'region_intrusion', 'tamper', 'other'], description: 'Optional event kind filter' },
         hours: { type: 'number', description: 'Look back N hours from now (default 24)' },
         start: { type: 'string', description: 'Window start, ISO 8601 (overrides hours)' },
         end: { type: 'string', description: 'Window end, ISO 8601' },
       },
     },
+  },
+  {
+    name: 'search_face_events',
+    description: 'Summarize face detections in a time window: totals by source (camera hardware vs connector local AI), which cameras saw the most faces, and the most recent detections. Metadata only; never returns image data.',
+    perm: 'camera.view',
+    parameters: {
+      type: 'object',
+      properties: {
+        camera: { type: 'string', description: 'Optional camera name or code filter' },
+        hours: { type: 'number', description: 'Look back N hours from now (default 24)' },
+        start: { type: 'string', description: 'Window start, ISO 8601 (overrides hours)' },
+        end: { type: 'string', description: 'Window end, ISO 8601' },
+      },
+    },
+  },
+  {
+    name: 'watchlist_summary',
+    description: 'Count enrolled watchlist people and describe the face matching capability honestly (hardware face libraries and ZKTeco machines; no cloud recognition).',
+    perm: 'camera.view',
+    parameters: { type: 'object', properties: {} },
   },
   {
     name: 'system_health',
@@ -257,6 +277,56 @@ export async function executeAiTool(name: string, args: Record<string, unknown>)
         recent: recent.map((e) => ({ kind: e.kind, count: e.count, at: e.occurredAt.toISOString(), camera: e.camera ? `${e.camera.name} (${e.camera.code})` : (e.streamKey ?? null) })),
       }
     }
+    case 'search_face_events': {
+      const { start, end, error } = parseWindow(args)
+      if (error) return { error }
+      const where: { occurredAt: { gte: Date; lte: Date }; cameraId?: string } = { occurredAt: { gte: start, lte: end } }
+      if (typeof args.camera === 'string') {
+        const camera = await resolveCamera(args)
+        if (!camera) return { error: `Camera "${args.camera}" not found` }
+        where.cameraId = camera.id
+      }
+      const [total, bySource, byCamera, recent] = await Promise.all([
+        db.faceEvent.count({ where }),
+        db.faceEvent.groupBy({ by: ['source'], where, _count: { _all: true } }),
+        db.faceEvent.groupBy({ by: ['cameraId'], where: { ...where, cameraId: { not: null } }, _count: { _all: true }, orderBy: { _count: { cameraId: 'desc' } }, take: 8 }),
+        db.faceEvent.findMany({
+          where,
+          orderBy: { occurredAt: 'desc' },
+          take: 10,
+          select: { id: true, source: true, score: true, occurredAt: true, watchlistHit: true, camera: { select: { name: true, code: true } } },
+        }),
+      ])
+      const camIds = byCamera.map((b) => b.cameraId).filter((v): v is string => Boolean(v))
+      const cams = camIds.length ? await db.camera.findMany({ where: { id: { in: camIds } }, select: { id: true, name: true, code: true } }) : []
+      const camName = new Map(cams.map((c) => [c.id, `${c.name} (${c.code})`]))
+      return {
+        window: { start: start.toISOString(), end: end.toISOString() },
+        total,
+        bySource: bySource.map((s) => ({ source: s.source, detections: s._count._all })),
+        topCameras: byCamera.map((b) => ({ camera: b.cameraId ? camName.get(b.cameraId) ?? null : null, detections: b._count._all })),
+        recent: recent.map((f) => ({
+          source: f.source,
+          at: f.occurredAt.toISOString(),
+          camera: f.camera ? `${f.camera.name} (${f.camera.code})` : null,
+          watchlistHit: f.watchlistHit,
+        })),
+        note: 'Face crops are stored on this platform only; the detector runs locally on the campus connector and no image data reaches an AI provider.',
+      }
+    }
+    case 'watchlist_summary': {
+      const [total, active, byRole] = await Promise.all([
+        db.watchlistPerson.count(),
+        db.watchlistPerson.count({ where: { active: true } }),
+        db.watchlistPerson.groupBy({ by: ['role'], where: { active: true }, _count: { _all: true } }),
+      ])
+      return {
+        enrolled: total,
+        active,
+        byRole: byRole.map((r) => ({ role: r.role, people: r._count._all })),
+        matching: 'Face matching runs on device hardware: camera face libraries and ZKTeco biometric machines. The portal stores reference crops and detection results; it never sends images to an external AI provider.',
+      }
+    }
     case 'system_health': {
       const [camTotal, camOnline, camOffline, nvrTotal, openIncidents, connector] = await Promise.all([
         db.camera.count(),
@@ -310,6 +380,7 @@ export function aiSystemPrompt(institution: string | null, role: string): string
     '- The Windows bridge PC never archives video. You never claim footage exists when the NVR cannot supply it.',
     '- You never reveal camera IPs, credentials, or internal network details beyond what tools return.',
     '- You help with camera status, NVR health, recording availability, detection events and operational guidance.',
+    '- Face detection runs locally on the campus connector (PICO detector) plus camera hardware face libraries; face crops stay on this platform and are never sent to any AI provider. The ZKTeco biometric machines report punches through the connector.',
     '- If a tool fails because the connector is offline or the NVR is unreachable, say exactly that and suggest checking the Connector workspace.',
     '- Keep answers short, factual and operational. Use plain language for control-room operators.',
   ].join(' ')

@@ -8,7 +8,7 @@
 import { create } from 'zustand'
 import type { WallData } from '@/lib/wall-types'
 
-export type SectionId = 'command' | 'live' | 'map' | 'recordings' | 'events' | 'ai' | 'studio' | 'connector' | 'admin'
+export type SectionId = 'command' | 'live' | 'map' | 'recordings' | 'events' | 'faces' | 'ai' | 'studio' | 'connector' | 'admin'
 
 export const SECTIONS: { id: SectionId; label: string; icon: string }[] = [
   { id: 'command', label: 'Command Centre', icon: 'LayoutDashboard' },
@@ -16,6 +16,7 @@ export const SECTIONS: { id: SectionId; label: string; icon: string }[] = [
   { id: 'map', label: 'Site Map', icon: 'Map' },
   { id: 'recordings', label: 'Recording Explorer', icon: 'Archive' },
   { id: 'events', label: 'Events & Alerts', icon: 'Bell' },
+  { id: 'faces', label: 'Face Intelligence', icon: 'ScanFace' },
   { id: 'ai', label: 'AI Intelligence', icon: 'Sparkles' },
   { id: 'studio', label: 'Export Studio', icon: 'Scissors' },
   { id: 'connector', label: 'Connector', icon: 'Cable' },

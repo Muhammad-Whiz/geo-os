@@ -17,7 +17,7 @@ interface EventItem {
 }
 
 const KIND_WHITELIST = new Set([
-  'motion', 'person', 'vehicle', 'line_crossing', 'region_intrusion', 'tamper', 'other',
+  'motion', 'person', 'vehicle', 'face', 'line_crossing', 'region_intrusion', 'tamper', 'other',
 ])
 
 export const POST = route(async (req: NextRequest) => {

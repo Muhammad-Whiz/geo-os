@@ -302,6 +302,44 @@ const TABLES: string[] = [
     "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
     "updatedAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP
   )`,
+  `CREATE TABLE IF NOT EXISTS "FaceEvent" (
+    "id" TEXT PRIMARY KEY,
+    "cameraId" TEXT REFERENCES "Camera"("id") ON DELETE SET NULL,
+    "streamKey" TEXT,
+    "source" TEXT NOT NULL,
+    "boxX" DOUBLE PRECISION,
+    "boxY" DOUBLE PRECISION,
+    "boxW" DOUBLE PRECISION,
+    "boxH" DOUBLE PRECISION,
+    "score" DOUBLE PRECISION,
+    "jpegData" TEXT NOT NULL,
+    "width" INTEGER,
+    "height" INTEGER,
+    "watchlistHit" TEXT,
+    "occurredAt" TIMESTAMP(3) NOT NULL,
+    "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP
+  )`,
+  `CREATE TABLE IF NOT EXISTS "WatchlistPerson" (
+    "id" TEXT PRIMARY KEY,
+    "name" TEXT NOT NULL,
+    "role" TEXT NOT NULL DEFAULT 'watchlist',
+    "notes" TEXT,
+    "refJpeg" TEXT NOT NULL,
+    "active" BOOLEAN NOT NULL DEFAULT true,
+    "enrolledById" TEXT REFERENCES "User"("id") ON DELETE SET NULL,
+    "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "updatedAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP
+  )`,
+  `CREATE TABLE IF NOT EXISTS "BiometricEvent" (
+    "id" TEXT PRIMARY KEY,
+    "deviceId" TEXT REFERENCES "NvrDevice"("id") ON DELETE SET NULL,
+    "serial" TEXT NOT NULL,
+    "kind" TEXT NOT NULL,
+    "personPin" TEXT,
+    "detail" TEXT,
+    "occurredAt" TIMESTAMP(3) NOT NULL,
+    "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP
+  )`,
 ]
 
 const COLUMN_ALTERS: string[] = [
@@ -345,6 +383,12 @@ const INDEXES: string[] = [
   `CREATE INDEX IF NOT EXISTS "DetectionEvent_occurredAt_idx" ON "DetectionEvent"("occurredAt")`,
   `CREATE INDEX IF NOT EXISTS "DetectionEvent_cameraId_occurredAt_idx" ON "DetectionEvent"("cameraId", "occurredAt")`,
   `CREATE INDEX IF NOT EXISTS "DetectionEvent_kind_occurredAt_idx" ON "DetectionEvent"("kind", "occurredAt")`,
+  `CREATE INDEX IF NOT EXISTS "FaceEvent_occurredAt_idx" ON "FaceEvent"("occurredAt")`,
+  `CREATE INDEX IF NOT EXISTS "FaceEvent_cameraId_occurredAt_idx" ON "FaceEvent"("cameraId", "occurredAt")`,
+  `CREATE INDEX IF NOT EXISTS "FaceEvent_source_occurredAt_idx" ON "FaceEvent"("source", "occurredAt")`,
+  `CREATE INDEX IF NOT EXISTS "WatchlistPerson_active_idx" ON "WatchlistPerson"("active")`,
+  `CREATE INDEX IF NOT EXISTS "BiometricEvent_occurredAt_idx" ON "BiometricEvent"("occurredAt")`,
+  `CREATE INDEX IF NOT EXISTS "BiometricEvent_serial_occurredAt_idx" ON "BiometricEvent"("serial", "occurredAt")`,
 ]
 
 // Application-specific advisory lock key (arbitrary constant, stable across
@@ -380,6 +424,9 @@ async function schemaComplete(client: PrismaClient | TransactionClient): Promise
      AND to_regclass('public."SystemSetting"') IS NOT NULL
      AND to_regclass('public."DetectionEvent"') IS NOT NULL
      AND to_regclass('public."AiProvider"') IS NOT NULL
+     AND to_regclass('public."FaceEvent"') IS NOT NULL
+     AND to_regclass('public."WatchlistPerson"') IS NOT NULL
+     AND to_regclass('public."BiometricEvent"') IS NOT NULL
     ) AS tables_ok,
     EXISTS (SELECT 1 FROM information_schema.columns WHERE table_schema = 'public' AND table_name = 'Camera' AND column_name = 'streamKey') AS cam_cols_ok,
     EXISTS (SELECT 1 FROM information_schema.columns WHERE table_schema = 'public' AND table_name = 'Connector' AND column_name = 'mediaKey') AS conn_cols_ok,

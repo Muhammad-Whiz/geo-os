@@ -225,6 +225,7 @@ function WallHeader({ data, refreshing, onRefresh }: { data: WallData; refreshin
 const KIND_LABEL: Record<string, string> = {
   person: 'person',
   vehicle: 'vehicle',
+  face: 'face',
   motion: 'motion',
   line_crossing: 'line crossing',
   region_intrusion: 'region intrusion',

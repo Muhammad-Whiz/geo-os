@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useMemo } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { signOut, useSession } from 'next-auth/react'
 import dynamic from 'next/dynamic'
 import {
@@ -12,6 +12,7 @@ import {
   Map as MapIcon,
   Menu,
   MonitorPlay,
+  ScanFace,
   Scissors,
   Settings,
   Sparkles,
@@ -32,6 +33,7 @@ const SECTION_VIEW: Record<SectionId, React.ComponentType> = {
   map: dynamic(() => import('./site-map').then((m) => m.SiteMap), { ssr: false }),
   recordings: dynamic(() => import('./recording-explorer').then((m) => m.RecordingExplorer), { ssr: false }),
   events: dynamic(() => import('./events-view').then((m) => m.EventsView), { ssr: false }),
+  faces: dynamic(() => import('./face-intelligence').then((m) => m.FaceIntelligence), { ssr: false }),
   ai: dynamic(() => import('./ai-intelligence').then((m) => m.AiIntelligence), { ssr: false }),
   studio: dynamic(() => import('./studio').then((m) => m.Studio), { ssr: false }),
   connector: dynamic(() => import('./connector-view').then((m) => m.ConnectorView), { ssr: false }),
@@ -44,6 +46,7 @@ const SECTION_ICONS: Record<SectionId, LucideIcon> = {
   map: MapIcon,
   recordings: Archive,
   events: Bell,
+  faces: ScanFace,
   ai: Sparkles,
   studio: Scissors,
   connector: Cable,
@@ -58,6 +61,7 @@ const SECTION_PERMS: Record<SectionId, Perm> = {
   map: 'map.view',
   recordings: 'archive.view',
   events: 'camera.view',
+  faces: 'camera.view',
   ai: 'ai.use',
   studio: 'archive.request',
   connector: 'nvr.view',
@@ -196,10 +200,11 @@ function MobileHeader({
   userName: string
 }) {
   const Icon = SECTION_ICONS[section]
+  const [menuOpen, setMenuOpen] = useState(false)
   return (
     <header className="sticky top-0 z-40 border-b border-slate-800/70 bg-[#0a1017]/95 backdrop-blur supports-[backdrop-filter]:bg-[#0a1017]/80 md:hidden">
       <div className="flex h-14 w-full items-center gap-2 px-3">
-        <Sheet>
+        <Sheet open={menuOpen} onOpenChange={setMenuOpen}>
           <SheetTrigger asChild>
             <Button size="sm" variant="ghost" className="h-9 shrink-0 px-2 text-slate-300">
               <Menu className="h-4 w-4" />
@@ -217,7 +222,16 @@ function MobileHeader({
             <div className="space-y-1 overflow-y-auto p-3">
               {visible.map((s) => {
                 const ItemIcon = SECTION_ICONS[s.id]
-                return <NavButton key={s.id} section={s.id} active={section === s.id} label={s.label} Icon={ItemIcon} onSelect={setSection} />
+                return (
+                  <NavButton
+                    key={s.id}
+                    section={s.id}
+                    active={section === s.id}
+                    label={s.label}
+                    Icon={ItemIcon}
+                    onSelect={(id) => { setSection(id); setMenuOpen(false) }}
+                  />
+                )
               })}
             </div>
             <div className="border-t border-slate-800 px-4 py-3">

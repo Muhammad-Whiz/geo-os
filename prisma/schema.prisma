@@ -39,6 +39,7 @@ model User {
  exportsRequested ExportJob[] @relation("exportRequester")
  exportsApproved ExportJob[] @relation("exportApprover")
  maintenanceCreated MaintenanceRecord[]
+ watchlistEnrolled WatchlistPerson[] @relation("watchlistEnroller")
 }
 
 model LoginEvent {
@@ -139,6 +140,7 @@ model Camera {
  fovDeg Float? // horizontal field of view
  mountHeightM Float?
  events     DetectionEvent[]
+ faces FaceEvent[]
  notes String?
  createdAt DateTime @default(now())
  updatedAt DateTime @updatedAt
@@ -186,7 +188,7 @@ model CameraGroupMember {
 model NvrDevice {
  id String @id @default(cuid())
  name String
- deviceType String @default("nvr") // nvr | dvr | vms | gateway | storage | server
+ deviceType String @default("nvr") // nvr | dvr | vms | gateway | storage | server | biometric | facial
  manufacturer String?
  model String?
  serialNumber String?
@@ -204,6 +206,7 @@ model NvrDevice {
  cameras Camera[]
  credential Credential?
  maintenanceRecords MaintenanceRecord[]
+ biometricEvents BiometricEvent[]
 
  @@index([status])
 }
@@ -446,7 +449,7 @@ model DetectionEvent {
  cameraId String?
  camera Camera? @relation(fields: [cameraId], references: [id], onDelete: SetNull)
  streamKey String? // raw stream key from the connector when the camera row is not matched
- kind String // motion | person | vehicle | line_crossing | region_intrusion | tamper | other
+ kind String // motion | person | vehicle | face | line_crossing | region_intrusion | tamper | other
  count Int @default(1) // target count reported by the device (best effort)
  occurredAt DateTime
  createdAt DateTime @default(now())
@@ -454,4 +457,75 @@ model DetectionEvent {
  @@index([occurredAt])
  @@index([cameraId, occurredAt])
  @@index([kind, occurredAt])
+}
+
+// ---------- face intelligence ----------
+
+// Face detections with two honest sources:
+// - nvr_facesnap: the Hikvision camera/NVR detected the face on-device
+//   (alertStream FaceSnap) and the connector relayed the crop.
+// - connector_ai: the connector's LOCAL PICO detector (pure Node, no cloud)
+//   found a face in a periodic snapshot; only the small crop leaves campus.
+// Crops are downscaled at the connector and old rows are pruned to a fixed
+// cap, so this table stays a working buffer, not an archive.
+model FaceEvent {
+ id String @id @default(cuid())
+ cameraId String?
+ camera Camera? @relation(fields: [cameraId], references: [id], onDelete: SetNull)
+ streamKey String? // raw stream key when the camera row is not matched
+ source String // nvr_facesnap | connector_ai
+ boxX Float? // face box in percent of the full frame (0-100)
+ boxY Float?
+ boxW Float?
+ boxH Float?
+ score Float? // detector confidence, 0-1 where the source provides one
+ jpegData String // base64 JPEG crop, downscaled at the connector/enroller
+ width Int? // crop pixel width
+ height Int?
+ watchlistHit String? // person name matched by hardware face library, if any
+ occurredAt DateTime
+ createdAt DateTime @default(now())
+
+ @@index([occurredAt])
+ @@index([cameraId, occurredAt])
+ @@index([source, occurredAt])
+}
+
+// Watchlist: enrolled reference faces. Reference crops are small JPEGs
+// resized in the browser; they are stored like face crops and are NEVER sent
+// to any external AI provider (biometric data stays on the platform).
+// Matching against this list is performed by device hardware face libraries
+// today; the ZKTeco machines enrol their own user templates on-device.
+model WatchlistPerson {
+ id String @id @default(cuid())
+ name String
+ role String @default("watchlist") // watchlist | staff | vip | restricted
+ notes String?
+ refJpeg String // base64 JPEG reference crop, max 200px
+ active Boolean @default(true)
+ enrolledById String?
+ enrolledBy User? @relation("watchlistEnroller", fields: [enrolledById], references: [id], onDelete: SetNull)
+ createdAt DateTime @default(now())
+ updatedAt DateTime @updatedAt
+
+ @@index([active])
+}
+
+// ZKTeco biometric machine events via the connector PUSH listener. The
+// connector speaks the real /iclock/cdata PUSH protocol on the campus LAN and
+// forwards parsed transactions here. kind: register | heartbeat | punch |
+// enroll | userinfo | error. No passwords, no raw templates, ever.
+model BiometricEvent {
+ id String @id @default(cuid())
+ deviceId String?
+ device NvrDevice? @relation(fields: [deviceId], references: [id], onDelete: SetNull)
+ serial String // device serial number from the PUSH payload
+ kind String
+ personPin String? // user PIN inside the device (attendance rows)
+ detail String? // JSON string: verified how, temperature, status bits, etc.
+ occurredAt DateTime
+ createdAt DateTime @default(now())
+
+ @@index([occurredAt])
+ @@index([serial, occurredAt])
 }

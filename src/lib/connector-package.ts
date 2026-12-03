@@ -6,18 +6,43 @@
 // campus PC: it pulls the NVR fleet from this portal, discovers every camera
 // channel (Hikvision ISAPI plus RTSP liveness probes), serves low-latency
 // HLS/WebRTC through go2rtc behind an authenticated proxy, relays NVR
-// recordings on demand (search via ISAPI, playback via RTSP), and heartbeats
-// camera liveness back to the portal. Since v2.0.0 it is a pure BRIDGE:
-// permanent footage stays on the NVRs and the connector never archives video.
+// recordings on demand (search via ISAPI, playback via RTSP), heartbeats
+// camera liveness back to the portal, runs a LOCAL AI face detection pipeline
+// on periodic snapshots (pure Node: jpeg-js + PICO cascade, no cloud), relays
+// hardware FaceSnap events with their crops, and listens for ZKTeco biometric
+// machines speaking the /iclock/cdata PUSH protocol. Since v2.0.0 it is a
+// pure BRIDGE for video: permanent footage stays on the NVRs and the
+// connector never archives video.
 
-export const CONNECTOR_VERSION = '2.0.0'
+export const CONNECTOR_VERSION = '3.0.0'
+
+// Face AI vendor libraries embedded for the connector package (generated,
+// see scripts/gen-connector-libs.mjs and connector-libs.ts)
+import { CONNECTOR_LIB_JPEG_SRC, CONNECTOR_LIB_PICO_SRC, CONNECTOR_LIB_FACEFINDER_B64 } from '@/lib/connector-libs'
+
+// lib/facefinder.js: exports the trained PICO cascade as a Buffer.
+const FACEFINDER_MODULE_SRC = [
+  '/* lib/facefinder.js - PICO face cascade (github.com/nenadmarkus/pico, MIT). */',
+  'module.exports = Buffer.from([',
+  ...chunkBase64(CONNECTOR_LIB_FACEFINDER_B64),
+  '].join(\'\'), \'base64\')',
+  '',
+].join('\n')
+
+function chunkBase64(b64: string): string[] {
+  const parts: string[] = []
+  for (let i = 0; i < b64.length; i += 100000) parts.push('  ' + JSON.stringify(b64.slice(i, i + 100000)) + ',')
+  return parts
+}
 
 const CONNECTOR_MAIN = String.raw`#!/usr/bin/env node
 'use strict'
 /*
  * CAUGHT ON CAMERA - campus connector
  * Runs on the campus PC (24/7), discovers every camera on the NVR fleet,
- * serves live streams and recordings, and reports liveness to the portal.
+ * serves live streams and recordings, reports liveness to the portal, runs
+ * local AI face detection on snapshots, relays hardware FaceSnap crops, and
+ * speaks the ZKTeco /iclock/cdata PUSH protocol for biometric machines.
  * Zero npm dependencies. Node 18+ required. (CommonJS file: connector.cjs)
  */
 const fs = require('fs')
@@ -27,7 +52,7 @@ const net = require('net')
 const { spawn } = require('child_process')
 const crypto = require('crypto')
 
-const VERSION = '2.0.0'
+const VERSION = '3.0.0'
 const ROOT = __dirname
 const BIN = path.join(ROOT, 'bin')
 const DATA = path.join(ROOT, 'data')
@@ -52,6 +77,19 @@ const MAX_CHANNEL = parseInt(process.env.COC_MAX_CHANNEL || '16', 10)
 const GO2RTC_PORT = parseInt(process.env.COC_GO2RTC_PORT || '1984', 10)
 const PROXY_PORT = parseInt(process.env.COC_PROXY_PORT || '8080', 10)
 const REC_PORT = parseInt(process.env.COC_REC_PORT || '8099', 10)
+
+// ---------- face AI pipeline config (all local, nothing leaves campus except crops) ----------
+const FACE_DISABLE = process.env.COC_FACE_DISABLE === '1'
+const FACE_SNAPSHOT_SEC = Math.max(20, parseInt(process.env.COC_FACE_CAM_SEC || '90', 10)) // min seconds between snapshots of the same camera
+const FACE_TICK_MS = Math.max(1000, parseInt(process.env.COC_FACE_TICK_MS || '4000', 10)) // one camera is processed per tick
+const FACE_MAX_CROP = Math.min(200, Math.max(48, parseInt(process.env.COC_FACE_MAX_CROP || '96', 10))) // crop is downscaled to this many pixels
+const FACE_THRESHOLD = parseFloat(process.env.COC_FACE_THRESHOLD || '5.0') // PICO accumulated confidence threshold
+const FACE_DETECT_WIDTH = Math.min(720, Math.max(240, parseInt(process.env.COC_FACE_DETECT_WIDTH || '480', 10))) // detection runs on this width
+const FACE_MAX_PER_SNAPSHOT = 12
+
+// ---------- ZKTeco biometric machines (PUSH protocol) ----------
+const ZK_DISABLE = process.env.COC_ZK_DISABLE === '1'
+const ZK_PORT = parseInt(process.env.COC_ZK_PORT || '4210', 10)
 
 // STORAGE RULE (v2.0.0): this connector is a BRIDGE, not a recorder. Permanent
 // footage lives ONLY on the NVRs. The connector streams live video through
@@ -84,6 +122,10 @@ const state = {
   playbackStreams: {},// playbackKey -> createdAt (dynamic go2rtc streams for NVR playback)
   events: [],         // buffered detection events awaiting flush
   eventTimers: {},    // streamKey:kind -> last flush timestamp (10s throttle)
+  faces: [],          // buffered face detections awaiting flush (crop + box)
+  faceStats: { detected: 0, uploaded: 0, snapshots: 0, snapErrors: 0, lastSnapshotAt: null, lastError: null, startedAt: null },
+  biometrics: [],     // buffered ZKTeco PUSH events awaiting flush
+  zk: { listening: false, port: 0, devices: {}, lastError: null },
   nvrStatus: {},      // nvrId -> { host, name, http, rtsp, isapi, detail } (network diagnostics)
   diagnostics: null,  // assembled snapshot sent with every heartbeat
   startedAt: Date.now(),
@@ -909,6 +951,24 @@ function runDiagnostics() {
     tailscaleIp: tsAddr || null,
     tunnel: state.tunnelUrl ? 'connected' : (state.running ? 'starting' : 'down'),
     tunnelUrl: state.tunnelUrl || null,
+    face: {
+      enabled: !FACE_DISABLE,
+      libs: faceLibs ? 'loaded' : (FACE_DISABLE ? 'disabled' : 'loading'),
+      snapshotSec: FACE_SNAPSHOT_SEC,
+      threshold: FACE_THRESHOLD,
+      snapshots: state.faceStats.snapshots,
+      snapErrors: state.faceStats.snapErrors,
+      facesQueued: state.faces.length,
+      lastSnapshotAt: state.faceStats.lastSnapshotAt,
+      lastError: state.faceStats.lastError,
+    },
+    zk: {
+      listening: state.zk.listening,
+      port: state.zk.port,
+      devices: Object.values(state.zk.devices).map((d) => ({ serial: d.serial, ip: d.ip, lastSeen: d.lastSeen, punches: d.punches, registered: !!d.registered })),
+      queued: state.biometrics.length,
+      lastError: state.zk.lastError,
+    },
     nvrs: [],
   }
   for (const item of state.perNvr || []) {
@@ -951,7 +1011,7 @@ async function heartbeat() {
   if (!r.ok) log('heartbeat failed ' + r.status)
 }
 
-// ---------- smart events (person / vehicle / motion via Hikvision alertStream) ----------
+// ---------- smart events (person / vehicle / motion / face via Hikvision alertStream) ----------
 const EVENT_KINDS = {
   linedetection: 'line_crossing',
   fielddetection: 'region_intrusion',
@@ -959,7 +1019,7 @@ const EVENT_KINDS = {
   vandalproof: 'tamper',
   videoloss: null,
   tamperdetection: 'tamper',
-  facesnap: 'person',
+  facesnap: 'face',
   humanmisclassification: 'person',
   peoplecounting: 'person',
   scenechangedetection: 'motion',
@@ -1038,6 +1098,10 @@ async function pollNvrEvents(item) {
             const count = xmlTagNum(block, 'targetNum') || xmlTagNum(block, 'DetectionTargetNum') || 1
             const at = xmlTagStr(block, 'dateTime')
             queueEvent(key, kind, count, at ? new Date(at) : new Date())
+            // hardware face detection: relay the crop the camera itself produced
+            if (rawType === 'facesnap') {
+              extractFaceSnap(nvr, block, key, at ? new Date(at) : new Date())
+            }
           } catch (e) {}
         }
       }
@@ -1048,6 +1112,342 @@ async function pollNvrEvents(item) {
     try { if (res) { try { const a = await res.arrayBuffer() } catch (e) {} } } catch (e) {}
     await sleep(30000)
   }
+}
+
+// ---------- face AI pipeline (LOCAL, pure Node, no cloud) ----------
+// Every camera with a working stream gets a periodic JPEG snapshot from the
+// NVR ISAPI picture endpoint (digest auth). The snapshot is decoded with the
+// bundled jpeg-js, downscaled, and scanned by the PICO face detector with the
+// bundled cascade. For every detection the connector crops the face from the
+// FULL-resolution snapshot, downscales it, and queues it for upload. Only the
+// small crop leaves the campus PC; nothing is ever sent to an AI provider.
+//
+// Hardware faces are preferred when the camera reports them (facesnap events
+// with an embedded crop, see extractFaceSnap below): that is the camera's own
+// neural engine, and connector AI snapshots back it up on every channel.
+
+let faceLibs = null // { jpeg, pico, cascade } | null
+function loadFaceLibs() {
+  if (faceLibs) return faceLibs
+  try {
+    const jpeg = require('./lib/jpeg.js')
+    const pico = require('./lib/pico.js')
+    const cascadeBytes = require('./lib/facefinder.js') // Buffer
+    if (!jpeg || typeof jpeg.decode !== 'function') throw new Error('lib/jpeg.js missing decode()')
+    if (!pico || typeof pico.detectFaces !== 'function') throw new Error('lib/pico.js missing detectFaces()')
+    if (!cascadeBytes || cascadeBytes.length < 10000) throw new Error('lib/facefinder.js cascade missing (' + (cascadeBytes ? cascadeBytes.length : 0) + ' bytes)')
+    const cascade = pico.unpackCascade(new Uint8Array(cascadeBytes))
+    faceLibs = { jpeg, pico, cascade }
+    log('face AI loaded: jpeg-js + PICO cascade (tdepth ' + cascade.tdepth + ', ' + cascade.ntrees + ' trees, ' + cascadeBytes.length + ' bytes)')
+  } catch (e) {
+    state.faceStats.lastError = ('face AI not available: ' + (e.message || e)).slice(0, 200)
+    log('face AI DISABLED: ' + (e.message || e))
+    faceLibs = null
+  }
+  return faceLibs
+}
+
+function clampInt(v, lo, hi) { return Math.min(hi, Math.max(lo, Math.trunc(v))) }
+
+// Nearest-neighbour resize of an RGBA region into a square crop buffer.
+function cropFaceRgba(rgba, width, height, box, outSize) {
+  const cx = box.c, cy = box.r, size = box.s
+  const half = size / 2
+  // 40% margin around the detection square, clamped to the frame
+  const x1 = clampInt(cx - half * 1.4, 0, width - 1)
+  const y1 = clampInt(cy - half * 1.4, 0, height - 1)
+  const x2 = clampInt(cx + half * 1.4, x1 + 1, width)
+  const y2 = clampInt(cy + half * 1.4, y1 + 1, height)
+  const sw = x2 - x1, sh = y2 - y1
+  if (sw < 16 || sh < 16) return null
+  const side = Math.max(sw, sh)
+  const out = Buffer.alloc(outSize * outSize * 4)
+  for (let oy = 0; oy < outSize; oy++) {
+    const sy = y1 + Math.min(sh - 1, Math.floor(((oy * sh) / outSize) + ((sh - (outSize * sh) / outSize) / 2)))
+    for (let ox = 0; ox < outSize; ox++) {
+      const sx = x1 + Math.min(sw - 1, Math.floor(((ox * sw) / outSize) + ((sw - (outSize * sw) / outSize) / 2)))
+      const si = (sy * width + sx) * 4
+      const di = (oy * outSize + ox) * 4
+      out[di] = rgba[si]; out[di + 1] = rgba[si + 1]; out[di + 2] = rgba[si + 2]; out[di + 3] = 255
+    }
+  }
+  return { data: out, box: { x: x1, y: y1, w: sw, h: sh }, side }
+}
+
+// Downscale full RGBA to detection width (nearest neighbour, aspect preserved).
+function downscaleRgba(rgba, width, height, targetW) {
+  if (width <= targetW) return { data: rgba, width, height }
+  const outW = targetW
+  const outH = Math.max(1, Math.round((height * outW) / width))
+  const out = new Uint8Array(outW * outH * 4)
+  for (let oy = 0; oy < outH; oy++) {
+    const sy = Math.min(height - 1, Math.floor((oy * height) / outH))
+    for (let ox = 0; ox < outW; ox++) {
+      const sx = Math.min(width - 1, Math.floor((ox * width) / outW))
+      const si = (sy * width + sx) * 4
+      const di = (oy * outW + ox) * 4
+      out[di] = rgba[si]; out[di + 1] = rgba[si + 1]; out[di + 2] = rgba[si + 2]; out[di + 3] = 255
+    }
+  }
+  return { data: out, width: outW, height: outH }
+}
+
+// Which ISAPI picture endpoint works per NVR: remember once, reuse always.
+const snapPathByNvr = {}
+async function fetchSnapshot(nvr, channel) {
+  const base = 'http://' + nvr.host + ':' + nvr.httpPort
+  const paths = snapPathByNvr[nvr.id] ? [snapPathByNvr[nvr.id]] : [
+    '/ISAPI/Streaming/channels/' + channel + '01/picture',
+    '/ISAPI/ContentMgmt/StreamingProxy/channels/' + channel + '01/picture?videoResolutionWidth=1920&videoResolutionHeight=1080',
+  ]
+  for (const p of paths) {
+    try {
+      const r = await digestFetch(base + p, nvr.username || '', nvr.password || '', 9000)
+      if (!r.ok) continue
+      const buf = Buffer.from(await r.arrayBuffer())
+      if (buf.length < 2000) continue
+      if (buf[0] !== 0xff || buf[1] !== 0xd8) continue // must be JPEG
+      snapPathByNvr[nvr.id] = p
+      return buf
+    } catch (e) {}
+  }
+  return null
+}
+
+// One camera per tick, round-robin over online channels.
+let faceCursor = 0
+async function faceTick() {
+  const libs = loadFaceLibs()
+  if (!libs || FACE_DISABLE) return
+  if (state.faceStats.startedAt === null) state.faceStats.startedAt = new Date().toISOString()
+  const entries = Object.entries(state.cameras).filter(([, c]) => c.online)
+  if (entries.length === 0) return
+  const now = Date.now()
+  let picked = null
+  for (let i = 0; i < entries.length; i++) {
+    const idx = (faceCursor + i) % entries.length
+    const [key, cam] = entries[idx]
+    if (now - (cam.lastFaceAt || 0) >= FACE_SNAPSHOT_SEC * 1000) { picked = { key, cam, idx }; break }
+  }
+  if (!picked) return
+  faceCursor = (picked.idx + 1) % entries.length
+  picked.cam.lastFaceAt = now
+  const nvrId = picked.cam.nvrId
+  const item = (state.perNvr || []).find((i) => i.nvr.id === nvrId)
+  if (!item || item.unreachable || !item.nvr.host) return
+  const channel = picked.key.split('-c')[1]
+  const ch = parseInt(channel, 10) || 1
+  const snap = await fetchSnapshot(item.nvr, ch)
+  if (!snap) {
+    state.faceStats.snapErrors++
+    state.faceStats.lastError = 'snapshot failed for ' + picked.key
+    return
+  }
+  try {
+    const full = libs.jpeg.decode(snap, { useTArray: true })
+    const small = downscaleRgba(full.data, full.width, full.height, FACE_DETECT_WIDTH)
+    const t0 = Date.now()
+    const faces = libs.pico.detectFaces(libs.cascade, small.data, small.width, small.height, { threshold: FACE_THRESHOLD, startFrac: 0.15 })
+    state.faceStats.snapshots++
+    state.faceStats.lastSnapshotAt = new Date().toISOString()
+    if (faces.length > 0) {
+      log('face AI: ' + faces.length + ' face(s) on ' + picked.key + ' (' + (Date.now() - t0) + 'ms detect)')
+      const scaleBack = full.width / small.width
+      for (const d of faces.slice(0, FACE_MAX_PER_SNAPSHOT)) {
+        const cropSize = Math.min(FACE_MAX_CROP, Math.round(d.s * scaleBack))
+        const crop = cropFaceRgba(full.data, full.width, full.height, { r: d.r * (full.height / small.height), c: d.c * scaleBack, s: d.s * scaleBack }, cropSize)
+        if (!crop) continue
+        let encoded = null
+        try {
+          const enc = libs.jpeg.encode({ data: crop.data, width: cropSize, height: cropSize }, 65)
+          encoded = Buffer.from(enc.data).toString('base64')
+        } catch (e) { continue }
+        queueFace({
+          camera: picked.key,
+          source: 'connector_ai',
+          boxX: (crop.box.x / full.width) * 100,
+          boxY: (crop.box.y / full.height) * 100,
+          boxW: (crop.box.w / full.width) * 100,
+          boxH: (crop.box.h / full.height) * 100,
+          score: Math.min(0.99, d.q / 100),
+          jpeg: encoded,
+          width: cropSize,
+          height: cropSize,
+          at: new Date().toISOString(),
+        })
+        state.faceStats.detected++
+      }
+      queueEvent(picked.key, 'face', Math.min(faces.length, 99), new Date())
+    }
+    state.faceStats.lastError = null
+  } catch (e) {
+    state.faceStats.snapErrors++
+    state.faceStats.lastError = ('detect failed: ' + (e.message || e)).slice(0, 200)
+  }
+}
+
+function queueFace(face) {
+  if (!face.camera || !face.jpeg) return
+  state.faces.push(face)
+  if (state.faces.length > 60) state.faces.splice(0, state.faces.length - 60)
+}
+
+async function flushFaces() {
+  if (state.faces.length === 0) return
+  const batch = state.faces.splice(0, 40)
+  try {
+    const r = await api('/api/connector/faces', { faces: batch })
+    if (!r.ok) { log('face flush failed ' + r.status) }
+    else {
+      const j = await r.json().catch(() => ({}))
+      state.faceStats.uploaded += j.stored || 0
+    }
+  } catch (e) {
+    log('face flush error: ' + (e.message || e))
+    if (state.faces.length < 200) state.faces.unshift(...batch.slice(0, 20)) // retry the freshest half
+  }
+}
+
+// Hardware FaceSnap: the camera's own face engine reports the crop either as
+// an embedded base64 JPEG (facePicBuf) or as a picture URL to fetch with the
+// NVR login. Both are downscaled and relayed as source=nvr_facesnap.
+function extractFaceSnap(nvr, block, streamKey, at) {
+  if (!streamKey) return
+  const pass = (buf, via) => {
+    try {
+      const libs = loadFaceLibs()
+      let data = buf
+      if (libs) {
+        // downscale through decode+encode when possible; pass through raw if not
+        try {
+          const img = libs.jpeg.decode(data, { useTArray: true })
+          const small = downscaleRgba(img.data, img.width, img.height, 160)
+          const enc = libs.jpeg.encode({ data: small.data, width: small.width, height: small.height }, 65)
+          data = Buffer.from(enc.data)
+        } catch (e) { /* raw crop still uploaded */ }
+      }
+      const b64 = data.toString('base64')
+      if (b64.length < 500 || b64.length > 200000) return
+      queueFace({ camera: streamKey, source: 'nvr_facesnap', jpeg: b64, score: null, at: at.toISOString() })
+      state.faceStats.detected++
+      log('facesnap relayed (' + via + ', ' + b64.length + ' b64 chars)')
+    } catch (e) {}
+  }
+  const mBuf = block.match(/<facePicBuf>([\s\S]*?)<\/facePicBuf>/i)
+  if (mBuf && mBuf[1].trim().length > 100) {
+    const raw = mBuf[1].replace(/\s+/g, '')
+    try { pass(Buffer.from(raw, 'base64'), 'embedded') } catch (e) {}
+    return
+  }
+  const mUrl = block.match(/<facePicUrl>([\s\S]*?)<\/facePicUrl>/i)
+  if (mUrl && mUrl[1].trim()) {
+    let urlPath = mUrl[1].trim()
+    const am = urlPath.match(/^https?:\/\/[^/]+(\/.*)$/i)
+    if (am) urlPath = am[1]
+    if (urlPath.startsWith('/')) {
+      const base = 'http://' + nvr.host + ':' + nvr.httpPort
+      digestFetch(base + urlPath, nvr.username || '', nvr.password || '', 9000)
+        .then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(new Error('facePicUrl http ' + r.status))))
+        .then((ab) => pass(Buffer.from(ab), 'url'))
+        .catch((e) => log('facesnap fetch failed: ' + (e.message || e).slice(0, 120)))
+    }
+  }
+}
+
+// ---------- ZKTeco biometric machines (/iclock/cdata PUSH protocol) ----------
+// Real PUSH protocol server: biometric machines (attendance, face, access)
+// are configured with the campus PC address (http://<pc>:' + ZK_PORT) and
+// they push register/heartbeat/punch data here. Parsed rows are forwarded to
+// the portal. This listener accepts only plain PUSH data; it never exposes
+// NVR credentials or anything else.
+let zkServer = null
+function normalizeZkTime(t) {
+  const m = (t || '').trim().match(/^(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2}):(\d{2})/)
+  if (m) return new Date(m[1] + '-' + m[2] + '-' + m[3] + 'T' + m[4] + ':' + m[5] + ':' + m[6]).toISOString()
+  const p = Date.parse(t)
+  return isNaN(p) ? new Date().toISOString() : new Date(p).toISOString()
+}
+function queueBiometric(ev) {
+  state.biometrics.push(ev)
+  if (state.biometrics.length > 300) state.biometrics.splice(0, state.biometrics.length - 300)
+}
+async function flushBiometrics() {
+  if (state.biometrics.length === 0) return
+  const batch = state.biometrics.splice(0, 100)
+  try {
+    const r = await api('/api/connector/biometric', { events: batch })
+    if (!r.ok) log('biometric flush failed ' + r.status)
+  } catch (e) {
+    log('biometric flush error: ' + (e.message || e))
+  }
+}
+const ZK_VERIFY_LABELS = { 1: 'fingerprint', 15: 'face', 3: 'password', 4: 'card', 2: 'pin' }
+function startZkListener() {
+  if (ZK_DISABLE) return Promise.resolve(null)
+  const server = http.createServer((req, res) => {
+    try {
+      const u = new URL(req.url, 'http://x')
+      const sn = (u.searchParams.get('SN') || '').trim()
+      if (!sn) { res.writeHead(200, { 'Content-Type': 'text/plain' }); return res.end('ERR:no-serial') }
+      const ip = (req.socket.remoteAddress || '').replace('::ffff:', '')
+      const dev = state.zk.devices[sn] || (state.zk.devices[sn] = { serial: sn, ip, firstSeen: new Date().toISOString(), lastSeen: null, punches: 0, registered: false })
+      dev.ip = ip
+      dev.lastSeen = new Date().toISOString()
+      const table = (u.searchParams.get('table') || '').toUpperCase()
+      if (req.method === 'GET') {
+        if (!dev.registered) {
+          dev.registered = true
+          queueBiometric({ serial: sn, kind: 'register', detail: { ip } })
+          log('ZKTeco device registered: SN ' + sn + ' from ' + ip)
+        } else if (!table) {
+          queueBiometric({ serial: sn, kind: 'heartbeat', detail: { ip } })
+        }
+        res.writeHead(200, { 'Content-Type': 'text/plain' })
+        return res.end('OK\nServerVer=3.0.0\nErrorDelay=60\nRequestDelay=10\nTransInterval=1\nTransFlags=0\nRealTime=1\nEncrypt=0')
+      }
+      // POST: transaction push
+      let body = ''
+      req.on('data', (chunk) => { body += chunk.toString('binary'); if (body.length > 4000000) req.destroy() })
+      req.on('end', () => {
+        if (table === 'ATTLOG' || (!table && /\d+\t\d{4}-\d{2}-\d{2}/.test(body))) {
+          for (const line of body.split('\n')) {
+            const t = line.split('\t')
+            if (t.length < 4 || !t[0].trim()) continue
+            const verify = parseInt(t[3], 10) || 0
+            state.zk.devices[sn].punches++
+            queueBiometric({
+              serial: sn,
+              kind: 'punch',
+              personPin: t[0].trim(),
+              at: normalizeZkTime(t[1]),
+              detail: { status: parseInt(t[2], 10) || 0, verify, verifyLabel: ZK_VERIFY_LABELS[verify] || null, workcode: parseInt(t[5], 10) || 0 },
+            })
+          }
+          log('ZKTeco ATTLOG: ' + body.split('\n').filter((l) => l.trim()).length + ' row(s) from SN ' + sn)
+        } else if (table === 'USERINFO' || table === 'USER') {
+          queueBiometric({ serial: sn, kind: 'userinfo', detail: { rows: body.split('\n').filter((l) => l.trim()).length } })
+        } else if (table === 'OPLOG') {
+          queueBiometric({ serial: sn, kind: 'enroll', detail: { op: (body.match(/(?:OPLOG|UPDATE|INSERT|DELETE)[\t ]+(\w+)/) || [null, 'unknown'])[1], bytes: body.length } })
+        } else if (table) {
+          queueBiometric({ serial: sn, kind: 'other', detail: { table, bytes: body.length } })
+        }
+        res.writeHead(200, { 'Content-Type': 'text/plain' })
+        res.end('OK')
+      })
+    } catch (e) {
+      try { res.writeHead(200, { 'Content-Type': 'text/plain' }); res.end('OK') } catch (e2) {}
+    }
+  })
+  return new Promise((resolve) => {
+    server.listen(ZK_PORT, '0.0.0.0', () => {
+      state.zk.listening = true
+      state.zk.port = ZK_PORT
+      log('ZKTeco PUSH listener on 0.0.0.0:' + ZK_PORT + ' (configure machines with http://<this-pc-ip>:' + ZK_PORT + ')')
+      zkServer = server
+      resolve(server)
+    })
+    server.on('error', (e) => { state.zk.lastError = ('ZK listener: ' + e.message).slice(0, 160); resolve(null) })
+  })
 }
 
 async function main() {
@@ -1113,11 +1513,11 @@ async function main() {
         const key = item.slug + '-c' + ch.channel
         if (item.unreachable) {
           // no point burning 12 seconds per channel on a network we cannot reach
-          state.cameras[key] = { nvrId: null, online: false, lastBytes: 0, error: 'NVR ' + item.nvr.host + ' not reachable from this PC (check network)' }
+          state.cameras[key] = { nvrId: null, channel: ch.channel, online: false, lastBytes: 0, error: 'NVR ' + item.nvr.host + ' not reachable from this PC (check network)' }
           continue
         }
         const res = await probeChannel(key)
-        state.cameras[key] = { nvrId: null, online: res.online, lastBytes: res.online ? Date.now() : 0, error: res.error }
+        state.cameras[key] = { nvrId: null, channel: ch.channel, online: res.online, lastBytes: res.online ? Date.now() : 0, error: res.error }
         log('probe ' + key + ': ' + (res.online ? 'ONLINE' : 'offline (' + (res.error || '?') + ')'))
       }
     }
@@ -1154,6 +1554,17 @@ async function main() {
   }
   for (const item of perNvr) { try { pollNvrEvents(item) } catch (e) { log('event poller error: ' + e.message) } }
   setInterval(() => { try { flushEvents() } catch (e) {} }, 5000)
+
+  // face AI pipeline (local PICO detection on periodic snapshots) + flush
+  if (!FACE_DISABLE) {
+    setInterval(() => { try { faceTick().catch((e) => log('face tick error: ' + (e.message || e))) } catch (e) {} }, FACE_TICK_MS)
+    setInterval(() => { try { flushFaces() } catch (e) {} }, 5000)
+    log('face AI pipeline active: one camera every ' + (FACE_TICK_MS / 1000) + 's, per-camera every ' + FACE_SNAPSHOT_SEC + 's, threshold ' + FACE_THRESHOLD)
+  }
+
+  // ZKTeco biometric PUSH listener + flush
+  try { await startZkListener() } catch (e) { state.zk.lastError = ('ZK start failed: ' + (e.message || e)).slice(0, 160) }
+  setInterval(() => { try { flushBiometrics() } catch (e) {} }, 10000)
 
   // public tunnel
   state.tunnelUrl = await startTunnel()
@@ -1195,7 +1606,7 @@ async function main() {
   log('connector fully started; ' + Object.values(state.cameras).filter((c) => c.online).length + ' camera(s) online')
 }
 
-process.on('SIGINT', () => { log('shutting down'); state.running = false; try { go2rtcProc && go2rtcProc.kill() } catch (e) {}; try { tunnelProc && tunnelProc.kill() } catch (e) {}; setTimeout(() => process.exit(0), 1500) })
+process.on('SIGINT', () => { log('shutting down'); state.running = false; try { go2rtcProc && go2rtcProc.kill() } catch (e) {}; try { tunnelProc && tunnelProc.kill() } catch (e) {}; try { zkServer && zkServer.close() } catch (e) {}; setTimeout(() => process.exit(0), 1500) })
 process.on('unhandledRejection', (e) => { log('unhandled: ' + (e && e.message ? e.message : String(e))) })
 process.on('uncaughtException', (e) => { try { log('caught internal error (connector keeps running): ' + (e && e.message ? e.message : String(e))) } catch (e2) {} })
 
@@ -1253,8 +1664,8 @@ while true; do
 done
 `
 
-const README = `CAUGHT ON CAMERA - campus connector v2.0.0 (bridge edition)
-=============================================================
+const README = `CAUGHT ON CAMERA - campus connector v3.0.0 (bridge + face AI edition)
+======================================================================
 
 THE ONE REQUIREMENT (read this first)
   This connector must run on a PC that is connected to the SAME
@@ -1315,6 +1726,33 @@ WHAT IT DOES UNDER THE HOOD
   - Reconnects itself after network or power cuts, re-probes offline
     channels every 2 minutes, and start.bat restarts it if it ever stops.
 
+FACE AI (new in v3.0.0, runs 100% locally on this PC)
+  Every online camera gets a periodic JPEG snapshot from the NVR (ISAPI
+  picture endpoint, every 90 seconds by default). The bundled PICO face
+  detector (a real published algorithm, no cloud, no API keys) scans each
+  snapshot and every detected face is cropped, downscaled to ~96 pixels
+  and uploaded to the portal with its position and confidence.
+  - Nothing leaves this PC except the small face crops. Snapshots and
+    full frames are processed in memory and never written to disk.
+  - When a camera detects a face itself (Hikvision FaceSnap smart event,
+    available on smart cameras), that hardware crop is relayed too and
+    marked as hardware-detected in the portal.
+  - Tune it in .env: COC_FACE_CAM_SEC (seconds per camera),
+    COC_FACE_THRESHOLD (higher = fewer false positives), COC_FACE_DISABLE=1
+    (turn the whole pipeline off).
+
+ZKTECO BIOMETRIC MACHINES (new in v3.0.0)
+  This PC also listens on port 4210 for ZKTeco machines speaking the
+  standard /iclock/cdata PUSH protocol (attendance, face terminals).
+  To connect a machine: in the machine's menu set the Cloud Server /
+  Server Address to THIS PC's LAN IP and the port to 4210. The machine
+  then registers itself, heartbeats, and pushes punches/records; the
+  connector forwards them to the portal in real time.
+  - Punch rows keep the verified method: fingerprint, face, card or PIN.
+  - Set COC_ZK_DISABLE=1 in .env if you do not use biometric machines.
+  - Windows firewall may ask for permission the first time - allow it on
+    private networks so the machines on the campus LAN can reach this PC.
+
 IF THE HELPER DOWNLOAD FAILS OR FILES VANISH FROM bin\\
   Some campus networks block github.com, and some antivirus tools delete
   unsigned helper programs. The connector prints exact manual steps in
@@ -1357,9 +1795,12 @@ SECURITY
   - The public tunnel URL only serves video if the caller knows the
     media key or connector token from .env. Keep this folder private.
   - Nothing on the campus network is exposed to the internet: the
-    connector only makes OUTGOING connections.
+    connector only makes OUTGOING connections (plus the local port 4210
+    listener that ONLY ZKTeco machines on your LAN use).
   - The token can be rotated any time from the portal Connector page
     (issuing a new package invalidates the old token).
+  - Face crops and biometric punch data never touch any third-party AI
+    service: the face pipeline is pure Node code running on this PC.
 
 TROUBLESHOOTING
   - NVR UNREACHABLE in the window: the PC is not on the NVR network.
@@ -1422,4 +1863,8 @@ export const CONNECTOR_FILES: Record<string, string> = {
   'install-autostart.bat': INSTALL_AUTOSTART_BAT,
   'remove-autostart.bat': REMOVE_AUTOSTART_BAT,
   'README.txt': README,
+  // Face AI libraries (generated embed, see connector-libs.ts)
+  'lib/jpeg.js': CONNECTOR_LIB_JPEG_SRC,
+  'lib/pico.js': CONNECTOR_LIB_PICO_SRC,
+  'lib/facefinder.js': FACEFINDER_MODULE_SRC,
 }

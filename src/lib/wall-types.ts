@@ -40,11 +40,34 @@ export interface ConnectorDiagnostics {
   version?: string          // connector v2.0.0+
   storageMode?: string      // 'nvr-native' since v2.0.0
   localArchive?: string     // 'disabled' since v2.0.0
+  face?: ConnectorFaceDiagnostics   // connector v3.0.0+
+  zk?: ConnectorZkDiagnostics       // connector v3.0.0+
   tailscale: string        // connected | installed_not_connected | not_installed
   tailscaleIp: string | null
   tunnel: string           // connected | starting | down
   tunnelUrl: string | null
   nvrs: ConnectorDiagnosticsNvr[]
+}
+
+// Face AI pipeline status, reported by connector v3.0.0 heartbeats.
+export interface ConnectorFaceDiagnostics {
+  enabled: boolean
+  libs: string              // loaded | loading | disabled | missing
+  snapshotSec: number
+  threshold: number
+  snapshots: number
+  snapErrors: number
+  lastSnapshotAt: string | null
+  lastError: string | null
+}
+
+// ZKTeco PUSH listener status, reported by connector v3.0.0 heartbeats.
+export interface ConnectorZkDiagnostics {
+  listening: boolean
+  port: number
+  devices: { serial: string; ip: string; lastSeen: string | null; punches: number; registered: boolean }[]
+  queued: number
+  lastError: string | null
 }
 
 export interface SessionConnector {

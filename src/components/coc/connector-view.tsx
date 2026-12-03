@@ -194,6 +194,38 @@ function diagTone(tone: Tone) {
   return { dot: 'bg-slate-600', text: 'text-slate-400' }
 }
 
+// Face AI + ZKTeco pipeline rows (connector v3.0.0+). Older connectors simply
+// have no face/zk fields, so nothing shows up here.
+function faceDiagRows(diag: NonNullable<SessionConnector['diagnostics']>): DiagRow[] {
+  const f = diag.face
+  if (!f) return []
+  const rows: DiagRow[] = []
+  if (f.libs === 'loaded') {
+    rows.push({ label: 'Face AI (local PICO)', status: `running - ${f.snapshots} snapshot(s) scanned, last ${f.lastSnapshotAt ? timeAgo(f.lastSnapshotAt) : 'never'}`, tone: 'ok' })
+  } else if (f.enabled) {
+    rows.push({ label: 'Face AI (local PICO)', status: f.libs, tone: 'warn', action: 'The connector reports the pipeline but the detector is not loaded yet. If this persists, re-download the connector package (it bundles lib/jpeg.js, lib/pico.js and lib/facefinder.js) and restart it.' })
+  } else {
+    rows.push({ label: 'Face AI (local PICO)', status: 'disabled by COC_FACE_DISABLE=1', tone: 'idle' })
+  }
+  if (f.lastError) rows.push({ label: 'Face pipeline error', status: f.lastError, tone: 'bad' })
+  return rows
+}
+
+function zkDiagRows(diag: NonNullable<SessionConnector['diagnostics']>): DiagRow[] {
+  const z = diag.zk
+  if (!z) return []
+  const rows: DiagRow[] = []
+  if (z.listening) {
+    rows.push({ label: 'ZKTeco PUSH listener', status: `listening on port ${z.port}, ${z.devices.length} machine(s) seen`, tone: 'ok' })
+    for (const d of z.devices.slice(0, 6)) {
+      rows.push({ label: `Machine SN ${d.serial} (${d.ip})`, status: `${d.punches} punch(es), last seen ${d.lastSeen ? timeAgo(d.lastSeen) : 'never'}`, tone: 'ok' })
+    }
+  } else {
+    rows.push({ label: 'ZKTeco PUSH listener', status: z.lastError ? 'failed: ' + z.lastError : 'not running', tone: 'idle', action: 'Set COC_ZK_DISABLE=0 (or remove it) in the connector .env and restart to listen for biometric machines on port ' + (z.port || 4210) + '.' })
+  }
+  return rows
+}
+
 function tailscaleRow(diag: NonNullable<SessionConnector['diagnostics']>): DiagRow {
   if (diag.tailscale === 'connected') {
     return { label: 'Tailscale (this PC)', status: 'connected' + (diag.tailscaleIp ? ' - ' + diag.tailscaleIp : ''), tone: 'ok' }
@@ -265,8 +297,8 @@ function DiagnosticsCard({ connector, canManage }: { connector: SessionConnector
           <Wifi className="h-4 w-4 text-slate-400" /> Network diagnostics
         </div>
         <p className="mt-3 text-xs leading-relaxed text-slate-500">
-          Connector v2.0.0 reports a live network health check here every 15 seconds: Tailscale state, every NVR (HTTP, RTSP, ISAPI login),
-          and the Cloudflare tunnel, each with the exact fix. Download the package again on the campus PC to get it.
+          Connector v3.0.0 reports a live network health check here every 15 seconds: Tailscale state, every NVR (HTTP, RTSP, ISAPI login),
+          the local face AI pipeline, the ZKTeco PUSH listener and the Cloudflare tunnel, each with the exact fix. Download the package again on the campus PC to get it.
         </p>
       </div>
     )
@@ -275,7 +307,9 @@ function DiagnosticsCard({ connector, canManage }: { connector: SessionConnector
     { label: 'Connector', status: 'running' + (connector?.hostname ? ' on ' + connector.hostname : '') + (diag.version ? ' (v' + diag.version + ')' : ''), tone: 'ok' },
     diag.storageMode === 'nvr-native'
       ? { label: 'Storage mode', status: 'NVR-native (bridge stores nothing)', tone: 'ok' }
-      : { label: 'Storage mode', status: 'legacy connector before v2.0.0 (writes local segments)', tone: 'warn', action: 'Download the v2.0.0 package and run it on the campus PC: the bridge must not archive video; the NVRs are the only permanent storage.' },
+      : { label: 'Storage mode', status: 'legacy connector before v2.0.0 (writes local segments)', tone: 'warn', action: 'Download the v3.0.0 package and run it on the campus PC: the bridge must not archive video; the NVRs are the only permanent storage.' },
+    ...faceDiagRows(diag),
+    ...zkDiagRows(diag),
     tailscaleRow(diag),
     diag.tunnel === 'connected'
       ? { label: 'Cloudflare tunnel', status: 'connected', tone: 'ok' }
@@ -509,7 +543,8 @@ function SetupCard({
             <span>
               Double-click <span className="rounded bg-slate-800 px-1 font-mono text-[10px]">start.bat</span> and leave the window open. First run downloads two
               helper programs (go2rtc, cloudflared), then it discovers every camera channel on the three NVRs, registers them here and starts the
-              live streams. v2.0.0 is a pure bridge: recordings stay on the NVRs and nothing is written to this PC.
+              live streams. v3.0.0 is a pure bridge: recordings stay on the NVRs, nothing is written to this PC, and the local
+              face AI pipeline plus the ZKTeco listener run alongside the video work.
             </span>
           </li>
           <li className="flex gap-2.5">
@@ -574,7 +609,8 @@ function SecurityNote() {
       your network), opens one encrypted Cloudflare tunnel for video, and everything it serves requires the media key.
       NVR passwords stay sealed in this portal and are handed only to the connector over that authenticated channel.
       Since connector v2.0.0 the Windows PC is a pure bridge: permanent footage lives ONLY on the three Hikvision NVRs,
-      and recording searches/playback read the NVRs directly.
+      and recording searches/playback read the NVRs directly. Since v3.0.0 the same PC also runs the LOCAL face AI
+      detector (PICO, no cloud) and listens for ZKTeco biometric machines on port 4210.
     </div>
   )
 }
