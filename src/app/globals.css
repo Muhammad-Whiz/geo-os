@@ -1,0 +1,36 @@
+@import "tailwindcss";
+
+:root {
+  color-scheme: dark;
+}
+
+html,
+body {
+  min-height: 100%;
+}
+
+body {
+  background: #070b08;
+}
+
+/* Cartographic grid backdrop for hero sections */
+.geo-grid {
+  background-image:
+    linear-gradient(rgba(52, 211, 153, 0.06) 1px, transparent 1px),
+    linear-gradient(rgba(52, 211, 153, 0.06) 1px, transparent 1px);
+  background-size: 44px 44px;
+  background-position: center;
+}
+
+/* Long-list scrollbar styling (catalog browser, logs) */
+.geo-scrollbar::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+.geo-scrollbar::-webkit-scrollbar-thumb {
+  background: rgba(52, 211, 153, 0.3);
+  border-radius: 8px;
+}
+.geo-scrollbar::-webkit-scrollbar-track {
+  background: transparent;
+}

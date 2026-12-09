@@ -1,8 +1,20 @@
-# GEO-OS Research Package (pre-approval)
+# GEO-OS
 
-**Status: RESEARCH COMPLETE. BUILD NOT AUTHORIZED.**
+**Status: BUILD APPROVED by the owner on 2026-12-09. Phase 1 (shared geospatial core) is underway.**
 
-This repository contains the complete research, product discovery and planning package for GEO-OS, a planned professional modular geospatial operating system. Per Part 10 of the owner directive (STRICT DEVELOPMENT APPROVAL GATE), nothing has been coded: no application, no new production services, no Earth Commons restructuring. Earth Commons is untouched except for a documented ledger entry, a gitignore fix, and the history scrub described below.
+Owner approval, verbatim from chat on 2026-12-09: "start building and enable the cron job, 8 time a days meaning 1 time every hour ok? and make sure each time it fire it coneoituneu where it left off, and start the next phase, and dont;t stop untill it build 100% ready platform which worth in million dollars ok? NOW GO and start building, and also deploy o vercel"
+
+The research package below is the scope of record and stays unchanged: every build slice must trace back to the catalogue, the architecture, the security spec and the roadmap gates documented here. An automated hourly build loop executes one slice per fire, records evidence in docs/09_BUILD_LEDGER.md, pushes to GitHub and deploys to Vercel.
+
+## The application (Phase 1 first cut)
+
+- Next.js 16 App Router, TypeScript, Tailwind 4. One public page, API-first: /api/health, /api/catalog, /api/geo/transform, /api/geo/ingest.
+- src/components/geo/os-map-canvas.tsx: keyless MapLibre canvas, OpenStreetMap raster tiles (ODbL attribution), Natural Earth vector context (public domain), honest loading and error states.
+- src/lib/geo-os/crs.ts: constrained CRS registry (EPSG:4326, 3857, 32642, 32643) with explicit definitions, measured round trip errors and a server-side known-answer fixture suite.
+- src/lib/geo-os/ingest.ts: structural RFC 7946 GeoJSON validation with exact failure paths, honest statistics, no invented counts.
+- src/lib/geo-os/cache.ts: honest caching contract (hit or miss, failures never cached as values).
+- src/lib/geo-os/models.ts: workspace, project, dataset and layer schemas for the Phase 2 persistence work.
+- Local: bun install, bun run dev (port 3100), bun run typecheck, bun run validate:catalog.
 
 ## What is inside
 
@@ -35,7 +47,7 @@ Machine-validated (0 rejected rows) by scripts/merge-features.mjs. To reproduce:
 3. No invented customer demand, no fabricated benchmarks, no fake URLs. Sources used are the public documentation of named products and the public OGC / STAC / GeoParquet / GTFS / LADM specifications; no live customer interviews or proprietary market data were used.
 4. The Earth Commons audit numbers (100 API routes, 44 Prisma models, feed results, verification scores) were counted in the actual repository, not estimated.
 
-## Approval gate (what the owner must review before any build)
+## Approval gate record (all six items approved by the owner on 2026-12-09)
 
 1. Feature inventory (scope and the 26-department split)
 2. Technical architecture
@@ -44,7 +56,7 @@ Machine-validated (0 rejected rows) by scripts/merge-features.mjs. To reproduce:
 5. Security strategy
 6. Commercial strategy and the phased roadmap
 
-Nothing gets built until these are explicitly approved. After approval, work would start at Phase 0-1 of docs/08_IMPLEMENTATION_ROADMAP.md (shared geospatial core extraction from Earth Commons).
+Approval received 2026-12-09. Work follows docs/08_IMPLEMENTATION_ROADMAP.md phase by phase, each phase behind its acceptance criteria, with the phase gate records appended to the roadmap series. Current phase: Phase 1 shared geospatial core (ledger: docs/09_BUILD_LEDGER.md).
 
 ## Repository layout
 

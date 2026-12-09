@@ -1,5 +1,11 @@
+node_modules
+.next
+out
+.vercel
 .env
-node_modules/
-*.log
+.env.*
+!.env.example
+next-env.d.ts
+*.tsbuildinfo
 .DS_Store
-__pycache__/
+.env*
