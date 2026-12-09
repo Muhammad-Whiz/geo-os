@@ -1,0 +1,1314 @@
+[
+  {
+    "id": "L-001",
+    "dept": "L",
+    "name": "Horizontal alignment design support",
+    "description": "Design and edit horizontal alignments from PIs with circular curves, clothoid-style transition spirals, station equations and alignment stationing on the project grid. Element tables, curve widening display and stakeout-ready geometry follow the workflow proven in Autodesk Civil 3D and Bentley OpenRoads. Alignments round-trip through LandXML so designs stay exchangeable with other engineering tools. The deliverable is a governed alignment feature layer rather than a CAD drawing.",
+    "user_problem": "Alignments usually live in disconnected CAD files, so GIS, planning and asset teams cannot see the current design basis.",
+    "target_user": "Highway design engineers, civil designers, engineering surveyors, CAD-GIS coordinators",
+    "dependencies": [
+      "DEM",
+      "orthophoto base mapping",
+      "LandXML import and export",
+      "PostGIS"
+    ],
+    "components": [
+      "alignment geometry engine for lines, arcs and spirals",
+      "station equation handling",
+      "LandXML parser and writer",
+      "alignment feature layer with stationing",
+      "plan view overlay services"
+    ],
+    "provenance": "existing-industry",
+    "complexity": "high",
+    "priority": "P0",
+    "commercial": "Engineering consultancies and road authorities pay because the alignment is the reference for every corridor, earthwork and right-of-way product downstream.",
+    "testing": "Round-trip a reference LandXML alignment through import, edit and export and compare element tables field by field; verify arc length, tangent and chord values against an independent geometry library."
+  },
+  {
+    "id": "L-002",
+    "dept": "L",
+    "name": "Vertical profile design support",
+    "description": "Build profiles with PVIs, constant grades and parabolic vertical curves, with K value and sight distance style checks surfaced during editing. Grade limits and minimum curve parameters are flagged against agency design criteria tables loaded per project. Profile-to-surface sampling reports existing ground elevation at any station. This is the vertical counterpart of the alignment workflow standard in Civil 3D and OpenRoads.",
+    "user_problem": "Profile design data is trapped in CAD and is rarely available to GIS-based corridor and volume tooling.",
+    "target_user": "Highway design engineers, civil designers, drainage designers",
+    "dependencies": [
+      "L-001",
+      "DEM",
+      "LandXML import and export"
+    ],
+    "components": [
+      "PVI profile editor",
+      "vertical curve computation",
+      "design criteria check tables",
+      "ground elevation sampling service"
+    ],
+    "provenance": "existing-industry",
+    "complexity": "medium",
+    "priority": "P0",
+    "commercial": "Same buyers as alignment design: consultancies and road agencies who need profile geometry shared across tools and phases.",
+    "testing": "Compute known vertical curves from a textbook example and compare elevations at quarter points; confirm criteria warnings fire when a K value violates the loaded table."
+  },
+  {
+    "id": "L-003",
+    "dept": "L",
+    "name": "Superelevation and cross-slope application",
+    "description": "Apply superelevation transition tables along the alignment, computing runoff and runoff transition lengths between normal crown and full super. Cross-slope state is queryable at any station and drives corridor template behavior. Tables follow common AASHTO style policies and agency custom tables can be loaded.",
+    "user_problem": "Superelevation is usually a spreadsheet step that never reaches the GIS model, causing template errors during corridor builds.",
+    "target_user": "Highway design engineers, roadway design technicians",
+    "dependencies": [
+      "L-001",
+      "L-002",
+      "L-004"
+    ],
+    "components": [
+      "superelevation table loader",
+      "transition length calculator",
+      "station-based cross-slope query",
+      "template parameter hookup"
+    ],
+    "provenance": "existing-industry",
+    "complexity": "medium",
+    "priority": "P1",
+    "commercial": "Design consultancies pay to keep superelevation consistent between design files and corridor models.",
+    "testing": "Recompute a published superelevation example and compare transition station ranges; verify cross-slope query output at control stations against table values."
+  },
+  {
+    "id": "L-004",
+    "dept": "L",
+    "name": "Corridor modeling from assemblies and templates",
+    "description": "Sweep parametric assemblies of lanes, shoulders, kerbs, sidewalks, ditches and side slopes along an alignment and profile to build the 3D corridor and its finished ground surface. Template insertion points, slope overrides and station range targets are managed per corridor. Civil 3D corridor modeling and OpenRoads templates are the proven industry pattern; InfraWorks is a useful concept reference for early corridor studies.",
+    "user_problem": "Without corridor models, earthworks, quantity takeoff and as-built comparison all become manual drawing work.",
+    "target_user": "Road design engineers, civil designers, BIM-GIS coordinators",
+    "dependencies": [
+      "L-001",
+      "L-002",
+      "L-003",
+      "DEM"
+    ],
+    "components": [
+      "parametric assembly editor",
+      "corridor sweep engine with targets",
+      "corridor surface triangulation",
+      "station range override management"
+    ],
+    "provenance": "existing-industry",
+    "complexity": "high",
+    "priority": "P0",
+    "commercial": "Consultancies and contractors pay because the corridor surface feeds volumes, machine guidance and progress checks.",
+    "testing": "Build a corridor from a reference template over a synthetic terrain and verify key breakline elevations at sample stations; confirm surface extents match the design station range."
+  },
+  {
+    "id": "L-005",
+    "dept": "L",
+    "name": "Cross-section extraction and template editing",
+    "description": "Cut perpendicular sections at station intervals from terrain and corridor surfaces, display existing versus proposed, and edit template geometry per station range. Sections export as sheet sets and as attributed geometry for volume and clearance work.",
+    "user_problem": "Design review boards still ask for sections, and producing them manually from surfaces is slow and error-prone.",
+    "target_user": "Road design engineers, reviewers, quantity surveyors",
+    "dependencies": [
+      "L-004",
+      "DEM"
+    ],
+    "components": [
+      "section cutter at station intervals",
+      "existing versus proposed section viewer",
+      "section sheet export",
+      "section geometry store"
+    ],
+    "provenance": "existing-industry",
+    "complexity": "medium",
+    "priority": "P1",
+    "commercial": "Design firms and public reviewers pay because sections are the standard review and payment evidence.",
+    "testing": "Cut sections across a synthetic embankment of known cross-sectional area and compare computed areas against closed-form values."
+  },
+  {
+    "id": "L-006",
+    "dept": "L",
+    "name": "Intersection and curb return modeling support",
+    "description": "Profile intersection legs, grade curb returns with widening and tie slopes between approach profiles. Junction layout review includes kerb line gradient checks before detailed design proceeds. Civil 3D intersection tools demonstrate the capability pattern this feature follows.",
+    "user_problem": "Junction grading errors are found late on site when kerb lines do not drain.",
+    "target_user": "Municipal road designers, subdivision engineers",
+    "dependencies": [
+      "L-001",
+      "L-002",
+      "L-009"
+    ],
+    "components": [
+      "curb return alignment generator",
+      "leg profile tie tooling",
+      "kerb gradient checks",
+      "junction review layer"
+    ],
+    "provenance": "existing-industry",
+    "complexity": "high",
+    "priority": "P1",
+    "commercial": "Municipal engineering departments and consultancies pay to catch drainage and grading issues at design time.",
+    "testing": "Model a standard three-leg junction on a synthetic slope and verify kerb gradients stay above the minimum drainage grade at all returns."
+  },
+  {
+    "id": "L-007",
+    "dept": "L",
+    "name": "Cut and fill surface differencing and volumes",
+    "description": "Compute cut and fill between existing and proposed surfaces using grid and TIN methods, with volume reporting by depth range, station range and zone. Results include area breakdowns and uncertainty notes when source surfaces differ in density. Surface differencing of this kind is standard in Civil 3D and in QGIS raster workflows.",
+    "user_problem": "Earthwork volumes drive pay items, and ad-hoc measurements cause disputes between owner and contractor.",
+    "target_user": "Earthworks engineers, quantity surveyors, construction managers",
+    "dependencies": [
+      "L-004",
+      "DEM"
+    ],
+    "components": [
+      "grid method volume engine",
+      "TIN prism volume engine",
+      "zone and station range breakdowns",
+      "volume uncertainty metadata"
+    ],
+    "provenance": "existing-industry",
+    "complexity": "medium",
+    "priority": "P0",
+    "commercial": "Owners and contractors pay because volumes convert directly to payment and haulage quantities.",
+    "testing": "Difference two synthetic surfaces with analytically known volumes and confirm both grid and TIN methods converge within stated tolerance; repeat at two grid resolutions."
+  },
+  {
+    "id": "L-008",
+    "dept": "L",
+    "name": "Mass haul diagram and haul balancing",
+    "description": "Generate cumulative cut and fill ordinates along stationing, identify balance points, and expose free haul and average haul distances for contract language. Borrow and spoil needs become explicit per station range. Mass haul production is a standard Civil 3D capability.",
+    "user_problem": "Haul planning is done by intuition on long linear jobs, inflating trucking costs.",
+    "target_user": "Earthworks engineers, estimators, construction planners",
+    "dependencies": [
+      "L-007",
+      "L-001"
+    ],
+    "components": [
+      "cumulative ordinate engine",
+      "balance point finder",
+      "haul distance statistics",
+      "mass haul chart renderer"
+    ],
+    "provenance": "existing-industry",
+    "complexity": "medium",
+    "priority": "P1",
+    "commercial": "Contractors and owners pay because haul distance is a direct contract cost.",
+    "testing": "Produce a mass haul curve for a synthetic alternating cut-fill profile and verify balance points at analytically known stations."
+  },
+  {
+    "id": "L-009",
+    "dept": "L",
+    "name": "Feature-line grading and daylighting",
+    "description": "Grade sites from 3D feature lines with slope-to-target criteria, projected slopes and infill surfaces that daylight to existing ground. Grading objects update when feature lines move, keeping pads, berms and swales consistent. Feature-line grading is proven practice in Civil 3D.",
+    "user_problem": "Site grading is redone from scratch whenever a pad elevation changes because the model is not parametric.",
+    "target_user": "Site civil engineers, land development designers",
+    "dependencies": [
+      "DEM",
+      "L-004"
+    ],
+    "components": [
+      "3D feature line editor",
+      "grading criteria engine with targets",
+      "infill surface builder",
+      "daylight conflict display"
+    ],
+    "provenance": "existing-industry",
+    "complexity": "high",
+    "priority": "P0",
+    "commercial": "Land development firms pay because grading drives lot yield and earthwork cost.",
+    "testing": "Grade a synthetic pad with a 3:1 slope to target and compare the daylight line location against a manually computed set; verify infill surfaces close without gaps."
+  },
+  {
+    "id": "L-010",
+    "dept": "L",
+    "name": "Earthworks balance and borrow-spoil optimization",
+    "description": "Proposed optimization layer on top of mass haul: assign cut and fill blocks to borrow pits, spoil sites and on-site balances while minimizing weighted haul cost over the road network, with truck capacity and route restriction inputs. Scenario runs compare candidate pit and spoil site sets. Mass haul diagrams exist in Civil 3D; the cost-minimizing assignment solver inside a GIS context is the proposed step.",
+    "user_problem": "Haul assignment is planned on spreadsheets and misses route-dependent costs and restrictions.",
+    "target_user": "Earthworks engineers, construction planners, estimators",
+    "dependencies": [
+      "L-007",
+      "L-008",
+      "road network dataset with haul costs"
+    ],
+    "components": [
+      "haul cost matrix builder",
+      "assignment solver with capacity constraints",
+      "scenario comparison tables",
+      "borrow and spoil site layers"
+    ],
+    "provenance": "proposed",
+    "complexity": "high",
+    "priority": "P2",
+    "commercial": "Large civil contractors pay when haulage is a dominant line item on heavy linear projects.",
+    "testing": "Run the solver on a synthetic job with a known optimal assignment computed by an independent linear programming library and compare total haul cost and assignment."
+  },
+  {
+    "id": "L-011",
+    "dept": "L",
+    "name": "Construction site base mapping",
+    "description": "Maintain the current site base map: boundaries, fencing and gates, haul roads, site offices, excavation zones, stockpiles and survey control marks, refreshed from periodic UAV ortho imagery and GNSS pick-ups. Layer governance keeps one authoritative site picture for all contractors.",
+    "user_problem": "Site knowledge sits in emailed PDFs and inconsistent drawings, so visitors and new crews work from stale maps.",
+    "target_user": "Site engineers, construction managers, HSE officers",
+    "dependencies": [
+      "orthoimages",
+      "GNSS/RTK survey data",
+      "PostGIS"
+    ],
+    "components": [
+      "site layer template with governance rules",
+      "stockpile volume hooks",
+      "survey pickup import",
+      "imagery refresh workflow"
+    ],
+    "provenance": "existing-industry",
+    "complexity": "low",
+    "priority": "P0",
+    "commercial": "Contractors pay for a single live site picture because it reduces rework and safety incidents.",
+    "testing": "Register a synthetic site ortho to control, map a known feature set, and confirm positional agreement within project tolerance; verify layer versioning increments on refresh."
+  },
+  {
+    "id": "L-012",
+    "dept": "L",
+    "name": "Laydown, staging and crane zone mapping",
+    "description": "Map material laydown areas, crane pads with swing radius envelopes, exclusion zones and temporary works footprints, with time windows when zones are active. Overlap checks flag crane envelopes crossing live haul routes or work zones.",
+    "user_problem": "Crane swings and deliveries conflict with laydown space, causing unsafe improvisation on site.",
+    "target_user": "Site engineers, lift planners, HSE officers",
+    "dependencies": [
+      "L-011",
+      "orthoimages"
+    ],
+    "components": [
+      "zone polygon templates with time windows",
+      "swing radius envelope generator",
+      "overlap and conflict checks",
+      "zone occupancy timeline"
+    ],
+    "provenance": "existing-industry",
+    "complexity": "low",
+    "priority": "P1",
+    "commercial": "Contractors and lift planners pay for collision awareness between lifts, logistics and storage.",
+    "testing": "Create two overlapping zone windows and verify the conflict check fires; confirm swing radius polygons render correctly from mast height and jib length inputs."
+  },
+  {
+    "id": "L-013",
+    "dept": "L",
+    "name": "Construction staging and sequencing visualization",
+    "description": "Visualize the site and corridor state per construction stage on a timeline: which links are open, which detours apply, where earthworks stand. Stages are time-phased layer states over the corridor model and site layers. InfraWorks and scheduling-first tools show what full 4D looks like; this feature delivers stage-level GIS scenes, which is the practical middle ground and therefore hybrid.",
+    "user_problem": "Staging plans are static drawings that nobody can query, so detour and closure impacts are hard to communicate.",
+    "target_user": "Construction planners, traffic managers, public liaison teams",
+    "dependencies": [
+      "L-011",
+      "L-012",
+      "L-004"
+    ],
+    "components": [
+      "time-phased layer groups",
+      "stage timeline controller",
+      "stage attribute standards",
+      "scene snapshot export for briefings"
+    ],
+    "provenance": "hybrid",
+    "complexity": "high",
+    "priority": "P1",
+    "commercial": "Road authorities and contractors pay to communicate staging to the public and to coordinate utilities inside the same stages.",
+    "testing": "Build three synthetic stages over a corridor and verify layer states, dates and visibility switch correctly when scrubbing the timeline."
+  },
+  {
+    "id": "L-014",
+    "dept": "L",
+    "name": "Infrastructure asset registry with linear referencing",
+    "description": "Registry for road-corridor assets such as lanes, shoulders, kerbs, guardrail, walls and drainage furniture, referenced by route and station so inspection events, conditions and work items attach to segments. Linear referencing supports dynamic segmentation without duplicating geometry per event. LRS practice is standard at road agencies.",
+    "user_problem": "Asset events are stored in spreadsheets keyed to vague descriptions, so condition and works history never line up with the map.",
+    "target_user": "Asset managers, maintenance engineers, road authority GIS staff",
+    "dependencies": [
+      "L-001",
+      "PostGIS"
+    ],
+    "components": [
+      "route and station reference model",
+      "dynamic segment views",
+      "event attachment schema",
+      "registry admin interface"
+    ],
+    "provenance": "existing-industry",
+    "complexity": "medium",
+    "priority": "P0",
+    "commercial": "Road agencies and asset owners pay because linear referencing is the backbone of maintenance programming and reporting.",
+    "testing": "Load a synthetic route with events and verify dynamic segments recompute when event tables change; confirm station math behaves correctly across station equations from L-001."
+  },
+  {
+    "id": "L-015",
+    "dept": "L",
+    "name": "Water distribution network mapping",
+    "description": "Map water mains, valves, hydrants, tanks and service connections with connectivity topology, material, diameter and pressure zone attributes. Network tracing answers which valves isolate a segment for shutdown planning views. Symbology and data structure follow common utility data model conventions.",
+    "user_problem": "Utilities keep network knowledge in mixed CAD and paper records, so shutdown planning takes days.",
+    "target_user": "Water utility GIS staff, network engineers, shutdown planners",
+    "dependencies": [
+      "PostGIS topology",
+      "orthophoto base mapping",
+      "L-027"
+    ],
+    "components": [
+      "water feature classes with connectivity",
+      "valve isolation trace",
+      "pressure zone layering",
+      "feature symbology set"
+    ],
+    "provenance": "existing-industry",
+    "complexity": "medium",
+    "priority": "P0",
+    "commercial": "Water utilities pay because isolation tracing and accurate records reduce shutdown duration and damage claims.",
+    "testing": "Load a synthetic network with a known isolation set and verify the valve trace returns exactly the boundary valves; verify topology flags disconnected dangling mains."
+  },
+  {
+    "id": "L-016",
+    "dept": "L",
+    "name": "Sewer and stormwater gravity network mapping",
+    "description": "Map gravity mains, manholes, laterals and outfalls with invert elevations, ground levels, computed pipe slopes and flow directions. Manhole-to-manhole slope computation exposes flat or reverse pipes immediately. Depth and cover attributes support excavation risk views.",
+    "user_problem": "Gravity networks fail silently in records: wrong inverts make every downstream analysis and dig risky.",
+    "target_user": "Sewer utility engineers, stormwater designers, CCTV program managers",
+    "dependencies": [
+      "L-027",
+      "PostGIS topology",
+      "DEM"
+    ],
+    "components": [
+      "gravity feature classes with invert schema",
+      "slope and drop computation",
+      "flow direction rules",
+      "outfall registry"
+    ],
+    "provenance": "existing-industry",
+    "complexity": "medium",
+    "priority": "P0",
+    "commercial": "Sewer utilities pay because invert correctness underpins CCTV scoping, infiltration studies and safe excavation.",
+    "testing": "Compute slopes for a synthetic trunk with a planted reverse pipe and confirm the QA flag raises; verify cover depth equals ground minus invert at manholes."
+  },
+  {
+    "id": "L-017",
+    "dept": "L",
+    "name": "Gas distribution network mapping",
+    "description": "Map gas mains, services, valves and regulator stations with material, pressure class and installation era attributes. Pressure class boundaries are mapped explicitly to support permit and excavation screening. Access is role-gated because of safety sensitivity.",
+    "user_problem": "Emergency crews need fast, correct gas network pictures during digs and incidents.",
+    "target_user": "Gas utility GIS staff, emergency response planners, permit reviewers",
+    "dependencies": [
+      "PostGIS topology",
+      "L-027"
+    ],
+    "components": [
+      "gas feature classes with pressure schema",
+      "pressure class boundary layers",
+      "role-based access controls",
+      "emergency print views"
+    ],
+    "provenance": "existing-industry",
+    "complexity": "medium",
+    "priority": "P1",
+    "commercial": "Gas utilities pay because excavation damage prevention depends on accurate, quickly retrievable records.",
+    "testing": "Verify pressure class boundary polygons close without gaps on a synthetic network; confirm role gating blocks unprivileged edits on safety attributes."
+  },
+  {
+    "id": "L-018",
+    "dept": "L",
+    "name": "Electric distribution network mapping",
+    "description": "Map overhead and underground electric distribution: feeders, poles, transformers, switchgear and duct banks with phasing and voltage attributes. Connectivity supports feeder tracing views for outage communication, while full outage management remains with specialized systems.",
+    "user_problem": "Planners and field crews need one current picture of the LV and MV network across mixed vintages of records.",
+    "target_user": "Electric utility GIS staff, distribution planners, field crews",
+    "dependencies": [
+      "PostGIS topology",
+      "L-027"
+    ],
+    "components": [
+      "electric feature classes with phasing schema",
+      "feeder trace views",
+      "pole and duct bank registries",
+      "voltage layering"
+    ],
+    "provenance": "existing-industry",
+    "complexity": "medium",
+    "priority": "P1",
+    "commercial": "Distribution utilities pay to consolidate legacy records into one traced, maintained model.",
+    "testing": "Trace a synthetic feeder from source to end and confirm phasing continuity checks catch a swapped phase at a transformer."
+  },
+  {
+    "id": "L-019",
+    "dept": "L",
+    "name": "Telecom and fiber network mapping",
+    "description": "Map fiber routes, duct banks, manholes, splice closures and strand-level assignments with capacity attributes. Route and strand views support design of new services and quick fault location context. Strand-level records are the hard part and are modeled explicitly.",
+    "user_problem": "Fiber operators lose time reconciling duct routes with strand assignments across vendors and eras of records.",
+    "target_user": "Telecom GIS staff, outside plant designers, network operations support",
+    "dependencies": [
+      "PostGIS topology",
+      "L-027"
+    ],
+    "components": [
+      "duct and route model",
+      "splice closure and strand schema",
+      "capacity and assignment views",
+      "fault location context layer"
+    ],
+    "provenance": "existing-industry",
+    "complexity": "medium",
+    "priority": "P1",
+    "commercial": "Telecom operators pay because strand-level accuracy shortens design and repair cycles.",
+    "testing": "Assign strands across a synthetic route with a splice and verify continuity end to end; confirm capacity views decrement correctly as assignments are added."
+  },
+  {
+    "id": "L-020",
+    "dept": "L",
+    "name": "Composite utility overlay and conflict screening",
+    "description": "Overlay all utility layers with proposed earthworks, corridors and foundations, and screen for horizontal and vertical proximity conflicts using depth attributes and tolerance rules. Output is a ranked conflict list per station or structure that drives potholing programs in L-051. Utility conflict screening is standard practice in SUE workflows and in Civil 3D and OpenRoads design checks.",
+    "user_problem": "Utility strikes are among the costliest construction failures, and they usually trace back to unscreened overlays.",
+    "target_user": "Design engineers, utility coordinators, SUE practitioners",
+    "dependencies": [
+      "L-004",
+      "L-015",
+      "L-016",
+      "L-017",
+      "L-018",
+      "L-019"
+    ],
+    "components": [
+      "proximity screening rules engine",
+      "depth-aware 3D clearance checks",
+      "ranked conflict list output",
+      "potholing program handoff"
+    ],
+    "provenance": "existing-industry",
+    "complexity": "medium",
+    "priority": "P0",
+    "commercial": "Owners and contractors pay because screening cuts strike risk and redesign loops.",
+    "testing": "Run screening over a synthetic crossing with a known conflict and one near-miss; verify ranking and tolerance behavior and that lowering a utility below threshold clears the flag."
+  },
+  {
+    "id": "L-021",
+    "dept": "L",
+    "name": "Legacy utility record georeferencing and digitization",
+    "description": "Georeference scanned as-built sheets against control or known fabric, then digitize utility features with attributes plus a record quality flag and source document link. Every feature keeps provenance so downstream users know what is measured versus inferred. Bulk progress tracking shows coverage by district.",
+    "user_problem": "Decades of paper as-builts are invisible to modern workflows until someone re-creates them from memory.",
+    "target_user": "Utility GIS technicians, digitization contractors, records managers",
+    "dependencies": [
+      "georeferencing tooling with ground control points",
+      "L-027",
+      "PostGIS"
+    ],
+    "components": [
+      "scan georeferencing workflow",
+      "digitization editor with provenance fields",
+      "source document attachment store",
+      "district progress tracking"
+    ],
+    "provenance": "existing-industry",
+    "complexity": "medium",
+    "priority": "P1",
+    "commercial": "Utilities and municipalities pay to convert legacy paper into queryable network records.",
+    "testing": "Georeference a test scan to known control and measure residual error; digitize a sample and verify provenance flags and document links persist through export."
+  },
+  {
+    "id": "L-022",
+    "dept": "L",
+    "name": "Subsurface utility data quality classification",
+    "description": "Tag utility features with positional confidence classes following ASCE 38 style SUE quality levels, from records-based inference up to exposed and surveyed verification. Classification drives symbology, conflict screening thresholds and risk language in reports. Classification practice exists in SUE work; a managed, queryable classification layer inside the GIS is the hybrid addition.",
+    "user_problem": "Designers cannot tell which utility lines are confirmed and which are folklore, so risk decisions are guesswork.",
+    "target_user": "SUE practitioners, utility coordinators, design leads",
+    "dependencies": [
+      "L-020",
+      "L-021"
+    ],
+    "components": [
+      "quality level attribute schema",
+      "confidence symbology set",
+      "screening threshold integration",
+      "source and method metadata"
+    ],
+    "provenance": "hybrid",
+    "complexity": "medium",
+    "priority": "P2",
+    "commercial": "Owners pay on risk-sensitive projects because confidence classes let them target verification spending.",
+    "testing": "Classify a synthetic network with mixed sources and verify symbology and screening thresholds respond per class; confirm class changes require reason metadata."
+  },
+  {
+    "id": "L-023",
+    "dept": "L",
+    "name": "Site planning constraints support",
+    "description": "Assemble site constraints for layout studies: easements and right-of-way bands, buffer zones, slope bands from DEM, drainage paths and known utility corridors, composed into a buildable area screening layer. Supports early site layout comparisons before detailed grading. InfraWorks is a useful concept reference for fast site context modeling.",
+    "user_problem": "Early site layouts ignore constraints that surface later as redesign and permit delays.",
+    "target_user": "Site civil engineers, land development planners, feasibility analysts",
+    "dependencies": [
+      "DEM",
+      "L-044",
+      "L-043"
+    ],
+    "components": [
+      "constraint layer compiler",
+      "buildable area screening raster",
+      "slope and drainage band styling",
+      "scenario comparison views"
+    ],
+    "provenance": "existing-industry",
+    "complexity": "medium",
+    "priority": "P1",
+    "commercial": "Developers and consultancies pay because early constraint screening protects feasibility margins.",
+    "testing": "Compose constraints on a synthetic site with a known buildable pocket and verify the screening layer excludes exactly the constrained areas at set thresholds."
+  },
+  {
+    "id": "L-024",
+    "dept": "L",
+    "name": "Construction progress monitoring with imagery comparison",
+    "description": "Register periodic UAV ortho mosaics to site control and compare epochs to highlight active work areas through change rasters. Overlay designed elements from the corridor model on current imagery to review built versus planned state at zone level. Progress claims can be checked against imagery evidence before payment.",
+    "user_problem": "Progress reports are self-declared and hard to verify, delaying payments and hiding schedule risk.",
+    "target_user": "Construction managers, owners engineers, progress consultants",
+    "dependencies": [
+      "orthoimages",
+      "L-011",
+      "L-004",
+      "change detection raster tooling"
+    ],
+    "components": [
+      "epoch image registration",
+      "change raster generation",
+      "design overlay on imagery",
+      "zone-level progress annotation"
+    ],
+    "provenance": "existing-industry",
+    "complexity": "medium",
+    "priority": "P1",
+    "commercial": "Owners and lenders pay for independent, imagery-based progress evidence on major jobs.",
+    "testing": "Register two synthetic epochs with a known change footprint and verify the change raster bounds the changed area; confirm design overlay alignment on imagery within tolerance."
+  },
+  {
+    "id": "L-025",
+    "dept": "L",
+    "name": "As-built versus design surface comparison",
+    "description": "Compare as-built topographic surfaces from survey or UAV capture against design corridor surfaces, producing residual maps styled by tolerance bands plus volume deltas by zone. Repeating the comparison across epochs shows convergence toward design. This closes the loop between L-004 design surfaces and field capture.",
+    "user_problem": "Acceptance arguments between contractor and owner need an objective, repeatable surface comparison.",
+    "target_user": "Construction engineers, survey managers, QA inspectors",
+    "dependencies": [
+      "L-004",
+      "L-007",
+      "survey or UAV surface import"
+    ],
+    "components": [
+      "surface residual computation",
+      "tolerance band styling",
+      "zone volume delta reports",
+      "epoch convergence tracker"
+    ],
+    "provenance": "existing-industry",
+    "complexity": "medium",
+    "priority": "P0",
+    "commercial": "Owners and contractors pay because objective comparison accelerates acceptance and payment.",
+    "testing": "Difference a synthetic as-built with planted deviations against design and verify residual map values and volume deltas match planted magnitudes within tolerance."
+  },
+  {
+    "id": "L-026",
+    "dept": "L",
+    "name": "Station-based as-built alignment deviation analytics",
+    "description": "Compare as-built stringlines against design alignment and profile station by station, producing horizontal offset and vertical deviation series with tolerance bands and outlier flags, tracked across survey epochs. Deviation tables exist in survey office software; the proposed step is corridor-wide automated flagging, epoch trending and GIS-integrated reporting without manual extraction.",
+    "user_problem": "Deviation checking is done in fragments by hand, so systematic drift or settlement along a corridor goes unnoticed.",
+    "target_user": "Construction surveyors, QA engineers, track and pavement engineers",
+    "dependencies": [
+      "L-001",
+      "L-002",
+      "L-027"
+    ],
+    "components": [
+      "station offset deviation computation",
+      "tolerance band engine",
+      "epoch trend tracking",
+      "flagged outlier queue with map jump"
+    ],
+    "provenance": "proposed",
+    "complexity": "medium",
+    "priority": "P2",
+    "commercial": "Rail and highway owners pay on precision jobs where systematic deviation means rework or speed restrictions.",
+    "testing": "Inject known deviations into a synthetic as-built stringline and verify computed offsets, band flags and epoch trend direction match the injected pattern."
+  },
+  {
+    "id": "L-027",
+    "dept": "L",
+    "name": "Engineering survey point integration",
+    "description": "Ingest total station, GNSS/RTK and leveling observations with full metadata covering instrument, crew, method and epoch, apply coordinate transformations to the project CRS, and store points with quality flags and adjustment references. Points become the shared substrate for stakeout, as-built and monitoring features.",
+    "user_problem": "Survey data arrives as scattered CSV exports with unknown datums, breaking every downstream computation.",
+    "target_user": "Licensed surveyors, survey office managers, construction engineers",
+    "dependencies": [
+      "PROJ coordinate transformations",
+      "GNSS/RTK survey data",
+      "total station data imports",
+      "PostGIS"
+    ],
+    "components": [
+      "observation importer with metadata schema",
+      "CRS transformation service",
+      "point quality flag model",
+      "adjustment result linkage"
+    ],
+    "provenance": "existing-industry",
+    "complexity": "medium",
+    "priority": "P0",
+    "commercial": "Survey firms and contractors pay because clean point ingestion protects every measured deliverable.",
+    "testing": "Import a sample dataset in a known CRS with deliberate datum mismatch and verify transformation correctness against reference coordinates; confirm metadata round-trips without loss."
+  },
+  {
+    "id": "L-028",
+    "dept": "L",
+    "name": "Construction control network registry",
+    "description": "Registry of project control monuments with coordinates, elevation, observation history and stability notes, linked to survey epochs from L-027. Stability trends warn when a control point moved before it corrupts stakeout. This is the backbone every site measurement trusts.",
+    "user_problem": "Control points get disturbed without anyone noticing, silently corrupting weeks of stakeout work.",
+    "target_user": "Chief surveyors, survey office managers",
+    "dependencies": [
+      "L-027",
+      "PostGIS"
+    ],
+    "components": [
+      "monument registry schema",
+      "epoch observation history",
+      "stability trend flags",
+      "control print sheets for crews"
+    ],
+    "provenance": "existing-industry",
+    "complexity": "low",
+    "priority": "P1",
+    "commercial": "Contractors and agencies pay because control integrity prevents expensive re-survey.",
+    "testing": "Add synthetic re-observations with a planted displacement at one epoch and verify the stability flag fires with correct epoch identification."
+  },
+  {
+    "id": "L-029",
+    "dept": "L",
+    "name": "Stakeout preparation and markout generation",
+    "description": "Generate stakeout lists and cut/fill markout values at stations, offsets and grid nodes from the current design model, formatted for field crews and total station or GNSS controllers. Sets are versioned against design revisions so crews never stake a superseded design.",
+    "user_problem": "Stakeout sheets are prepared manually and drift out of sync with the latest design revision.",
+    "target_user": "Construction surveyors, crew leads, site engineers",
+    "dependencies": [
+      "L-001",
+      "L-002",
+      "L-004",
+      "L-027"
+    ],
+    "components": [
+      "station offset stakeout generator",
+      "cut fill markout computation",
+      "controller-ready export formats",
+      "revision bound set versioning"
+    ],
+    "provenance": "existing-industry",
+    "complexity": "medium",
+    "priority": "P1",
+    "commercial": "Contractors pay because wrong-version stakeout is a direct rework cost.",
+    "testing": "Generate stakeout for a synthetic alignment and verify computed offsets and cut/fill against hand calculations; confirm a new design revision invalidates prior stakeout sets."
+  },
+  {
+    "id": "L-030",
+    "dept": "L",
+    "name": "Machine guidance model export",
+    "description": "Export design surfaces, alignments and linework in file formats accepted by major GNSS machine control and grading systems, with per-revision model versioning and checksum records. Export logs record which model version each machine received.",
+    "user_problem": "Model transfers to machines are ad hoc, and grader operators sometimes work from stale surfaces.",
+    "target_user": "Construction surveyors, machine control technicians, grading superintendents",
+    "dependencies": [
+      "L-004",
+      "L-007",
+      "LandXML export",
+      "surface triangulation tooling"
+    ],
+    "components": [
+      "machine control format export profiles",
+      "model version registry with checksums",
+      "transfer log per machine unit",
+      "simplified design surface packaging"
+    ],
+    "provenance": "existing-industry",
+    "complexity": "medium",
+    "priority": "P1",
+    "commercial": "Earthmoving contractors pay because guided machines only earn their value on current models.",
+    "testing": "Export a synthetic corridor model, re-import with an independent reader and compare triangle counts and vertex coordinates; verify the version registry updates on re-export."
+  },
+  {
+    "id": "L-031",
+    "dept": "L",
+    "name": "Infrastructure digital twin scene assembly",
+    "description": "Assemble a scene-level twin for a corridor or campus: terrain, corridor models, utility networks, structures and imagery draped in one 3D scene with layer provenance and epoch metadata per asset. InfraWorks and Bentley infrastructure twin programs are concept references for the full ambition; the honest hybrid scope here is scene-level integration with GIS governance, not full BIM fidelity.",
+    "user_problem": "Project knowledge is split across CAD, GIS and documents, so stakeholders cannot see one current picture.",
+    "target_user": "Asset owners, project directors, GIS managers",
+    "dependencies": [
+      "L-004",
+      "L-015",
+      "L-016",
+      "L-046",
+      "3D tile scene layers",
+      "orthoimages"
+    ],
+    "components": [
+      "scene assembly pipeline",
+      "provenance and epoch metadata model",
+      "3D tiling services",
+      "twin layer governance rules"
+    ],
+    "provenance": "hybrid",
+    "complexity": "very-high",
+    "priority": "P2",
+    "commercial": "Infrastructure owners pay for a single governed scene used across design, construction and operations handover.",
+    "testing": "Assemble a synthetic scene from corridor, network and structure layers and verify each asset carries provenance metadata; confirm scene tiling loads progressively without coordinate drift."
+  },
+  {
+    "id": "L-032",
+    "dept": "L",
+    "name": "Asset lifecycle status mapping",
+    "description": "Propose a governed status model per asset: designed, approved, under construction, as-built accepted, operational, decommissioned, propagated from project events and inspection outcomes. Queries answer lifecycle questions corridor-wide, for example which as-built acceptance is still pending. The proposed part is status propagation as a managed, cross-phase GIS layer rather than per-team spreadsheets.",
+    "user_problem": "Nobody can answer corridor-wide what is built, accepted and operational without collecting status by hand.",
+    "target_user": "Project directors, asset managers, program controls teams",
+    "dependencies": [
+      "L-014",
+      "L-031"
+    ],
+    "components": [
+      "lifecycle state model",
+      "status propagation rules from events",
+      "status history tables",
+      "corridor-wide status views"
+    ],
+    "provenance": "proposed",
+    "complexity": "medium",
+    "priority": "P2",
+    "commercial": "Owner organizations pay because lifecycle status underpins warranty, handover and operations readiness.",
+    "testing": "Push synthetic project events through propagation rules and verify resulting states and history entries; confirm rejected events land in an exception queue with reasons."
+  },
+  {
+    "id": "L-033",
+    "dept": "L",
+    "name": "Pavement condition segment mapping",
+    "description": "Map pavement condition ratings, PCI style following ASTM D6433 concepts or agency-defined indices, onto linearly referenced segments with color ramps by rating class and year. Condition history per segment supports deterioration views and program targeting. Registry references come from L-014.",
+    "user_problem": "Condition data sits in inspection spreadsheets that never align with the network map.",
+    "target_user": "Pavement engineers, asset managers, program planners",
+    "dependencies": [
+      "L-014",
+      "PostGIS"
+    ],
+    "components": [
+      "condition rating schema",
+      "LRS segment condition join",
+      "rating color ramp standards",
+      "condition history tables"
+    ],
+    "provenance": "existing-industry",
+    "complexity": "medium",
+    "priority": "P1",
+    "commercial": "Road agencies pay because condition maps justify and target maintenance budgets.",
+    "testing": "Load synthetic ratings with known segment ranges and verify joins, ramps and history views; confirm rating changes produce dated history entries."
+  },
+  {
+    "id": "L-034",
+    "dept": "L",
+    "name": "Pavement distress photo inventory",
+    "description": "Attach geo-tagged distress photos to pavement segments with distress type, severity and direction of travel, captured from survey vehicles or tablets. Photos become verifiable evidence for condition ratings and contractor disputes.",
+    "user_problem": "Condition disputes end unresolved because there is no location-exact photo evidence.",
+    "target_user": "Pavement inspectors, contract administrators",
+    "dependencies": [
+      "L-033",
+      "image attachment store"
+    ],
+    "components": [
+      "geo-tagged photo capture schema",
+      "distress type and severity coding",
+      "segment photo gallery views",
+      "inspection QA sampling"
+    ],
+    "provenance": "existing-industry",
+    "complexity": "low",
+    "priority": "P1",
+    "commercial": "Agencies pay because photo evidence standardizes inspection quality across districts.",
+    "testing": "Attach photos with synthetic coordinates and verify segment association by direction of travel; confirm QA sampling draws a balanced random set with audit trail."
+  },
+  {
+    "id": "L-035",
+    "dept": "L",
+    "name": "Pavement rehabilitation treatment mapping",
+    "description": "Assign treatment zones covering patching, mill and overlay, reconstruction and sealing, with planned year and estimated quantities, mapped as program scenario layers for multi-year planning. Scenario comparisons show treatment mix and coverage across the network.",
+    "user_problem": "Rehabilitation programs are communicated as tables, so councils and publics cannot see where work lands.",
+    "target_user": "Pavement program managers, public works directors",
+    "dependencies": [
+      "L-033",
+      "L-014"
+    ],
+    "components": [
+      "treatment zone editor",
+      "program year scenario layers",
+      "quantity rollups per scenario",
+      "public communication map exports"
+    ],
+    "provenance": "existing-industry",
+    "complexity": "low",
+    "priority": "P2",
+    "commercial": "Agencies pay because visible programs survive budget scrutiny better than tables.",
+    "testing": "Create a three-year synthetic program and verify quantities roll up per year and scenario; confirm scenario toggling changes only intended layers."
+  },
+  {
+    "id": "L-036",
+    "dept": "L",
+    "name": "Drainage design support overlays",
+    "description": "Corridor-scale drainage overlays for design review: flow accumulation and catchment boundaries computed from DEM around the alignment, contributing areas draining to proposed drainage points, and minimum grade heatmaps along profiles. This is mapped decision support, not hydrologic modeling, which remains with specialty engines, and is therefore hybrid.",
+    "user_problem": "Drainage designers scan terrain by eye to place culverts and inlets, missing upslope contributors.",
+    "target_user": "Drainage designers, road design engineers",
+    "dependencies": [
+      "DEM",
+      "L-001",
+      "L-002"
+    ],
+    "components": [
+      "flow accumulation rasters",
+      "catchment delineation along corridor",
+      "contributing area maps per drainage point",
+      "profile grade heatmaps"
+    ],
+    "provenance": "hybrid",
+    "complexity": "medium",
+    "priority": "P1",
+    "commercial": "Design consultancies pay because early contributor mapping prevents late culvert resizing.",
+    "testing": "Run delineation over a synthetic terrain with a known catchment and compare boundary and contributing area against an independent hydrology tool result."
+  },
+  {
+    "id": "L-037",
+    "dept": "L",
+    "name": "Stormwater network tracing and discharge mapping",
+    "description": "Trace upstream and downstream through storm sewer networks to map the contributing system and ultimate discharge point for any pipe or inlet, supporting permitting reviews and water quality questions. Outfall registry links each system to receiving waters.",
+    "user_problem": "Permit reviewers ask which outfall serves a given inlet and nobody can answer quickly from flat drawings.",
+    "target_user": "Stormwater engineers, permitting staff, municipal stormwater program managers",
+    "dependencies": [
+      "L-016",
+      "pgRouting style network tracing",
+      "PostGIS"
+    ],
+    "components": [
+      "upstream and downstream trace services",
+      "contributing system maps",
+      "outfall registry with receiving water links",
+      "permit review exports"
+    ],
+    "provenance": "existing-industry",
+    "complexity": "medium",
+    "priority": "P1",
+    "commercial": "Municipal stormwater programs pay because trace answers speed permits and compliance reviews.",
+    "testing": "Trace a synthetic branching network and verify upstream sets and discharge points match the known topology; confirm loop prevention on cyclic test data."
+  },
+  {
+    "id": "L-038",
+    "dept": "L",
+    "name": "Culvert and drainage structure inventory",
+    "description": "Inventory culverts, headwalls, ditches, energy dissipators and trash racks with size, material, slope, condition notes and photo links, referenced to the corridor registry. Inspections can be scheduled by risk and age filters.",
+    "user_problem": "Culverts are only found when they fail, because no one maintains a complete structure inventory.",
+    "target_user": "Maintenance engineers, drainage inspectors",
+    "dependencies": [
+      "L-014",
+      "PostGIS"
+    ],
+    "components": [
+      "drainage structure schema",
+      "photo and condition links",
+      "risk and age filter views",
+      "inspection scheduling hooks"
+    ],
+    "provenance": "existing-industry",
+    "complexity": "low",
+    "priority": "P1",
+    "commercial": "Road agencies pay because proactive culvert replacement is far cheaper than washout repairs.",
+    "testing": "Load a synthetic inventory and verify filter views and photo links; confirm registry reference integrity against L-014 routes."
+  },
+  {
+    "id": "L-039",
+    "dept": "L",
+    "name": "Gravity network invert and slope QA checks",
+    "description": "Automated checks across gravity networks: reverse or flat slopes, invert discrepancies at manholes, implausible drops, cover depth outside design ranges, and missing inverts. Findings are listed per segment with map jump and severity, feeding design and digitization QC.",
+    "user_problem": "Bad inverts enter records through digitization and are discovered during excavation or modeling.",
+    "target_user": "Sewer utility GIS staff, modelers, design reviewers",
+    "dependencies": [
+      "L-016",
+      "PostGIS"
+    ],
+    "components": [
+      "rule-based QA engine",
+      "severity classification",
+      "segment finding lists with map jump",
+      "remediation tracking fields"
+    ],
+    "provenance": "existing-industry",
+    "complexity": "medium",
+    "priority": "P1",
+    "commercial": "Utilities and consultants pay because QA records protect modeling and excavation decisions.",
+    "testing": "Plant each defect type in a synthetic network and confirm the engine reports exactly those findings with correct severity; verify no false positives on clean data."
+  },
+  {
+    "id": "L-040",
+    "dept": "L",
+    "name": "Quantity takeoff from geometry",
+    "description": "Measure lengths, areas, volumes and counts directly from governed geometry layers, for example kerb lengths by type, pavement areas by structure and trench volumes by utility segment, itemized per location. Each measurement records source layer version and date so quantities are auditable when designs change. Measurement-based takeoff exists in Civil 3D QTO and QGIS workflows; the governed audit trail is the integration value.",
+    "user_problem": "Quantity spreadsheets decouple from drawings and silently go stale after every revision.",
+    "target_user": "Quantity surveyors, estimators, design leads",
+    "dependencies": [
+      "L-004",
+      "L-007",
+      "L-016",
+      "PostGIS"
+    ],
+    "components": [
+      "measurement engine by geometry type",
+      "item mapping to measurement sets",
+      "source version stamping",
+      "audit trail and diff reports"
+    ],
+    "provenance": "existing-industry",
+    "complexity": "medium",
+    "priority": "P0",
+    "commercial": "Estimators and owners pay because auditable quantities cut variation disputes.",
+    "testing": "Measure a synthetic kit of known lengths, areas and volumes and confirm engine outputs match closed-form values; revise a layer and verify the diff report lists changed quantities."
+  },
+  {
+    "id": "L-041",
+    "dept": "L",
+    "name": "Geometry-linked bill of quantities",
+    "description": "Link bill of quantities item codes to geometry selections so quantity recomputation updates items when the design changes, with change logs per revision. Payment applications can reference measurement sets with full provenance. Costing software exists everywhere; live geometry-linked recomputation inside the GIS is the hybrid step.",
+    "user_problem": "Bill of quantities lines and drawings drift apart, and every revision triggers days of manual recount.",
+    "target_user": "Quantity surveyors, estimators, contract administrators",
+    "dependencies": [
+      "L-040",
+      "PostGIS"
+    ],
+    "components": [
+      "item to geometry linkage schema",
+      "revision recomputation service",
+      "change log per item line",
+      "payment application extracts"
+    ],
+    "provenance": "hybrid",
+    "complexity": "medium",
+    "priority": "P1",
+    "commercial": "Contractors and owners pay because linked quantities reduce re-measure labor and disputes.",
+    "testing": "Change a linked design element and verify affected item lines recompute with correct deltas logged; unlinked items remain flagged as manual."
+  },
+  {
+    "id": "L-042",
+    "dept": "L",
+    "name": "Right-of-way encroachment detection",
+    "description": "Detect fences, buildings, vegetation, stockpiles and parked equipment inside the right-of-way band by comparing periodic imagery and survey captures against ROW geometry, producing an encroachment case list with photos, location and severity for follow-up.",
+    "user_problem": "Encroachments accumulate quietly along corridors until they block works or create liability.",
+    "target_user": "ROW agents, corridor maintenance teams, legal support staff",
+    "dependencies": [
+      "L-043",
+      "orthoimages",
+      "L-027"
+    ],
+    "components": [
+      "in-band intersection screening",
+      "imagery and survey change inputs",
+      "case list with severity workflow",
+      "evidence photo attachment"
+    ],
+    "provenance": "existing-industry",
+    "complexity": "medium",
+    "priority": "P1",
+    "commercial": "Road and rail owners pay because encroachment management protects safety and future works.",
+    "testing": "Plant synthetic features partially inside a ROW band and verify detection cases with correct geometry splits and severity assignment; confirm re-scan closes resolved cases."
+  },
+  {
+    "id": "L-043",
+    "dept": "L",
+    "name": "Right-of-way mapping and band generation",
+    "description": "Generate right-of-way bands at variable widths along the alignment from station-width tables, map acquired versus required ROW, and maintain amendment history when widths change by section. Bands feed encroachment screening and acquisition analysis.",
+    "user_problem": "ROW extents are maintained as disconnected legal exhibits that rarely match the current alignment.",
+    "target_user": "ROW agents, design engineers, property teams",
+    "dependencies": [
+      "L-001",
+      "L-044",
+      "PostGIS"
+    ],
+    "components": [
+      "station-width band generator",
+      "acquired versus required status fields",
+      "amendment history tracking",
+      "legal exhibit export views"
+    ],
+    "provenance": "existing-industry",
+    "complexity": "medium",
+    "priority": "P0",
+    "commercial": "Road authorities pay because ROW bands anchor acquisition, access control and encroachment work.",
+    "testing": "Generate a band from a synthetic width table with a planted width change and verify geometry, station ranges and amendment history; confirm band edges follow curve widening rules when configured."
+  },
+  {
+    "id": "L-044",
+    "dept": "L",
+    "name": "Easement and construction easement mapping",
+    "description": "Map permanent and temporary construction easements with instrument references, grantor, expiry dates and condition notes, styled as constraints over design and site layers. Expiry reports warn about temporary easements lapsing while works or staging still need them.",
+    "user_problem": "Temporary easements expire unnoticed, forcing last-minute renegotiation while equipment sits on site.",
+    "target_user": "ROW agents, project managers, legal support staff",
+    "dependencies": [
+      "L-043",
+      "PostGIS"
+    ],
+    "components": [
+      "easement schema with instrument links",
+      "constraint symbology over design layers",
+      "expiry and lapse reports",
+      "grantor contact references"
+    ],
+    "provenance": "existing-industry",
+    "complexity": "low",
+    "priority": "P1",
+    "commercial": "Agencies and contractors pay because lapse surprises cost more than record keeping.",
+    "testing": "Create synthetic easements with expiry dates straddling a report date and verify lapse warnings; confirm constraint styling appears in design overlay views."
+  },
+  {
+    "id": "L-045",
+    "dept": "L",
+    "name": "Property impact and acquisition screening",
+    "description": "Intersect proposed corridor and site footprints with parcel fabric to list affected parcels, impact areas, partial take geometry and buildings inside impact zones, as screening support for acquisition scoping. Authoritative cadastral management remains with the land administration side; this feature is project-side impact analysis.",
+    "user_problem": "Impact counts for budgeting are assembled by hand and miss partial takes and structure impacts.",
+    "target_user": "Acquisition agents, project managers, estimators",
+    "dependencies": [
+      "L-004",
+      "L-043",
+      "parcel polygon dataset"
+    ],
+    "components": [
+      "footprint parcel intersection engine",
+      "partial take geometry extraction",
+      "affected building screening",
+      "impact summary tables"
+    ],
+    "provenance": "existing-industry",
+    "complexity": "medium",
+    "priority": "P1",
+    "commercial": "Project owners pay because early impact screening anchors acquisition budgets.",
+    "testing": "Intersect a synthetic corridor with parcels of known areas and verify impact areas and partial take geometry match hand-computed values."
+  },
+  {
+    "id": "L-046",
+    "dept": "L",
+    "name": "Bridge and structure registry mapping",
+    "description": "Registry map of bridges, culvert structures, retaining walls, sign gantries and noise walls with type, span summary, material, year and inspection dates, referenced to the corridor registry. Structure points and footprint polygons support design, load permitting context and maintenance views.",
+    "user_problem": "Structure knowledge is split between bridge management systems and drawing archives with no GIS entry point.",
+    "target_user": "Bridge inspectors, asset managers, permit engineers",
+    "dependencies": [
+      "L-014",
+      "PostGIS"
+    ],
+    "components": [
+      "structure registry schema",
+      "footprint and point representations",
+      "inspection date tracking",
+      "permitting context layers"
+    ],
+    "provenance": "existing-industry",
+    "complexity": "medium",
+    "priority": "P1",
+    "commercial": "Agencies pay because structure registries feed inspections, permits and replacement programming.",
+    "testing": "Load synthetic structures with references and verify registry joins, footprint rendering and inspection date tracking; confirm referential integrity to routes."
+  },
+  {
+    "id": "L-047",
+    "dept": "L",
+    "name": "Structure inspection and condition logging",
+    "description": "Log inspection events per structure with condition state, element-level defects referenced to spans and abutments, and photo evidence. Defects map to structure geometry so deterioration can be viewed spatially over successive inspections.",
+    "user_problem": "Inspection findings sit in PDFs, so deterioration trends across years are invisible.",
+    "target_user": "Bridge inspectors, structural engineers, asset managers",
+    "dependencies": [
+      "L-046",
+      "image attachment store"
+    ],
+    "components": [
+      "inspection event schema",
+      "element and span defect references",
+      "photo evidence links",
+      "condition trend views per structure"
+    ],
+    "provenance": "existing-industry",
+    "complexity": "low",
+    "priority": "P1",
+    "commercial": "Agencies pay because structured inspection data drives load rating and repair priorities.",
+    "testing": "Record two synthetic inspections with planted defect growth and verify trend views show the delta by element; confirm photos attach to correct spans."
+  },
+  {
+    "id": "L-048",
+    "dept": "L",
+    "name": "Structure clearance mapping from scans",
+    "description": "Extract vertical and lateral clearances under bridges, sign gantries and overhead utilities from mobile laser scans or targeted total station shots, and publish maintained clearance constraint layers for oversize vehicle permit screening and works planning. Clearance surveys exist as service work; the proposed step is keeping clearances as governed, current GIS layers instead of one-off reports.",
+    "user_problem": "Oversize permits rely on stale clearance notes, and vehicles strike structures in practice.",
+    "target_user": "Permit engineers, maintenance engineers, haulage planners",
+    "dependencies": [
+      "L-046",
+      "point cloud data"
+    ],
+    "components": [
+      "clearance extraction from scan profiles",
+      "minimum clearance per segment",
+      "clearance constraint layers",
+      "measured versus recorded discrepancy flags"
+    ],
+    "provenance": "proposed",
+    "complexity": "medium",
+    "priority": "P2",
+    "commercial": "Road authorities and permit offices pay because current clearance layers cut strike incidents.",
+    "testing": "Extract clearances from a synthetic scan with planted limiting points and verify per-segment minimums and discrepancy flags against known values."
+  },
+  {
+    "id": "L-049",
+    "dept": "L",
+    "name": "Construction haul route mapping",
+    "description": "Map approved haul routes between cut and fill zones, borrow pits, plants and disposal sites, with bridge and pavement restriction notes, time windows and community-sensitive segments. Route assignments feed the earthworks optimizer in L-010 and staging visualizations.",
+    "user_problem": "Trucks default to shortest paths that cross restricted bridges or sensitive neighborhoods.",
+    "target_user": "Construction planners, haulage subcontractors, community liaison staff",
+    "dependencies": [
+      "L-008",
+      "L-010",
+      "road network dataset with restrictions"
+    ],
+    "components": [
+      "route approval workflow layers",
+      "restriction and time window attributes",
+      "community sensitivity overlays",
+      "route assignment exports"
+    ],
+    "provenance": "existing-industry",
+    "complexity": "medium",
+    "priority": "P2",
+    "commercial": "Contractors and authorities pay because compliant routing avoids fines and complaints.",
+    "testing": "Assign routes on a synthetic network with a planted restriction and verify the approved route avoids it; confirm time window logic excludes restricted segments at night where configured."
+  },
+  {
+    "id": "L-050",
+    "dept": "L",
+    "name": "Slope and embankment movement monitoring overlay",
+    "description": "Overlay repeated GNSS, prism and leveling observations on cut slopes and embankments as displacement vectors and time series, with threshold flags per monitoring point and slope polygon context from design. Instrument monitoring exists in the geotechnical world; the hybrid value is a spatial overlay that ties movement data to design slopes and construction stages.",
+    "user_problem": "Slope movement data lives in instrument vendor silos and is never seen against the as-built slope map.",
+    "target_user": "Geotechnical engineers, construction surveyors, asset owners",
+    "dependencies": [
+      "L-027",
+      "L-009",
+      "time series store"
+    ],
+    "components": [
+      "monitoring point registry",
+      "displacement vector and time series rendering",
+      "threshold alert rules",
+      "slope context from design layers"
+    ],
+    "provenance": "hybrid",
+    "complexity": "medium",
+    "priority": "P2",
+    "commercial": "Owners on risky terrain pay for early warning tied to the actual slope geometry.",
+    "testing": "Load synthetic observation epochs with a planted displacement trend at one point and verify vector rendering, threshold flag timing and slope context linkage."
+  },
+  {
+    "id": "L-051",
+    "dept": "L",
+    "name": "Potholing and utility exposure tracking",
+    "description": "Structured registry of vacuum excavation test holes: location, date, depth, measured position and size of each exposed utility, with photos, feeding quality level upgrades in L-022 from inferred to verified. Proposed because exposure records today live in field notes and PDFs, disconnected from conflict screening.",
+    "user_problem": "Verified utility positions from potholing are never systematically fed back into the network records.",
+    "target_user": "SUE practitioners, utility coordinators, excavation crews",
+    "dependencies": [
+      "L-020",
+      "L-022",
+      "GNSS/RTK survey data"
+    ],
+    "components": [
+      "test hole registry with depth records",
+      "exposed utility measurement capture",
+      "photo evidence links",
+      "quality level upgrade workflow"
+    ],
+    "provenance": "proposed",
+    "complexity": "low",
+    "priority": "P2",
+    "commercial": "Owners on utility-heavy projects pay because verified exposures reduce strike risk on the most dangerous crossings.",
+    "testing": "Log synthetic test holes with measured offsets against assumed positions and verify registry entries, photo links and the quality level upgrade in L-022 data."
+  },
+  {
+    "id": "L-052",
+    "dept": "L",
+    "name": "Pavement layer thickness mapping from GPR grids",
+    "description": "Map ground penetrating radar derived pavement layer thickness grids covering surface, bound and base layers along the network, averaged to segments for design and load rating inputs. GPR collection is specialized service work; the hybrid contribution is standardized grid ingest, segment averaging and integration with condition and treatment layers.",
+    "user_problem": "Thickness assumptions default to as-built drawings that do not match reality after decades of overlays.",
+    "target_user": "Pavement designers, load rating engineers, rehabilitation program managers",
+    "dependencies": [
+      "L-014",
+      "raster ingest tooling"
+    ],
+    "components": [
+      "GPR grid ingest profile",
+      "segment averaging services",
+      "thickness layer symbology",
+      "links to condition and treatment layers"
+    ],
+    "provenance": "hybrid",
+    "complexity": "medium",
+    "priority": "P2",
+    "commercial": "Agencies pay because real thickness data prevents under or over-designed rehabilitation.",
+    "testing": "Ingest a synthetic GPR grid with known layer boundaries and verify raster values, segment averages and symbology; confirm flags for gaps outside surveyed sections."
+  },
+  {
+    "id": "L-053",
+    "dept": "L",
+    "name": "Construction inspection geo-log",
+    "description": "Daily inspection reports pinned to locations: work performed, weather, hold points, defects and instructions, searchable by zone, contract and date, with photo attachments. Over time the log becomes the geo-historical record supporting claims defense and maintenance handover.",
+    "user_problem": "Daily diaries are paper or word processor files that cannot be searched by location when a dispute arises.",
+    "target_user": "Site inspectors, resident engineers, contract administrators",
+    "dependencies": [
+      "L-011",
+      "image attachment store"
+    ],
+    "components": [
+      "location pinned report schema",
+      "zone and contract filters",
+      "photo attachment workflow",
+      "claim support search views"
+    ],
+    "provenance": "existing-industry",
+    "complexity": "low",
+    "priority": "P1",
+    "commercial": "Owners and contractors pay because searchable geo-history settles claims faster.",
+    "testing": "Create synthetic daily logs across zones and dates and verify filtered searches return correct entries; confirm photo attachments resolve to correct locations."
+  },
+  {
+    "id": "L-054",
+    "dept": "L",
+    "name": "Design epoch comparison for corridor geometry",
+    "description": "Compare design revisions epoch to epoch: alignment shifts, profile changes and corridor surface deltas mapped by station, with a change register per revision for review committees. Revision management lives in CAD and BIM today; the proposed step is a GIS-side spatial change register that non-CAD stakeholders can query.",
+    "user_problem": "Review committees see final drawings only, so the spatial impact of a revision is not communicated until late.",
+    "target_user": "Design leads, review committee members, project controls teams",
+    "dependencies": [
+      "L-001",
+      "L-002",
+      "L-004",
+      "PostGIS"
+    ],
+    "components": [
+      "design revision epochs",
+      "station-based geometry diff computations",
+      "change register tables",
+      "review committee report extracts"
+    ],
+    "provenance": "proposed",
+    "complexity": "medium",
+    "priority": "P2",
+    "commercial": "Owners pay because visible change registers speed approvals and reduce rework surprises.",
+    "testing": "Diff two synthetic design epochs with planted shifts and verify change register entries, station ranges and surface delta magnitudes match the planted changes."
+  },
+  {
+    "id": "L-055",
+    "dept": "L",
+    "name": "Facility handover GIS data package",
+    "description": "Package as-built geometry, attributes, documents and photos per asset class for operations handover, mapped to receiving asset management schemas, with completeness checks and acceptance sign-off tracking before export. Handover packages become the operational registry seed instead of a folder of PDFs.",
+    "user_problem": "Handover packages are folder dumps that operations teams spend months re-entering.",
+    "target_user": "Project engineers, asset managers, operations readiness teams",
+    "dependencies": [
+      "L-014",
+      "L-025",
+      "L-032",
+      "L-046"
+    ],
+    "components": [
+      "handover schema mapping profiles",
+      "completeness and QA checks",
+      "acceptance sign-off workflow",
+      "package export formats"
+    ],
+    "provenance": "existing-industry",
+    "complexity": "medium",
+    "priority": "P1",
+    "commercial": "Owners pay because structured handover compresses the data re-entry tax at project close.",
+    "testing": "Assemble a synthetic handover with a planted gap and verify completeness checks catch it; confirm the exported package validates against the mapped receiving schema."
+  }
+]

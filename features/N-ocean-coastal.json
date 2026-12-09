@@ -1,0 +1,1003 @@
+[
+  {
+    "id": "N-001",
+    "dept": "N",
+    "name": "Bathymetric survey data ingestion",
+    "description": "Imports raw and processed depth soundings from single-beam echo sounders, multibeam systems and bathymetric lidar in formats such as XYZ text, BAG, GSF, LAS/LAZ and GeoTIFF. Includes coordinate system detection, sounding density statistics and initial screening for spikes and gross outliers. Mirrors the ingestion role that MB-System and CARIS-type hydrographic software play in survey workflows.",
+    "user_problem": "Hydrographic survey data arrives in many vendor formats and analysts waste time on file conversion before any gridding or analysis can start.",
+    "target_user": "Hydrographic surveyor; marine geodesist; coastal engineer; port GIS analyst",
+    "dependencies": [
+      "GDAL",
+      "MB-System (concept reference)",
+      "GeoTIFF",
+      "OGC BAG format support",
+      "PostGIS point store"
+    ],
+    "components": [
+      "format parsers for XYZ, GSF, BAG, LAS/LAZ",
+      "coordinate system detection via PROJ",
+      "sounding outlier pre-screen",
+      "staging database",
+      "CLI batch importer"
+    ],
+    "provenance": "existing-industry",
+    "complexity": "high",
+    "priority": "P0",
+    "commercial": "Hydrographic consultancies, port authorities and national hydrographic offices pay because survey ingestion is a daily bottleneck in every bathymetric project.",
+    "testing": "Round-trip import of sample XYZ, BAG and LAS bathymetric datasets; verify point counts, extents and datum metadata against the source files and report any silent drops."
+  },
+  {
+    "id": "N-002",
+    "dept": "N",
+    "name": "Bathymetric gridding engine",
+    "description": "Converts irregular depth soundings into regular grids using inverse distance weighting, natural neighbor, kriging and spline interpolation with configurable cell size and search radius. Provides interpolation diagnostics such as cross-validation residuals so users can compare methods before committing. Follows the conventions of GMT surface and Surfer gridding used across marine survey practice.",
+    "user_problem": "Sounding clouds must become clean depth grids before contours, volume calculations or habitat analysis, and choosing the wrong interpolator silently distorts the seabed model.",
+    "target_user": "Hydrographic surveyor; coastal process scientist; dredging engineer",
+    "dependencies": [
+      "N-001",
+      "GEBCO bathymetry grids",
+      "GDAL",
+      "numeric array core"
+    ],
+    "components": [
+      "gridding kernels (IDW, natural neighbor, ordinary kriging, spline)",
+      "cross-validation residual report",
+      "tile-parallel grid builder",
+      "GeoTIFF and NetCDF-CF grid export"
+    ],
+    "provenance": "existing-industry",
+    "complexity": "high",
+    "priority": "P0",
+    "commercial": "Dredging contractors, survey companies and research labs pay for defensible seabed models because volumes drive payment and engineering design.",
+    "testing": "Grid synthetic sounding sets generated from known surfaces; compare interpolation error metrics against GMT surface and Surfer outputs on the same inputs."
+  },
+  {
+    "id": "N-003",
+    "dept": "N",
+    "name": "BAG read and write with uncertainty layers",
+    "description": "Reads and writes Bathymetric Attributed Grid (BAG) files including depth, uncertainty and tracking list layers per the OGC BAG standard. Renders uncertainty-aware products where cell confidence drives symbology and lets users inspect the tracking list of resolved survey issues. Keeps deliverables interoperable with hydrographic office workflows.",
+    "user_problem": "Hydrographic deliverables increasingly require uncertainty metadata, and losing it during GIS processing makes products non-compliant with survey standards.",
+    "target_user": "Hydrographic surveyor; national hydrographic office staff; marine GIS analyst",
+    "dependencies": [
+      "N-001",
+      "OGC BAG standard",
+      "GDAL"
+    ],
+    "components": [
+      "BAG reader and writer library",
+      "uncertainty layer renderer",
+      "tracking list viewer",
+      "XML metadata inspector"
+    ],
+    "provenance": "existing-industry",
+    "complexity": "medium",
+    "priority": "P1",
+    "commercial": "Hydrographic offices and survey contractors pay because BAG is the interchange format they are contractually required to deliver.",
+    "testing": "Validate written BAG files against a reference implementation; confirm depth, uncertainty and tracking list content survive a full round trip."
+  },
+  {
+    "id": "N-004",
+    "dept": "N",
+    "name": "Sounding-derived surface workflow (TIN and DEM)",
+    "description": "Builds triangulated irregular networks and bare-earth DEMs from cleaned soundings, combining spike removal, datum correction and surface generation in one guided workflow. Supports breakline integration for channels and berths where linear features must be preserved exactly. Goes beyond generic TIN tools by keeping bathymetric QC state, datum and uncertainty attached to the surface throughout.",
+    "user_problem": "Analysts juggle separate tools for cleaning, datum shift and surface building, and loose intermediate files break traceability between raw soundings and the final seabed model.",
+    "target_user": "Hydrographic surveyor; dredging project engineer; coastal modeler",
+    "dependencies": [
+      "N-001",
+      "N-002",
+      "N-006",
+      "GDAL",
+      "PostGIS"
+    ],
+    "components": [
+      "sounding QC filter chain",
+      "TIN builder with breaklines",
+      "DEM rasterizer",
+      "surface metadata sidecar",
+      "reversible workflow steps"
+    ],
+    "provenance": "hybrid",
+    "complexity": "high",
+    "priority": "P1",
+    "commercial": "Dredging and marine construction firms pay for one traceable surface workflow because handoff errors between cleaning and surface steps are a known source of payment disputes.",
+    "testing": "Run end to end on a published sample survey; verify TIN-derived volumes against known cut and fill calculations within stated tolerance."
+  },
+  {
+    "id": "N-005",
+    "dept": "N",
+    "name": "Hydrographic survey coverage and crossline QA",
+    "description": "Checks that executed survey lines achieve the required coverage and crossline consistency, computing depth differences where crossing lines meet and flagging disagreements beyond tolerance. Produces coverage heatmaps of unsurveyed gaps against the plan. Automates QA steps that hydrographic software such as CARIS and QINSy perform in dedicated modules.",
+    "user_problem": "Delivering a survey without quantified coverage and crossline agreement risks rejection by clients and hydrographic offices.",
+    "target_user": "Hydrographic surveyor; survey QA manager; port hydrographer",
+    "dependencies": [
+      "N-001",
+      "N-002"
+    ],
+    "components": [
+      "line coverage calculator",
+      "crossline difference statistics",
+      "tolerance flagging rules",
+      "gap heatmap layer",
+      "QA report generator"
+    ],
+    "provenance": "existing-industry",
+    "complexity": "medium",
+    "priority": "P1",
+    "commercial": "Survey contractors pay because QA evidence is contractually required before survey acceptance and payment.",
+    "testing": "Run on synthetic crossed-line datasets with seeded depth discrepancies; confirm flagged differences match manually computed values."
+  },
+  {
+    "id": "N-006",
+    "dept": "N",
+    "name": "Vertical datum transformation for depths",
+    "description": "Converts bathymetric data between chart datums, tidal datums and ellipsoidal heights using transformation grids and tidal datum relationships, in the spirit of NOAA VDatum. Handles MSL, MLLW, LAT and GNSS ellipsoid relationships so depths from different eras and instruments can be combined safely. Logs the full transformation chain for auditability.",
+    "user_problem": "Mixing soundings referenced to different vertical datums creates depth errors large enough to invalidate charts, volumes and clearance calculations.",
+    "target_user": "Hydrographic surveyor; coastal engineer; GIS data manager",
+    "dependencies": [
+      "PROJ",
+      "NOAA VDatum (concept reference)",
+      "tidal datum grids",
+      "N-018"
+    ],
+    "components": [
+      "datum transformation grid loader",
+      "transformation chain logger",
+      "batch depth conversion",
+      "residual uncertainty estimator"
+    ],
+    "provenance": "existing-industry",
+    "complexity": "high",
+    "priority": "P0",
+    "commercial": "Ports, navies and survey firms pay because datum errors have legal and navigational safety consequences.",
+    "testing": "Transform a sample dataset between two datums and compare against VDatum-style reference outputs; verify the logged chain is complete and reproducible."
+  },
+  {
+    "id": "N-007",
+    "dept": "N",
+    "name": "Chart-style depth contours and sounding selection",
+    "description": "Generates depth contours with hydrographic conventions including smoothing, shoal-biased interpolation and automated sounding selection so products stay readable at chart scales. Supports safety-depth highlighting consistent with nautical charting practice. Complements the general cartography tools of Department D with marine-specific rules.",
+    "user_problem": "Generic contour generators treat all contours equally and clutter nautical products, while manual sounding selection is slow and inconsistent between compilers.",
+    "target_user": "Marine cartographer; hydrographic office staff; port GIS analyst",
+    "dependencies": [
+      "N-002",
+      "N-006",
+      "GDAL"
+    ],
+    "components": [
+      "shoal-biased contour generator",
+      "sounding selection algorithm",
+      "safety depth styling",
+      "contour smoothing controls",
+      "label placement hooks"
+    ],
+    "provenance": "existing-industry",
+    "complexity": "medium",
+    "priority": "P2",
+    "commercial": "Hydrographic offices and chart publishers pay because sounding selection is a skilled, labor-intensive step in every chart compilation.",
+    "testing": "Generate contours and selected soundings for a sample bay; compare selection density and shoal bias against manual chart drafts by an experienced compiler."
+  },
+  {
+    "id": "N-008",
+    "dept": "N",
+    "name": "Seafloor classification from acoustic backscatter",
+    "description": "Classifies seabed type from multibeam backscatter mosaics and terrain derivatives using supervised and unsupervised clustering, following approaches popularized by the ArcGIS Benthic Terrain Modeler toolbox and commercial acoustic classification products. Accepts training points from grab samples or video ground truth and exports class maps with per-class confidence. Terrain derivatives include slope, ruggedness and bathymetric position index.",
+    "user_problem": "Seafloor maps are needed for habitat, engineering and cable routing, but turning backscatter and terrain into defensible substrate classes requires a chain of specialist steps few analysts can reproduce.",
+    "target_user": "Marine ecologist; benthic mapping scientist; offshore cable and wind site analyst",
+    "dependencies": [
+      "N-002",
+      "N-001",
+      "machine learning stack (scikit-learn class)",
+      "Benthic Terrain Modeler (concept reference)"
+    ],
+    "components": [
+      "backscatter mosaic loader",
+      "terrain derivative calculator",
+      "supervised classifier with training sample manager",
+      "unsupervised clustering",
+      "class confidence layer export"
+    ],
+    "provenance": "hybrid",
+    "complexity": "high",
+    "priority": "P1",
+    "commercial": "Offshore wind developers, cable route planners and environmental consultancies pay because substrate maps reduce ground-truth survey cost.",
+    "testing": "Classify a published backscatter dataset with known ground truth; report a confusion matrix and compare against Benthic Terrain Modeler results on the same derivatives."
+  },
+  {
+    "id": "N-009",
+    "dept": "N",
+    "name": "Benthic habitat mapping with ground truth integration",
+    "description": "Assembles substrate classes, imagery interpretation and point observations into standardized habitat units using classification schemes such as CMECS. Links photo and video logs to habitat polygons and extends classes between samples with predictive habitat models. Outputs habitat maps structured for regulatory submissions.",
+    "user_problem": "Regulators expect habitat maps in recognized classification schemes, and scientists struggle to keep samples, imagery and class assignments traceable in one product.",
+    "target_user": "Marine ecologist; environmental consultant; MPA manager",
+    "dependencies": [
+      "N-008",
+      "CMECS classification scheme",
+      "PostGIS",
+      "object storage for media"
+    ],
+    "components": [
+      "habitat unit editor",
+      "classification scheme validator",
+      "media-to-polygon linkage",
+      "predictive habitat model wrapper",
+      "regulatory map template"
+    ],
+    "provenance": "existing-industry",
+    "complexity": "medium",
+    "priority": "P1",
+    "commercial": "Environmental consultancies and government marine programs pay because habitat maps underpin permits and conservation planning.",
+    "testing": "Build a habitat map from a sample survey and run the CMECS structure validator; verify every unit carries scheme-compliant codes and linked evidence."
+  },
+  {
+    "id": "N-010",
+    "dept": "N",
+    "name": "Satellite-derived bathymetry (SDB)",
+    "description": "Estimates shallow-water depths from multispectral satellite imagery using band-ratio and physics-based methods, following the Stumpf ratio approach widely used in coral reef and clear-water coastal studies. Requires calibration points from soundings or tide-adjusted references and produces residual error maps alongside the depth raster. Complements acoustic surveys in shallow, hazardous or inaccessible zones.",
+    "user_problem": "Acoustic surveying of vast shallow areas is slow and risky, while freely available satellite scenes hold unused depth information.",
+    "target_user": "Coastal scientist; charting agency analyst; reef manager; hydrographic survey planner",
+    "dependencies": [
+      "N-002",
+      "Sentinel-2 and Landsat imagery",
+      "atmospheric correction tooling (ACOLITE concept)",
+      "N-018"
+    ],
+    "components": [
+      "band ratio SDB processor",
+      "physics-based SDB option",
+      "calibration point manager",
+      "residual error map",
+      "cloud and turbidity masking"
+    ],
+    "provenance": "existing-industry",
+    "complexity": "high",
+    "priority": "P1",
+    "commercial": "Charting agencies and reef programs pay to extend depth coverage at a fraction of acoustic survey cost in shallow water.",
+    "testing": "Derive depths for a documented test site and compare against published acoustic control points; report bias and RMSE honestly within stated method limits."
+  },
+  {
+    "id": "N-011",
+    "dept": "N",
+    "name": "Shoreline extraction from imagery",
+    "description": "Extracts instantaneous shorelines from optical imagery using water indices such as NDWI, MNDWI and AWEI with optional sub-pixel refinement and tide-state annotation per extraction date. Handles cloud shadow confusion and lets operators correct misclassified segments manually. Follows methods established in coastline mapping research and the DSAS data workflow.",
+    "user_problem": "Erosion studies need consistent shorelines across years and sensors, and manual digitization is too slow for repeat mapping.",
+    "target_user": "Coastal geomorphologist; coastal planner; engineer assessing shoreline change",
+    "dependencies": [
+      "Sentinel-2 and Landsat imagery",
+      "N-018",
+      "GDAL"
+    ],
+    "components": [
+      "water index calculator",
+      "sub-pixel shoreline refiner",
+      "tide-state annotation",
+      "manual correction editor",
+      "shoreline export to time-series store"
+    ],
+    "provenance": "existing-industry",
+    "complexity": "medium",
+    "priority": "P0",
+    "commercial": "Coastal management agencies pay because shoreline position time series feed legally relevant setback and erosion decisions.",
+    "testing": "Extract shorelines for a documented coast across multiple dates; compare against digitized reference lines and report mean positional difference."
+  },
+  {
+    "id": "N-012",
+    "dept": "N",
+    "name": "Shoreline time-series store with lineage",
+    "description": "Stores extracted and surveyed shoreline positions as versioned features with capture date, tide state, sensor and extraction method attached, structured as DSAS expects. Records lineage from raw scene to final line and supports merging survey-grade and image-derived lines under quality flags. Enables the repeatable analysis that erosion monitoring programs require.",
+    "user_problem": "Shoreline analyses fall apart when line provenance, dates and methods are not recorded, making change rates impossible to defend.",
+    "target_user": "Coastal scientist; GIS analyst in a coastal agency; consultant",
+    "dependencies": [
+      "N-011",
+      "PostGIS",
+      "USGS DSAS (concept reference)"
+    ],
+    "components": [
+      "versioned shoreline table",
+      "lineage metadata model",
+      "quality flag schema",
+      "deduplication and harmonization tools"
+    ],
+    "provenance": "existing-industry",
+    "complexity": "medium",
+    "priority": "P0",
+    "commercial": "Government coastal programs pay because defensible multi-decade shoreline records anchor policy, setback lines and litigation.",
+    "testing": "Load a multi-date shoreline dataset; verify lineage queries return complete source chains and that DSAS-compatible export matches its table expectations."
+  },
+  {
+    "id": "N-013",
+    "dept": "N",
+    "name": "DSAS-style transect change analysis",
+    "description": "Casts perpendicular transects along a baseline, intersects them with the shoreline time series and computes change statistics including end point rate, linear regression rate and weighted linear regression following the USGS DSAS methodology. Propagates uncertainty and ranks hotspots of erosion and accretion. Outputs transect layers joinable to land parcels and assets.",
+    "user_problem": "Coastal managers must quantify erosion rates to set setbacks and prioritize protection, and hand-computed rates neither scale nor standardize.",
+    "target_user": "Coastal planner; geomorphologist; coastal engineer; asset owner",
+    "dependencies": [
+      "N-012",
+      "USGS DSAS (concept reference)",
+      "PostGIS"
+    ],
+    "components": [
+      "baseline and transect generator",
+      "rate statistics engine (EPR, LRR, WLR)",
+      "uncertainty propagation",
+      "hotspot ranking",
+      "parcel join tooling"
+    ],
+    "provenance": "existing-industry",
+    "complexity": "medium",
+    "priority": "P0",
+    "commercial": "Coastal agencies and insurers pay because standardized erosion rates drive setbacks, insurance zones and capital works.",
+    "testing": "Reproduce published DSAS rates on a documented shoreline dataset and match the statistics within numerical tolerance."
+  },
+  {
+    "id": "N-014",
+    "dept": "N",
+    "name": "Coastal vulnerability index computation",
+    "description": "Computes coastal vulnerability indices by combining ranked variables such as geomorphology, shoreline change rate, elevation, wave exposure, tidal range and surge potential, following the CVI formulation established in USGS coastal vulnerability work. Weights are configurable and the sensitivity table exports with every run. Maps coast segments into vulnerability classes with full variable traceability.",
+    "user_problem": "Decision makers need a transparent ranking of which coast segments are most vulnerable, not just a pile of raw hazard layers.",
+    "target_user": "Coastal zone manager; climate adaptation planner; municipal engineer",
+    "dependencies": [
+      "N-013",
+      "N-015",
+      "N-017",
+      "raster algebra engine"
+    ],
+    "components": [
+      "variable ranking schema",
+      "weighted index calculator",
+      "class mapping",
+      "sensitivity export",
+      "segment reporting"
+    ],
+    "provenance": "existing-industry",
+    "complexity": "medium",
+    "priority": "P1",
+    "commercial": "Adaptation programs and local governments pay because CVI outputs justify and prioritize resilience funding.",
+    "testing": "Replicate a published CVI study for one region using the same variable ranks; confirm class boundaries match the reference method."
+  },
+  {
+    "id": "N-015",
+    "dept": "N",
+    "name": "Storm surge exposure mapping",
+    "description": "Maps population, buildings, infrastructure and land use exposed to modeled storm surge by intersecting surge polygons or water surfaces with asset layers. Imports surge results from models such as ADCIRC and SLOSH and from advisories, with a historical event library for comparison. Produces exposure summaries by administrative unit and asset category.",
+    "user_problem": "Emergency planners and insurers need to know who and what lies inside potential surge zones before and during events.",
+    "target_user": "Emergency manager; coastal engineer; insurer; municipal planner",
+    "dependencies": [
+      "surge model outputs (ADCIRC and SLOSH concepts)",
+      "building footprint layers",
+      "PostGIS"
+    ],
+    "components": [
+      "surge polygon importer",
+      "asset intersection engine",
+      "exposure summary tables",
+      "event library",
+      "scenario comparison view"
+    ],
+    "provenance": "existing-industry",
+    "complexity": "medium",
+    "priority": "P0",
+    "commercial": "Emergency management agencies and insurers pay because surge exposure quantification supports drills, warnings and risk pricing.",
+    "testing": "Intersect a reference surge polygon with sample building data; reconcile exposed-unit counts against manual GIS measurement."
+  },
+  {
+    "id": "N-016",
+    "dept": "N",
+    "name": "Sea level rise inundation scenarios",
+    "description": "Generates inundation layers for user-selected sea level rise amounts and years using elevation-based methods with hydrologic connectivity enforcement, in the style of the NOAA Sea Level Rise Viewer. Uses vertical datum-aware elevation data and optional extreme water level offsets. Presents scenario comparison and affected-asset summaries for planning documents.",
+    "user_problem": "Planners must communicate when and where rising seas affect roads, homes and infrastructure under different scenarios.",
+    "target_user": "Planner; climate adaptation staff; public works engineer",
+    "dependencies": [
+      "high-resolution coastal DEMs",
+      "N-006",
+      "NOAA Sea Level Rise Viewer (concept reference)"
+    ],
+    "components": [
+      "scenario inundation calculator",
+      "hydrologic connectivity enforcement",
+      "scenario comparison view",
+      "affected asset summaries",
+      "export for planning documents"
+    ],
+    "provenance": "existing-industry",
+    "complexity": "medium",
+    "priority": "P1",
+    "commercial": "Municipalities and regional agencies pay to localize SLR planning that national viewers show only coarsely.",
+    "testing": "Reproduce NOAA-style inundation extents for a test county at fixed scenarios; check area agreement within stated method limits."
+  },
+  {
+    "id": "N-017",
+    "dept": "N",
+    "name": "Beach profile survey analysis",
+    "description": "Analyzes repeated beach cross-section surveys for elevation change, sand volume change above and below reference datums, and dune toe and berm feature movement. Accepts profiles from Emery rod, total station, RTK and GPS surveys and computes the metrics used in beach nourishment monitoring. Visualizes profiles as animated cross-sections per transect.",
+    "user_problem": "Beach managers and nourishment designers need volume-based answers from repeated profiles, not raw line files.",
+    "target_user": "Coastal engineer; beach nourishment monitor; researcher",
+    "dependencies": [
+      "N-001",
+      "N-006"
+    ],
+    "components": [
+      "profile importer",
+      "common-datum profile alignment",
+      "volume change calculator",
+      "dune toe and berm feature extractor",
+      "cross-section animation"
+    ],
+    "provenance": "existing-industry",
+    "complexity": "medium",
+    "priority": "P1",
+    "commercial": "Nourishment project owners and coastal districts pay because contractor payment and project performance depend on measured volume change.",
+    "testing": "Process repeated profiles of a synthetic beach with known volume change; confirm computed volumes match truth within tolerance."
+  },
+  {
+    "id": "N-018",
+    "dept": "N",
+    "name": "Tide gauge data ingestion and harmonic analysis",
+    "description": "Ingests tide gauge records from CSV, netCDF and sensor telemetry, performs quality control for gaps, spikes and datum jumps, and fits harmonic constituents using UTide-style least squares analysis. Produces tidal datums, prediction residuals and extreme water level context for coastal studies. Keeps station metadata and datum offsets organized per station.",
+    "user_problem": "Tide records arrive fragmented and uncorrected, and analysts need reliable constituents and datums before any depth or flood work can proceed.",
+    "target_user": "Oceanographer; coastal engineer; hydrographic surveyor",
+    "dependencies": [
+      "netCDF-CF",
+      "UTide (concept reference)",
+      "time series store"
+    ],
+    "components": [
+      "gauge record importer",
+      "QC rule engine",
+      "harmonic fit engine",
+      "residual explorer",
+      "station metadata registry"
+    ],
+    "provenance": "existing-industry",
+    "complexity": "high",
+    "priority": "P0",
+    "commercial": "Port authorities and coastal agencies pay because tidal datums and predictions underpin navigation, dredging and engineering design.",
+    "testing": "Fit constituents to a published gauge record and compare predicted heights and derived datums against the reference analysis."
+  },
+  {
+    "id": "N-019",
+    "dept": "N",
+    "name": "Tidal correction of soundings and tidal zoning",
+    "description": "Applies water level corrections to soundings using station records, tidal zoning or co-tidal correction surfaces so depths reduce to chart datum consistently across a survey. Flags zones where correction confidence degrades due to distance or phase differences between gauges. Integrates with hydrographic QA reporting.",
+    "user_problem": "Uncorrected or wrongly zoned tide corrections introduce systematic depth bias that corrupts charts and volume calculations.",
+    "target_user": "Hydrographic surveyor; survey processor; port hydrographer",
+    "dependencies": [
+      "N-018",
+      "N-001",
+      "N-006"
+    ],
+    "components": [
+      "tidal zoning editor",
+      "correction application engine",
+      "confidence flagging",
+      "QC comparison against observed gauge",
+      "correction audit report"
+    ],
+    "provenance": "existing-industry",
+    "complexity": "medium",
+    "priority": "P1",
+    "commercial": "Survey firms and hydrographic offices pay because soundings reduced to datum are a contractual deliverable.",
+    "testing": "Correct a sample survey with known gauge truth; verify residual statistics fall within the stated hydrographic order tolerance."
+  },
+  {
+    "id": "N-020",
+    "dept": "N",
+    "name": "Tide prediction and gridded tidal datums",
+    "description": "Generates tide predictions per station from fitted constituents and builds time-varying or datum conversion grids across a region where gauge coverage permits interpolation, extending the point prediction role of XTide to spatial products. Supports tide-aware scheduling windows for fieldwork and imagery acquisition. Exposes predictions through an API for other workflows.",
+    "user_problem": "Field campaigns and image interpretation need expected water levels in advance, and point-only predictions do not cover wide work areas.",
+    "target_user": "Survey planner; coastal scientist; drone and vessel operators",
+    "dependencies": [
+      "N-018",
+      "N-006"
+    ],
+    "components": [
+      "constituent prediction engine",
+      "datum grid builder",
+      "low-tide window planner",
+      "prediction export API"
+    ],
+    "provenance": "existing-industry",
+    "complexity": "medium",
+    "priority": "P2",
+    "commercial": "Survey companies and research campaigns pay to plan work windows that only exist at certain tide states.",
+    "testing": "Compare generated predictions against reference tide tables for validation stations across a full lunar month."
+  },
+  {
+    "id": "N-021",
+    "dept": "N",
+    "name": "Sea surface temperature visualization and animation",
+    "description": "Streams and renders SST raster time series from sources such as the Copernicus Marine Service, GHRSST products and ERDDAP servers, with temporal animation, front highlighting and region-of-interest statistics. Handles gap-filled multi-sensor merged products with visible provenance. Supports clipping to any user area and export for reports.",
+    "user_problem": "Scientists and managers need to see how thermal patterns move over time against their own layers, not scroll through separate downloads and viewers.",
+    "target_user": "Oceanographer; fisheries scientist; marine heatwave analyst",
+    "dependencies": [
+      "ERDDAP client",
+      "Copernicus Marine Service",
+      "GHRSST products",
+      "multidimensional raster store (Zarr or NetCDF)"
+    ],
+    "components": [
+      "time-enabled raster renderer",
+      "animation controller",
+      "front highlighting",
+      "ROI statistics",
+      "GeoTIFF and video export"
+    ],
+    "provenance": "existing-industry",
+    "complexity": "medium",
+    "priority": "P1",
+    "commercial": "Research institutions and fisheries agencies pay to integrate ocean conditions directly into their GIS workflows instead of external viewers.",
+    "testing": "Load a documented GHRSST subset via ERDDAP; verify pixel values against the source and confirm animation timeline correctness."
+  },
+  {
+    "id": "N-022",
+    "dept": "N",
+    "name": "Ocean profile visualization (CTD and Argo)",
+    "description": "Visualizes vertical profiles of temperature, salinity and derived variables from CTD casts and Argo floats, with multi-profile overlay, depth-time sections and interpolation onto analysis grids. Profiles join to their map locations so in-situ data sits beside remote sensing layers in one view. Exports section plots and quality flags.",
+    "user_problem": "Profile data lives in scattered formats while map work happens in GIS, forcing constant context switching during analysis.",
+    "target_user": "Oceanographer; marine chemist; graduate researcher",
+    "dependencies": [
+      "Argo netCDF format",
+      "N-021",
+      "multidimensional raster store"
+    ],
+    "components": [
+      "profile importer for CTD and Argo data",
+      "profile overlay plotter",
+      "depth-time section builder",
+      "grid interpolation hook",
+      "quality flag editor"
+    ],
+    "provenance": "existing-industry",
+    "complexity": "medium",
+    "priority": "P2",
+    "commercial": "Universities and marine institutes pay for tighter coupling between in-situ profiles and spatial analysis.",
+    "testing": "Import Argo float cycles; verify profile plots and sections reproduce the values held in the source netCDF files."
+  },
+  {
+    "id": "N-023",
+    "dept": "N",
+    "name": "Ocean current visualization with particle advection",
+    "description": "Renders current fields from model outputs as vectors, streamlines and animated particle advection over user layers, using time-enabled flow rendering similar to web viewers such as earth.nullschool. Imports current products from the Copernicus Marine Service and regional models and probes values along routes. Combines scientific fields with operational layers for planning work.",
+    "user_problem": "Current patterns matter for spill response, larval connectivity and navigation planning, but flow visualization usually lives outside the GIS where the operational layers are.",
+    "target_user": "Oceanographer; spill responder; offshore operation planner",
+    "dependencies": [
+      "N-021",
+      "Copernicus Marine Service",
+      "GPU-accelerated rendering"
+    ],
+    "components": [
+      "current field importer",
+      "vector and streamline renderer",
+      "particle advection engine",
+      "route value probing",
+      "time animation controls"
+    ],
+    "provenance": "hybrid",
+    "complexity": "high",
+    "priority": "P2",
+    "commercial": "Response organizations and offshore operators pay for flow context integrated directly with their response and planning layers.",
+    "testing": "Animate a documented current product; verify particle seeding stability, integration step behavior and value probing against the source grid."
+  },
+  {
+    "id": "N-024",
+    "dept": "N",
+    "name": "Ocean color and chlorophyll analysis",
+    "description": "Processes ocean color imagery to derive chlorophyll-a, turbidity and suspended sediment proxies using band ratio algorithms, following workflows established by SeaDAS and ACOLITE for coastal waters. Supports regional algorithm switching, in-situ match-up statistics and time-series extraction at sample points. Flags conditions where coastal optical complexity violates open-ocean algorithms.",
+    "user_problem": "Coastal water quality and productivity monitoring needs repeated chlorophyll and turbidity maps, and raw imagery processing is a specialist pipeline most agencies cannot staff.",
+    "target_user": "Oceanographer; water quality manager; aquaculture analyst",
+    "dependencies": [
+      "Sentinel-3 OLCI and MODIS imagery",
+      "SeaDAS and ACOLITE (concept references)",
+      "N-022"
+    ],
+    "components": [
+      "band ratio chlorophyll processor",
+      "regional algorithm registry",
+      "match-up statistics against in-situ samples",
+      "point time-series extractor",
+      "validity flagging"
+    ],
+    "provenance": "existing-industry",
+    "complexity": "high",
+    "priority": "P1",
+    "commercial": "Environmental agencies and aquaculture operators pay for routine water quality mapping without operating full remote sensing pipelines.",
+    "testing": "Derive chlorophyll for a documented coastal scene; compare against published match-up statistics and verify validity flags fire under known problem conditions."
+  },
+  {
+    "id": "N-025",
+    "dept": "N",
+    "name": "Harmful algal bloom detection and monitoring",
+    "description": "Detects and tracks bloom indicators from ocean color using cyanobacteria and chlorophyll anomaly approaches similar to the multi-agency CyAN program, with advisory-grade thresholds and event tracking. Adds shellfish bed and beach proximity context so advisories map to actual exposures. Maintains bloom event histories for seasonal trend review.",
+    "user_problem": "Managers need early, location-specific awareness of developing blooms to protect shellfish operations and recreation.",
+    "target_user": "Public health official; aquaculture manager; water quality agency analyst",
+    "dependencies": [
+      "N-024",
+      "CyAN program (concept reference)",
+      "shellfish bed layers"
+    ],
+    "components": [
+      "bloom index calculator",
+      "anomaly tracker",
+      "event history store",
+      "exposure proximity joins",
+      "advisory map export"
+    ],
+    "provenance": "existing-industry",
+    "complexity": "medium",
+    "priority": "P2",
+    "commercial": "State environmental and health agencies pay for localized bloom awareness that feeds advisory decisions.",
+    "testing": "Run detection over a season of imagery covering a documented bloom event; verify detected extent and timing against the published event record."
+  },
+  {
+    "id": "N-026",
+    "dept": "N",
+    "name": "Marine spatial planning workbench",
+    "description": "Provides layer stacks, zoning polygons, use compatibility matrices and scenario comparison for marine spatial planning, complementing participatory platforms such as SeaSketch with desktop-scale analysis. Evaluates proposed zones against co-use rules, existing permits and ecological layers and reports every conflict with its source layer. Packages stakeholder scenarios for review.",
+    "user_problem": "Planners juggle ecological, industrial and regulatory layers across disconnected tools, making zoning trade-offs hard to quantify and defend.",
+    "target_user": "Marine spatial planner; coastal zone manager; offshore energy siting team",
+    "dependencies": [
+      "PostGIS",
+      "N-027",
+      "permit registry layers"
+    ],
+    "components": [
+      "zoning editor with rule schema",
+      "compatibility matrix engine",
+      "scenario conflict report",
+      "stakeholder package exporter",
+      "permit overlay integrator"
+    ],
+    "provenance": "hybrid",
+    "complexity": "high",
+    "priority": "P2",
+    "commercial": "Government MSP programs and offshore developers pay to evaluate zoning proposals against constraints before public consultation.",
+    "testing": "Evaluate a draft zoning scenario with seeded rule conflicts; verify every violation is reported with layer provenance and nothing silently passes."
+  },
+  {
+    "id": "N-027",
+    "dept": "N",
+    "name": "Marine protected area management and reporting",
+    "description": "Manages MPA and closure boundaries with effective dates, regulation links and change history, and produces area statistics and compliance-relevant summaries. Handles boundary amendments over time so historical analyses use the boundaries in force at the time. Exports datasets in formats used by protected area registries.",
+    "user_problem": "Protected area boundaries change and layer versions drift, causing enforcement and reporting to reference the wrong geometry.",
+    "target_user": "MPA manager; fisheries compliance officer; conservation NGO analyst",
+    "dependencies": [
+      "PostGIS",
+      "protected area registry formats"
+    ],
+    "components": [
+      "dated boundary versioning",
+      "regulation link store",
+      "area and habitat statistics",
+      "amendment workflow",
+      "registry format export"
+    ],
+    "provenance": "existing-industry",
+    "complexity": "medium",
+    "priority": "P1",
+    "commercial": "Fisheries and conservation agencies pay because enforcement and statutory reporting depend on legally current boundaries.",
+    "testing": "Apply a boundary amendment sequence; verify point-in-time queries return the correct historical geometry and matching statistics."
+  },
+  {
+    "id": "N-028",
+    "dept": "N",
+    "name": "Maritime boundary and EEZ management",
+    "description": "Manages maritime limits and boundaries including territorial seas, contiguous zones and exclusive economic zones using geodesic calculations on the ellipsoid, consistent with reference datasets such as the VLIZ Maritime Boundaries Geodatabase. Supports envelope-of-arcs and equidistance line generation from baseline points for analysis and negotiation support. Distances and areas are computed geodesically, never planar.",
+    "user_problem": "Maritime zone lines drawn with planar tools are measurably wrong at national scales, creating dispute and legal exposure.",
+    "target_user": "Maritime boundary advisor; hydrographic office analyst; legal geodesist",
+    "dependencies": [
+      "geodesic library (GeographicLib concept)",
+      "baseline feature store",
+      "VLIZ Maritime Boundaries Geodatabase (reference data)"
+    ],
+    "components": [
+      "geodesic zone generator",
+      "equidistance line constructor",
+      "baseline manager",
+      "geodesic area and distance reports",
+      "boundary version store"
+    ],
+    "provenance": "existing-industry",
+    "complexity": "high",
+    "priority": "P2",
+    "commercial": "Hydrographic offices, foreign ministries and offshore regulators pay because boundary geometry carries direct legal weight.",
+    "testing": "Generate a territorial sea envelope from test baselines; verify geodesic distances against independent GeographicLib computations."
+  },
+  {
+    "id": "N-029",
+    "dept": "N",
+    "name": "Baseline determination support",
+    "description": "Digitizes and maintains normal and straight baselines with justification metadata, validates angular and distance constraints, and produces the low-water line references required for maritime limit construction. Keeps source chart and imagery lineage attached to every baseline segment. Feeds audited inputs to the zone construction tooling in N-028.",
+    "user_problem": "Baseline decisions determine the extent of national jurisdiction, yet the supporting evidence and geometry sit scattered across old charts and documents.",
+    "target_user": "Maritime boundary team; hydrographic office; legal advisor",
+    "dependencies": [
+      "N-011",
+      "N-028",
+      "historical chart store"
+    ],
+    "components": [
+      "baseline digitizer with constraint checks",
+      "low-water line extractor from imagery",
+      "evidence linkage store",
+      "segment audit report"
+    ],
+    "provenance": "hybrid",
+    "complexity": "high",
+    "priority": "P3",
+    "commercial": "National hydrographic and foreign affairs offices pay because documented baselines underpin sovereignty and jurisdiction claims.",
+    "testing": "Construct straight baselines on a test coast with constraint validation; confirm flagged violations and evidence links appear in the audit report."
+  },
+  {
+    "id": "N-030",
+    "dept": "N",
+    "name": "AIS data ingestion and decoding",
+    "description": "Decodes AIS messages from NMEA AIVDM streams and archived sources into vessel position tracks with MMSI, ship type, speed and course, following decoder conventions used in open AIS tooling and datasets such as OpenAIS. Handles time alignment, duplicate removal and gap detection. Stores tracks efficiently for density and route analysis at scale.",
+    "user_problem": "Raw AIS feeds are high volume and cryptic, and analysts need clean vessel tracks before any traffic study is possible.",
+    "target_user": "Maritime traffic analyst; port planner; environmental regulator",
+    "dependencies": [
+      "AIVDM decoder",
+      "OpenAIS datasets (concept reference)",
+      "track storage (PostGIS or Parquet)"
+    ],
+    "components": [
+      "AIVDM message parser",
+      "track assembler",
+      "gap and duplicate handler",
+      "vessel metadata joiner",
+      "bulk archive loader"
+    ],
+    "provenance": "existing-industry",
+    "complexity": "medium",
+    "priority": "P1",
+    "commercial": "Ports, coast guards and researchers pay because clean AIS tracks underpin safety, security and environmental analyses.",
+    "testing": "Decode sample AIVDM capture files; verify decoded fields against published test vectors and run track continuity checks."
+  },
+  {
+    "id": "N-031",
+    "dept": "N",
+    "name": "Vessel traffic density and route analysis",
+    "description": "Builds vessel density heatmaps, dominant route extraction, speed distributions and port call statistics from AIS tracks, in the analysis space that commercial traffic viewers and MarineCadastre-style density products address. Correlates traffic with user layers such as habitats, cables and wind lease areas for impact assessment. Density grids export for planning and risk studies.",
+    "user_problem": "Planners assessing anchoring impact, whale strike risk or cable exposure need quantified traffic patterns, not just live vessel maps.",
+    "target_user": "Marine planner; port authority analyst; offshore wind siting team; conservation scientist",
+    "dependencies": [
+      "N-030",
+      "PostGIS",
+      "kernel density tooling"
+    ],
+    "components": [
+      "density grid builder by class and period",
+      "route clustering",
+      "speed profile statistics",
+      "port call detector",
+      "layer correlation report"
+    ],
+    "provenance": "hybrid",
+    "complexity": "medium",
+    "priority": "P1",
+    "commercial": "Offshore developers and ports pay for traffic evidence required in impact assessments and navigation safety studies.",
+    "testing": "Produce density grids from a sample month of AIS data; compare against published density patterns for the same area and verify class filtering."
+  },
+  {
+    "id": "N-032",
+    "dept": "N",
+    "name": "Port and maritime infrastructure mapping",
+    "description": "Maps and manages port assets including berths, quays, fenders, anchorages, fairways, turning basins and terminal storage with condition and operational attributes. Supports berth occupancy visualization and per-berth dredging depth references. Provides the infrastructure context layer for navigation, engineering and security work.",
+    "user_problem": "Port engineering and operations teams need a current, dimensional model of assets, while CAD drawings and GIS layers drift apart.",
+    "target_user": "Port engineer; operations manager; port security and GIS staff",
+    "dependencies": [
+      "PostGIS",
+      "DXF CAD import",
+      "N-006"
+    ],
+    "components": [
+      "asset feature schema for port objects",
+      "CAD and survey import",
+      "berth occupancy view",
+      "depth reference integration",
+      "condition attribute tracking"
+    ],
+    "provenance": "existing-industry",
+    "complexity": "medium",
+    "priority": "P1",
+    "commercial": "Port authorities pay to consolidate asset knowledge for maintenance planning, dredging contracts and security compliance.",
+    "testing": "Import a sample port CAD set; verify asset geometry, dimensions and berth depth references reconcile with survey records."
+  },
+  {
+    "id": "N-033",
+    "dept": "N",
+    "name": "S-57 chart feature rendering",
+    "description": "Reads S-57 electronic navigational chart data and renders features with S-52-consistent symbology alongside user data, going beyond the raw S-57 reading that GDAL and QGIS provide. Lets planners and responders see charted obstructions, soundings and aids together with operational layers. Supports feature queries and subset extraction rather than chart production.",
+    "user_problem": "Operational marine GIS work needs the authoritative chart picture, but S-57 data is opaque to generic GIS renderers.",
+    "target_user": "Marine responder; port GIS staff; planner working near navigation channels",
+    "dependencies": [
+      "S-57 data",
+      "S-52 symbology rules",
+      "GDAL S-57 driver (concept reference)",
+      "OpenCPN (concept reference)"
+    ],
+    "components": [
+      "S-57 reader",
+      "S-52 style renderer",
+      "feature query tools",
+      "subset export"
+    ],
+    "provenance": "existing-industry",
+    "complexity": "high",
+    "priority": "P2",
+    "commercial": "Response organizations and port GIS teams pay to see chart context inside their analysis environment.",
+    "testing": "Render sample S-57 cells; verify feature class completeness and symbology consistency against a reference chart display."
+  },
+  {
+    "id": "N-034",
+    "dept": "N",
+    "name": "Mangrove extent mapping and change",
+    "description": "Maps mangrove extent from optical and radar imagery with tidal-state masking and spectral thresholds, following methods used by the Global Mangrove Watch program. Produces epoch comparison layers, loss and gain attribution and area statistics by administrative unit. Supports local validation campaigns with field points.",
+    "user_problem": "Blue carbon accounting and coastal protection planning require reliable mangrove extent change, and ad hoc mapping is inconsistent between studies.",
+    "target_user": "Blue carbon practitioner; coastal planner; conservation NGO analyst",
+    "dependencies": [
+      "Sentinel-1 and Sentinel-2 imagery",
+      "Global Mangrove Watch (concept reference)",
+      "N-018"
+    ],
+    "components": [
+      "tidal state masker",
+      "mangrove spectral classifier",
+      "epoch change comparator",
+      "area and loss reporting",
+      "validation point workflow"
+    ],
+    "provenance": "existing-industry",
+    "complexity": "medium",
+    "priority": "P1",
+    "commercial": "Carbon project developers and governments pay because extent change drives blue carbon credits and protection budgets.",
+    "testing": "Map mangrove extent for a documented delta across two epochs; compare change statistics against the reference program dataset."
+  },
+  {
+    "id": "N-035",
+    "dept": "N",
+    "name": "Coral reef mapping and thermal stress",
+    "description": "Maps reef extent and type from imagery and combines reef locations with thermal stress metrics such as Degree Heating Weeks in the manner of NOAA Coral Reef Watch. Supports bleaching risk overlays, exposure summaries per reef unit and post-event change review with imagery. Links survey observations to reef polygons.",
+    "user_problem": "Reef managers must anticipate and document bleaching events, but reef geometry, thermal stress and field observations live in separate systems.",
+    "target_user": "Reef manager; marine park ranger; coral scientist",
+    "dependencies": [
+      "NOAA Coral Reef Watch DHW (concept reference)",
+      "N-024",
+      "reef polygon datasets"
+    ],
+    "components": [
+      "reef extent mapper",
+      "DHW overlay engine",
+      "reef-unit exposure summaries",
+      "survey observation linker",
+      "event timeline view"
+    ],
+    "provenance": "existing-industry",
+    "complexity": "medium",
+    "priority": "P1",
+    "commercial": "Marine park authorities and conservation programs pay for reef-specific risk views that support response and statutory reporting.",
+    "testing": "Overlay a documented bleaching event's DHW fields on test reef polygons; verify exposure rankings reproduce the published event narrative."
+  },
+  {
+    "id": "N-036",
+    "dept": "N",
+    "name": "Coastal defense structure inventory and condition",
+    "description": "Registers engineered coastal defenses such as seawalls, revetments, groins, breakwaters and levees with geometry, materials, design crest levels and standardized condition scores, turning the bespoke national defense datasets some countries maintain into a maintainable GIS workflow. Correlates condition with exposure from N-015 and erosion rates from N-013 to highlight degrading structures that protect high-value assets. Supports inspection scheduling and maintenance prioritization views.",
+    "user_problem": "Owners of coastal defenses lack a unified spatial picture of what structures exist, their condition and what they protect, so maintenance money lands where attention is loudest rather than where risk is highest.",
+    "target_user": "Coastal asset manager; flood defense authority; municipal engineer",
+    "dependencies": [
+      "N-013",
+      "N-015",
+      "PostGIS"
+    ],
+    "components": [
+      "structure registry schema",
+      "condition scoring rubric",
+      "exposure correlation report",
+      "inspection scheduler",
+      "prioritization ranking view"
+    ],
+    "provenance": "proposed",
+    "complexity": "medium",
+    "priority": "P2",
+    "commercial": "Coastal protection agencies and municipalities pay to target scarce maintenance budgets using defensible risk ranking.",
+    "testing": "Load a sample structure set with synthetic condition and exposure data; verify the prioritization ranking shifts correctly when inputs change."
+  },
+  {
+    "id": "N-037",
+    "dept": "N",
+    "name": "Estuary and inlet morphodynamics analytics",
+    "description": "Tracks morphological change in estuaries, inlets and deltas by differencing repeated bathymetric surfaces into erosion and deposition volumes per morphological unit, and computes inlet channel migration and shoal budget metrics. Summarizes seasonal and event-driven shifts to inform navigation and restoration decisions. This integrated form of analysis is common in research but missing as a productized tool.",
+    "user_problem": "Estuary managers and dredgers need to know where sediment moves after storms and seasons, but each analysis is hand-built from scratch in different tools.",
+    "target_user": "Estuary manager; dredging engineer; restoration scientist",
+    "dependencies": [
+      "N-002",
+      "N-004",
+      "N-017"
+    ],
+    "components": [
+      "surface differencing engine",
+      "morphological unit segmentation",
+      "volume budget tables",
+      "channel migration metrics",
+      "event comparison reports"
+    ],
+    "provenance": "proposed",
+    "complexity": "high",
+    "priority": "P2",
+    "commercial": "Port and estuary authorities pay to anticipate shoaling and to validate the value of restoration and dredging actions.",
+    "testing": "Difference two synthetic bathymetries with known volume changes; verify per-unit budgets and migration metrics against ground truth."
+  },
+  {
+    "id": "N-038",
+    "dept": "N",
+    "name": "Littoral sediment budget and drift analysis",
+    "description": "Computes longshore sediment transport potential along shorelines from wave and shoreline data using established energy-flux formulations, and assembles sediment cells with inputs, outputs and bypass structures into a coherent budget ledger. Visualizes drift direction and budget deficits that explain persistent erosion hotspots. Research practice exists, but an integrated product for cell budgeting does not.",
+    "user_problem": "Engineers repeatedly rebuild one-off sediment budget spreadsheets, and hotspots get armored without understanding the cell-wide cause.",
+    "target_user": "Coastal engineer; sediment manager; researcher",
+    "dependencies": [
+      "N-013",
+      "N-017",
+      "wave climate data"
+    ],
+    "components": [
+      "drift potential calculator",
+      "cell boundary editor",
+      "budget ledger per cell",
+      "structure bypass recorder",
+      "hotspot to budget linkage"
+    ],
+    "provenance": "proposed",
+    "complexity": "high",
+    "priority": "P3",
+    "commercial": "Coastal districts and consultants pay for budget-grounded explanations before committing to expensive structures.",
+    "testing": "Build a synthetic two-cell coast with known drift inputs; verify computed budgets and deficit ranking against hand calculations."
+  },
+  {
+    "id": "N-039",
+    "dept": "N",
+    "name": "Coastal wetland and salt marsh mapping and change",
+    "description": "Maps tidal marsh and coastal wetland extent from imagery using spectral and elevation context, tracks marsh edge erosion and platform migration, and summarizes change by marsh unit. Supports restoration monitoring including vegetation cover classes and creek network change. Complements mangrove mapping for temperate coasts.",
+    "user_problem": "Marsh restoration and living shoreline projects require repeatable extent and condition mapping that agencies can compare across years.",
+    "target_user": "Wetland scientist; restoration manager; coastal planner",
+    "dependencies": [
+      "N-011",
+      "N-016",
+      "lidar elevation data"
+    ],
+    "components": [
+      "marsh extent classifier",
+      "edge erosion tracker",
+      "vegetation class schema",
+      "creek network extractor",
+      "restoration monitoring reports"
+    ],
+    "provenance": "existing-industry",
+    "complexity": "medium",
+    "priority": "P2",
+    "commercial": "Restoration programs and coastal agencies pay because funded projects require monitoring evidence.",
+    "testing": "Map marsh extent for a documented site across epochs; verify change metrics against published monitoring reports."
+  },
+  {
+    "id": "N-040",
+    "dept": "N",
+    "name": "Marine pollution drift trajectory analysis",
+    "description": "Runs forward and backward drift simulations for floating pollutants using current and wind fields with leeway properties by object type, in the model space of NOAA GNOME for oil spill response. Visualizes trajectory ensembles, time-of-arrival contours and source probability areas on operational maps. Supports sensitivity runs across wind and current uncertainties.",
+    "user_problem": "Responders must estimate where spilled material came from and where it is going, and outside dedicated tools there is no drift capability attached to their GIS evidence.",
+    "target_user": "Spill responder; coast guard analyst; maritime safety investigator",
+    "dependencies": [
+      "N-023",
+      "wind reanalysis data",
+      "NOAA GNOME (concept reference)"
+    ],
+    "components": [
+      "leeway property library",
+      "trajectory ensemble simulator",
+      "backtracking source estimator",
+      "time-of-arrival renderer",
+      "sensitivity run manager"
+    ],
+    "provenance": "existing-industry",
+    "complexity": "high",
+    "priority": "P2",
+    "commercial": "Response agencies and port authorities pay for faster, evidence-integrated drift estimates during incidents and investigations.",
+    "testing": "Simulate drift in a synthetic current and wind field with analytic advection; verify ensemble trajectories match closed-form solutions."
+  }
+]
