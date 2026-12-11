@@ -529,3 +529,57 @@ model BiometricEvent {
  @@index([occurredAt])
  @@index([serial, occurredAt])
 }
+
+// ---------- GEO OS (professional geospatial operating system) ----------
+
+model GeoOsProject {
+  id String @id @default(cuid())
+  name String
+  description String?
+  centerLat Float @default(30.3753)
+  centerLon Float @default(69.3451)
+  zoom Float @default(6)
+  basemap String @default("osm")
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  layers GeoOsLayer[]
+
+  @@map("geo_os_projects")
+}
+
+model GeoOsDataset {
+  id String @id @default(cuid())
+  name String
+  format String // geojson | csv
+  featureCount Int
+  pointCount Int @default(0)
+  lineCount Int @default(0)
+  polygonCount Int @default(0)
+  sizeBytes Int
+  bboxMinLon Float?
+  bboxMinLat Float?
+  bboxMaxLon Float?
+  bboxMaxLat Float?
+  metaJson String? // import provenance, column mapping, warnings
+  dataJson String // full GeoJSON FeatureCollection
+  createdAt DateTime @default(now())
+  layers GeoOsLayer[]
+
+  @@map("geo_os_datasets")
+}
+
+model GeoOsLayer {
+  id String @id @default(cuid())
+  projectId String
+  project GeoOsProject @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  datasetId String?
+  dataset GeoOsDataset? @relation(fields: [datasetId], references: [id], onDelete: SetNull)
+  name String
+  kind String @default("dataset") // dataset | sketch
+  styleColor String @default("#10b981")
+  visible Boolean @default(true)
+  sketchJson String? // GeoJSON FeatureCollection for hand-drawn layers
+  createdAt DateTime @default(now())
+
+  @@map("geo_os_layers")
+}

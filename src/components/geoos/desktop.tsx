@@ -1,0 +1,160 @@
+"use client";
+
+// GEO OS desktop shell: top bar, app dock, active app surface, sticky status
+// bar with the Built by MuhammadWhiz attribution. Single page operating shell.
+import { useEffect, useState, useSyncExternalStore } from "react";
+import { Activity, BookOpen, Compass, Database, FolderOpen, Grid2X2, Map as MapIcon, MapPinned, Calculator } from "lucide-react";
+import { useGeoOs } from "./store";
+import type { AppId } from "./store";
+import { MapApp } from "./map-app";
+import { CatalogueApp } from "./catalogue-app";
+import { DataApp } from "./data-app";
+import { AnalysisApp } from "./analysis-app";
+import { ConverterApp } from "./converter-app";
+import { PlaceApp } from "./place-app";
+import { ProjectsApp } from "./projects-app";
+import { DepartmentsApp } from "./departments-app";
+import { StatusApp } from "./status-app";
+
+const APPS: { id: AppId; label: string; icon: React.ReactNode }[] = [
+  { id: "map", label: "Map", icon: <MapIcon className="h-4 w-4" /> },
+  { id: "catalogue", label: "Catalogue", icon: <BookOpen className="h-4 w-4" /> },
+  { id: "data", label: "Data", icon: <Database className="h-4 w-4" /> },
+  { id: "analysis", label: "Analysis", icon: <Calculator className="h-4 w-4" /> },
+  { id: "converter", label: "Converter", icon: <Compass className="h-4 w-4" /> },
+  { id: "place", label: "Place", icon: <MapPinned className="h-4 w-4" /> },
+  { id: "projects", label: "Projects", icon: <FolderOpen className="h-4 w-4" /> },
+  { id: "departments", label: "Departments", icon: <Grid2X2 className="h-4 w-4" /> },
+  { id: "status", label: "Status", icon: <Activity className="h-4 w-4" /> },
+];
+
+export function GeoOsDesktop() {
+  const app = useGeoOs((s) => s.app);
+  const setApp = useGeoOs((s) => s.setApp);
+  const [clock, setClock] = useState("");
+  const [dbOk, setDbOk] = useState<boolean | null>(null);
+  // The shell is a pure client OS surface (clock, map, radix widgets, live
+  // fetches): mounting after hydration removes every server/client mismatch.
+  const emptySubscribe = () => () => {};
+  const mounted = useSyncExternalStore(emptySubscribe, () => true, () => false);
+
+  useEffect(() => {
+    const tick = () => setClock(new Date().toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", second: "2-digit" }));
+    tick();
+    const id = setInterval(tick, 1000);
+    return () => clearInterval(id);
+  }, []);
+
+  useEffect(() => {
+    fetch("/api/geoos/health")
+      .then((r) => r.json())
+      .then((b) => {
+        const ok = Boolean(b?.db?.ok);
+        setDbOk(ok);
+        useGeoOs.getState().setDbOk(ok);
+      })
+      .catch(() => {
+        setDbOk(false);
+        useGeoOs.getState().setDbOk(false);
+      });
+  }, []);
+
+  if (!mounted) {
+    return <div className="min-h-screen bg-zinc-950" aria-label="GEO OS is starting" />;
+  }
+
+  return (
+    <div className="flex min-h-screen flex-col bg-zinc-950 text-zinc-100">
+      <header className="sticky top-0 z-40 border-b border-zinc-800 bg-zinc-950/95 backdrop-blur">
+        <div className="mx-auto flex max-w-[1600px] items-center gap-3 px-4 py-2.5">
+          <div className="flex items-baseline gap-2">
+            <span className="text-lg font-bold tracking-tight">GEO-OS</span>
+            <span className="text-xs text-zinc-500">v1.0.0</span>
+          </div>
+          <span className="hidden text-xs text-zinc-500 sm:inline">professional geospatial operating system</span>
+          <div className="ml-auto flex items-center gap-3 text-xs">
+            <span
+              className={`flex items-center gap-1.5 rounded-full border px-2.5 py-1 ${dbOk === null ? "border-zinc-700 text-zinc-400" : dbOk ? "border-emerald-800 bg-emerald-950/50 text-emerald-300" : "border-amber-800 bg-amber-950/50 text-amber-300"}`}
+              role="status"
+              aria-label="database status"
+            >
+              <span className={`h-1.5 w-1.5 rounded-full ${dbOk === null ? "bg-zinc-500" : dbOk ? "bg-emerald-400" : "bg-amber-400"}`} />
+              {dbOk === null ? "checking store" : dbOk ? "store connected" : "store not configured"}
+            </span>
+            <span className="tabular-nums text-zinc-400" aria-label="clock">{clock}</span>
+          </div>
+        </div>
+      </header>
+
+      <div className="mx-auto flex w-full max-w-[1600px] flex-1 gap-0">
+        <nav className="hidden shrink-0 border-r border-zinc-800 bg-zinc-950 md:sticky md:top-[49px] md:block md:h-[calc(100vh-49px-37px)]" aria-label="applications">
+          <ul className="grid gap-1 p-2">
+            {APPS.map((a) => (
+              <li key={a.id}>
+                <button
+                  type="button"
+                  onClick={() => setApp(a.id)}
+                  aria-current={app === a.id ? "page" : undefined}
+                  className={`flex w-full items-center gap-2.5 rounded-md px-3 py-2 text-sm transition-colors ${app === a.id ? "bg-emerald-950/60 text-emerald-300" : "text-zinc-400 hover:bg-zinc-900 hover:text-zinc-200"}`}
+                >
+                  {a.icon}
+                  <span>{a.label}</span>
+                </button>
+              </li>
+            ))}
+          </ul>
+        </nav>
+
+        <div className="min-w-0 flex-1">
+          <nav className="border-b border-zinc-800 md:hidden" aria-label="applications mobile">
+            <ul className="flex gap-1 overflow-x-auto px-2 py-2 scrollbar-thin">
+              {APPS.map((a) => (
+                <li key={a.id} className="shrink-0">
+                  <button
+                    type="button"
+                    onClick={() => setApp(a.id)}
+                    aria-current={app === a.id ? "page" : undefined}
+                    className={`flex items-center gap-1.5 rounded-md px-2.5 py-1.5 text-xs ${app === a.id ? "bg-emerald-950/60 text-emerald-300" : "text-zinc-400 hover:bg-zinc-900"}`}
+                  >
+                    {a.icon}
+                    <span>{a.label}</span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </nav>
+          <main className="min-w-0 px-3 py-3 sm:px-4">
+            <h1 className="sr-only">GEO OS {APPS.find((a) => a.id === app)?.label} application</h1>
+            {app === "map" ? <MapApp /> : null}
+            {app === "catalogue" ? <CatalogueApp /> : null}
+            {app === "data" ? <DataApp /> : null}
+            {/* Analysis stays mounted (hidden when inactive) so captured points and tool state survive map round trips */}
+            <div className={app === "analysis" ? "" : "hidden"} aria-hidden={app !== "analysis"}>
+              <AnalysisApp />
+            </div>
+            {app === "converter" ? <ConverterApp /> : null}
+            {app === "place" ? <PlaceApp /> : null}
+            {app === "projects" ? <ProjectsApp /> : null}
+            {app === "departments" ? <DepartmentsApp /> : null}
+            {app === "status" ? <StatusApp /> : null}
+          </main>
+        </div>
+      </div>
+
+      <footer className="mt-auto border-t border-zinc-800 bg-zinc-950" aria-label="status bar">
+        <div className="mx-auto flex max-w-[1600px] flex-wrap items-center gap-x-4 gap-y-1 px-4 py-2 text-xs text-zinc-500">
+          <span>1,290 features / 26 departments catalogued</span>
+          <span className="text-emerald-500">14 live</span>
+          <span className="text-amber-500">11 partial</span>
+          <span>{APPS.find((a) => a.id === app)?.label} active</span>
+          <span className="ml-auto">
+            Built by{" "}
+            <a href="https://muhammadwhiz.vercel.app" target="_blank" rel="noopener noreferrer" className="text-zinc-300 underline decoration-zinc-700 underline-offset-2 hover:text-emerald-300">
+              MuhammadWhiz
+            </a>
+          </span>
+        </div>
+      </footer>
+    </div>
+  );
+}

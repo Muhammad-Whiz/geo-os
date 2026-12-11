@@ -10,15 +10,14 @@ const inter = Inter({
 });
 
 export const metadata: Metadata = {
-  title: "Caught on Camera | Campus Surveillance Command Center",
+  title: "GEO-OS | Professional Geospatial Operating System",
   description:
-    "Every Camera. Every Location. One Secure View. The centralized CCTV management and surveillance portal for our college.",
-  applicationName: "Caught on Camera",
-  robots: { index: false, follow: false },
+    "A professional modular geospatial operating system: map canvas, geodesic analysis tools, dataset ingestion, coordinate conversion, live climate and routing, and the 1,290 feature catalogue across 26 departments.",
+  applicationName: "GEO-OS",
 };
 
 export const viewport: Viewport = {
-  themeColor: "#10141a",
+  themeColor: "#09090b",
   width: "device-width",
   initialScale: 1,
 };
@@ -27,7 +26,7 @@ export default function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" className={inter.variable}>
+    <html lang="en" className={`${inter.variable} dark`}>
       <body className="font-sans antialiased">
         <Providers>{children}</Providers>
       </body>

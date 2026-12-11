@@ -389,6 +389,49 @@ const INDEXES: string[] = [
   `CREATE INDEX IF NOT EXISTS "WatchlistPerson_active_idx" ON "WatchlistPerson"("active")`,
   `CREATE INDEX IF NOT EXISTS "BiometricEvent_occurredAt_idx" ON "BiometricEvent"("occurredAt")`,
   `CREATE INDEX IF NOT EXISTS "BiometricEvent_serial_occurredAt_idx" ON "BiometricEvent"("serial", "occurredAt")`,
+  // GEO OS tables (professional geospatial operating system)
+  `CREATE TABLE IF NOT EXISTS "geo_os_projects" (
+    "id" TEXT PRIMARY KEY,
+    "name" TEXT NOT NULL,
+    "description" TEXT,
+    "centerLat" DOUBLE PRECISION NOT NULL DEFAULT 30.3753,
+    "centerLon" DOUBLE PRECISION NOT NULL DEFAULT 69.3451,
+    "zoom" DOUBLE PRECISION NOT NULL DEFAULT 6,
+    "basemap" TEXT NOT NULL DEFAULT 'osm',
+    "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "updatedAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP
+  )`,
+  `CREATE TABLE IF NOT EXISTS "geo_os_datasets" (
+    "id" TEXT PRIMARY KEY,
+    "name" TEXT NOT NULL,
+    "format" TEXT NOT NULL,
+    "featureCount" INTEGER NOT NULL,
+    "pointCount" INTEGER NOT NULL DEFAULT 0,
+    "lineCount" INTEGER NOT NULL DEFAULT 0,
+    "polygonCount" INTEGER NOT NULL DEFAULT 0,
+    "sizeBytes" INTEGER NOT NULL,
+    "bboxMinLon" DOUBLE PRECISION,
+    "bboxMinLat" DOUBLE PRECISION,
+    "bboxMaxLon" DOUBLE PRECISION,
+    "bboxMaxLat" DOUBLE PRECISION,
+    "metaJson" TEXT,
+    "dataJson" TEXT NOT NULL,
+    "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP
+  )`,
+  `CREATE TABLE IF NOT EXISTS "geo_os_layers" (
+    "id" TEXT PRIMARY KEY,
+    "projectId" TEXT NOT NULL REFERENCES "geo_os_projects"("id") ON DELETE CASCADE,
+    "datasetId" TEXT REFERENCES "geo_os_datasets"("id") ON DELETE SET NULL,
+    "name" TEXT NOT NULL,
+    "kind" TEXT NOT NULL DEFAULT 'dataset',
+    "styleColor" TEXT NOT NULL DEFAULT '#10b981',
+    "visible" BOOLEAN NOT NULL DEFAULT true,
+    "sketchJson" TEXT,
+    "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP
+  )`,
+  `CREATE INDEX IF NOT EXISTS "geo_os_layers_projectId_idx" ON "geo_os_layers"("projectId")`,
+  `CREATE INDEX IF NOT EXISTS "geo_os_layers_datasetId_idx" ON "geo_os_layers"("datasetId")`,
+  `CREATE INDEX IF NOT EXISTS "geo_os_datasets_createdAt_idx" ON "geo_os_datasets"("createdAt")`,
 ]
 
 // Application-specific advisory lock key (arbitrary constant, stable across
@@ -427,6 +470,9 @@ async function schemaComplete(client: PrismaClient | TransactionClient): Promise
      AND to_regclass('public."FaceEvent"') IS NOT NULL
      AND to_regclass('public."WatchlistPerson"') IS NOT NULL
      AND to_regclass('public."BiometricEvent"') IS NOT NULL
+     AND to_regclass('public."geo_os_projects"') IS NOT NULL
+     AND to_regclass('public."geo_os_datasets"') IS NOT NULL
+     AND to_regclass('public."geo_os_layers"') IS NOT NULL
     ) AS tables_ok,
     EXISTS (SELECT 1 FROM information_schema.columns WHERE table_schema = 'public' AND table_name = 'Camera' AND column_name = 'streamKey') AS cam_cols_ok,
     EXISTS (SELECT 1 FROM information_schema.columns WHERE table_schema = 'public' AND table_name = 'Connector' AND column_name = 'mediaKey') AS conn_cols_ok,
