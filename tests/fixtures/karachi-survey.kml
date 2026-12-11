@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<kml xmlns="http://www.opengis.net/kml/2.2">
+  <Document>
+    <name>Karachi survey run 42</name>
+    <Placemark>
+      <name>Clifton Block A</name>
+      <description>parcel polygon, zoning residential</description>
+      <Polygon><outerBoundaryIs><LinearRing><coordinates>
+        67.0230,24.8090,0 67.0330,24.8090,0 67.0330,24.8170,0 67.0230,24.8170,0 67.0230,24.8090,0
+      </coordinates></LinearRing></outerBoundaryIs></Polygon>
+    </Placemark>
+    <Placemark>
+      <name>Saddar Cantonment</name>
+      <description>parcel polygon, zoning commercial</description>
+      <Polygon><outerBoundaryIs><LinearRing><coordinates>
+        67.0240,24.8490,0 67.0350,24.8490,0 67.0350,24.8570,0 67.0240,24.8570,0 67.0240,24.8490,0
+      </coordinates></LinearRing></outerBoundaryIs></Polygon>
+    </Placemark>
+    <Placemark>
+      <name>Survey route day 1</name>
+      <description>vehicle track from Clifton to Korangi</description>
+      <LineString><coordinates>
+        67.0280,24.8130,0 67.0300,24.8350,0 67.0260,24.8520,0 67.0900,24.8420,0 67.1370,24.8350,0
+      </coordinates></LineString>
+    </Placemark>
+    <Placemark>
+      <name>Ground control station A1</name>
+      <description>GNSS base station</description>
+      <Point><coordinates>67.0315,24.8300,12</coordinates></Point>
+    </Placemark>
+  </Document>
+</kml>
