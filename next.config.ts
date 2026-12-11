@@ -6,6 +6,13 @@ const nextConfig: NextConfig = {
   typescript: {
     ignoreBuildErrors: false,
   },
+  // sql.js ships a wasm binary read from node_modules at runtime (GeoPackage
+  // driver); keeping the package external avoids bundler wasm resolution, and
+  // the file tracing include ships the binary in serverless bundles.
+  serverExternalPackages: ["sql.js"],
+  outputFileTracingIncludes: {
+    "/api/geoos/datasets": ["./node_modules/sql.js/dist/sql-wasm.wasm"],
+  },
   // Security headers for a surveillance portal: deny framing, nosniff,
   // strict referrer, lock down browser features. CSP keeps Next.js inline
   // bootstrap working (unsafe-inline) without allowing remote script origins.

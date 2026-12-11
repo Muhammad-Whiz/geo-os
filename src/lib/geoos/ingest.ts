@@ -19,13 +19,13 @@ export type IngestResult = {
 
 const MAX_FEATURES = 50000;
 
-function bumpType(geomType: string, counts: { point: number; line: number; polygon: number }) {
+export function bumpType(geomType: string, counts: { point: number; line: number; polygon: number }) {
   if (geomType === "Point" || geomType === "MultiPoint") counts.point++;
   else if (geomType === "LineString" || geomType === "MultiLineString") counts.line++;
   else if (geomType === "Polygon" || geomType === "MultiPolygon") counts.polygon++;
 }
 
-function trackBbox(coords: unknown, bbox: [number, number, number, number] | null): [number, number, number, number] | null {
+export function trackBbox(coords: unknown, bbox: [number, number, number, number] | null): [number, number, number, number] | null {
   let b = bbox;
   const walk = (c: unknown) => {
     if (Array.isArray(c) && typeof c[0] === "number" && typeof c[1] === "number") {
@@ -178,7 +178,7 @@ export function parseGeojson(text: string): IngestResult {
 // Shared normalization for drivers that already produce GeoJSON features
 // (KML, KMZ, Shapefile): count geometry types, track the bbox, validate that
 // every coordinate is inside WGS84 range, enforce the feature cap.
-function normalizeGeojsonFeatures(features: unknown[], sourceLabel: string): IngestResult {
+export function normalizeGeojsonFeatures(features: unknown[], sourceLabel: string): IngestResult {
   const counts = { point: 0, line: 0, polygon: 0 };
   let bbox: [number, number, number, number] | null = null;
   const clean: unknown[] = [];

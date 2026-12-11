@@ -8,7 +8,7 @@ const CAPABILITY_BOARD = [
   { capability: "Interactive map canvas (OSM, satellite, topo, custom XYZ)", surface: "Map app", state: "live" },
   { capability: "Sketch drawing: point, line, polygon, notes", surface: "Map app", state: "live" },
   { capability: "Geodesic measure: distance, area, bearing, units", surface: "Map app", state: "live" },
-  { capability: "Dataset ingestion: GeoJSON, CSV/WKT, KML, KMZ, zipped shapefile", surface: "Data app", state: "live" },
+  { capability: "Dataset ingestion: GeoJSON, CSV/WKT, KML, KMZ, zipped shapefile, GeoPackage, GML, DXF", surface: "Data app", state: "live" },
   { capability: "Attribute table with sort, search, stats, map sync", surface: "Data app", state: "live" },
   { capability: "GeoJSON export with precision control, CSV export", surface: "Data app", state: "live" },
   { capability: "Buffer, summarize by area, select by location, nearest feature", surface: "Analysis app", state: "live" },
@@ -19,7 +19,7 @@ const CAPABILITY_BOARD = [
   { capability: "Driving route (OSRM), elevation (Copernicus DEM GLO-90)", surface: "Place app", state: "live" },
   { capability: "Persistent projects, layers, saved views (SQLite/Postgres)", surface: "Projects app", state: "live" },
   { capability: "1,290 feature catalogue with live/planned status per feature", surface: "Catalogue app", state: "live" },
-  { capability: "GeoPackage, GML, DXF import drivers", surface: "Data app", state: "planned" },
+  { capability: "GeoPackage, GML, DXF import drivers", surface: "Data app", state: "live" },
   { capability: "Raster rendering, NDVI and remote sensing pipelines", surface: "Remote sensing", state: "planned" },
   { capability: "3D globe and terrain", surface: "3D", state: "planned" },
   { capability: "Multiuser roles and permissions", surface: "Enterprise", state: "planned" },
@@ -40,7 +40,7 @@ export async function GET() {
       dbState = { ok: false, error: e instanceof Error ? e.message : String(e), projects: 0, datasets: 0 };
     }
     return Response.json({
-      version: "1.1.0",
+      version: "1.1.1",
       catalogue: { features: 1290, departments: 26, live: liveIds.length, partial: partialIds.length, planned: 1290 - liveIds.length - partialIds.length },
       coveragePct: Number(((liveIds.length / 1290) * 100).toFixed(1)),
       db: dbState,

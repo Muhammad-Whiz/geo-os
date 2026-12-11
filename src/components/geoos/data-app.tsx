@@ -1,6 +1,6 @@
 "use client";
 
-// GEO OS Data app: GeoJSON/CSV/KML/KMZ/Shapefile ingest via drag-drop or picker, dataset list,
+// GEO OS Data app: GeoJSON/CSV/KML/KMZ/Shapefile/GeoPackage/GML/DXF ingest via drag-drop or picker, dataset list,
 // attribute table (sortable, searchable, summary stats, map sync), exports.
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Papa from "papaparse";
@@ -58,7 +58,7 @@ export function DataApp() {
   }, [refresh]);
 
   const upload = useCallback(
-    async (name: string, format: "geojson" | "csv" | "kml" | "kmz" | "shapefile", content: string) => {
+    async (name: string, format: "geojson" | "csv" | "kml" | "kmz" | "shapefile" | "gpkg" | "gml" | "dxf", content: string) => {
       setBusy(true);
       try {
         const res = await fetch("/api/geoos/datasets", {
@@ -96,16 +96,19 @@ export function DataApp() {
           : lower.endsWith(".kml") ? "kml"
           : lower.endsWith(".kmz") ? "kmz"
           : lower.endsWith(".zip") ? "shapefile"
+          : lower.endsWith(".gpkg") ? "gpkg"
+          : lower.endsWith(".gml") || lower.endsWith(".gml.xml") || (lower.endsWith(".xml") && !lower.endsWith(".kmz")) ? "gml"
+          : lower.endsWith(".dxf") ? "dxf"
           : null;
         if (!format) {
-          toast({ title: `Skipped ${file.name}`, description: "supported: .geojson, .json, .csv, .kml, .kmz, and .zip containing a shapefile (.shp/.dbf/.shx/.prj)", variant: "destructive" });
+          toast({ title: `Skipped ${file.name}`, description: "supported: .geojson, .json, .csv, .kml, .kmz, .gpkg, .gml, .dxf, and .zip containing a shapefile (.shp/.dbf/.shx/.prj)", variant: "destructive" });
           continue;
         }
         if (file.size > 8 * 1024 * 1024) {
           toast({ title: `Skipped ${file.name}`, description: `${(file.size / 1048576).toFixed(2)} MB exceeds the 8 MB limit`, variant: "destructive" });
           continue;
         }
-        if (format === "kmz" || format === "shapefile") {
+        if (format === "kmz" || format === "shapefile" || format === "gpkg") {
           // binary formats: read as base64, decoded size is capped server side
           const reader = new FileReader();
           reader.onload = () => {
@@ -174,7 +177,7 @@ export function DataApp() {
 
   return (
     <div className="grid gap-4">
-      <Panel title="Import data (GeoJSON and CSV with coordinates or WKT)">
+      <Panel title="Import data (GeoJSON, CSV/WKT, KML, KMZ, shapefile zip, GeoPackage, GML, DXF)">
         <div
           role="button"
           tabIndex={0}
@@ -186,9 +189,9 @@ export function DataApp() {
           onClick={() => fileRef.current?.click()}
           onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") fileRef.current?.click(); }}
         >
-          <p className="text-sm text-zinc-300">Drop .geojson / .json / .csv / .kml / .kmz / .zip (shapefile) files here, or click to pick files</p>
+          <p className="text-sm text-zinc-300">Drop .geojson / .json / .csv / .kml / .kmz / .gpkg / .gml / .dxf / .zip (shapefile) files here, or click to pick files</p>
           <p className="mt-1 text-xs text-zinc-500">CSV needs lat/lon columns (lat, lon, latitude, longitude, x, y) or a WKT geometry column. Shapefile zips need .shp plus .dbf/.shx, and a .prj for non-WGS84 data. Limits: 8 MB and 50,000 features per file. Failures surface verbatim.</p>
-          <input ref={fileRef} type="file" accept=".geojson,.json,.csv,.kml,.kmz,.zip" multiple className="hidden" onChange={(e) => onFiles(e.target.files)} />
+          <input ref={fileRef} type="file" accept=".geojson,.json,.csv,.kml,.kmz,.zip,.gpkg,.gml,.dxf" multiple className="hidden" onChange={(e) => onFiles(e.target.files)} />
         </div>
         {busy ? <p className="mt-2 animate-pulse text-sm text-zinc-400" role="status">Importing...</p> : null}
         {dbOk === false ? (

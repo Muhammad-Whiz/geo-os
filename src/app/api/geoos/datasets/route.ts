@@ -1,6 +1,7 @@
 import { db } from "@/lib/db";
 import { jsonError, clientIp, rateLimit } from "@/lib/geoos/http";
 import { parseCsvToGeojson, parseGeojson, parseKml, parseKmz, parseShapefileZip } from "@/lib/geoos/ingest";
+import { parseGpkg, parseGml, parseDxf } from "@/lib/geoos/vector-drivers";
 
 export const dynamic = "force-dynamic";
 
@@ -39,9 +40,9 @@ export async function POST(req: Request) {
   if (!rl.ok) return jsonError(429, `rate limit: 20 imports per minute; retry after ${rl.retryAfterSec}s`);
   try {
     const body = (await req.json()) as { name?: string; format?: string; content?: string };
-    const BINARY_FORMATS = new Set(["kmz", "shapefile"]);
-    const format = body.format === "csv" || body.format === "geojson" || body.format === "kml" || body.format === "kmz" || body.format === "shapefile" ? body.format : null;
-    if (!format) return jsonError(400, "format must be geojson, csv, kml, kmz, or shapefile (a zipped .shp)");
+    const BINARY_FORMATS = new Set(["kmz", "shapefile", "gpkg"]);
+    const format = body.format === "csv" || body.format === "geojson" || body.format === "kml" || body.format === "kmz" || body.format === "shapefile" || body.format === "gpkg" || body.format === "gml" || body.format === "dxf" ? body.format : null;
+    if (!format) return jsonError(400, "format must be geojson, csv, kml, kmz, shapefile (a zipped .shp), gpkg (GeoPackage), gml, or dxf");
     const content = body.content ?? "";
     if (!content.trim()) return jsonError(400, "content is empty");
     const name = (body.name ?? "").trim() || `import ${new Date().toISOString().slice(0, 16)}`;
@@ -61,13 +62,13 @@ export async function POST(req: Request) {
       if (size > MAX_BYTES) {
         return jsonError(413, `decoded content is ${(size / 1048576).toFixed(2)} MB; the limit is 8.00 MB`);
       }
-      result = format === "kmz" ? parseKmz(buf) : await parseShapefileZip(buf);
+      result = format === "kmz" ? parseKmz(buf) : format === "gpkg" ? await parseGpkg(buf) : await parseShapefileZip(buf);
     } else {
       size = Buffer.byteLength(content, "utf8");
       if (size > MAX_BYTES) {
         return jsonError(413, `content is ${(size / 1048576).toFixed(2)} MB; the limit is 8.00 MB`);
       }
-      result = format === "csv" ? parseCsvToGeojson(content) : format === "kml" ? parseKml(content) : parseGeojson(content);
+      result = format === "csv" ? parseCsvToGeojson(content) : format === "kml" ? parseKml(content) : format === "gml" ? parseGml(content) : format === "dxf" ? parseDxf(content) : parseGeojson(content);
     }
     const ds = await db.geoOsDataset.create({
       data: {

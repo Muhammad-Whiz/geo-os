@@ -69,7 +69,7 @@ export function GeoOsDesktop() {
         <div className="mx-auto flex max-w-[1600px] items-center gap-3 px-4 py-2.5">
           <div className="flex items-baseline gap-2">
             <span className="text-lg font-bold tracking-tight">GEO-OS</span>
-            <span className="text-xs text-zinc-500">v1.1.0</span>
+            <span className="text-xs text-zinc-500">v1.1.1</span>
           </div>
           <span className="hidden text-xs text-zinc-500 sm:inline">professional geospatial operating system</span>
           <div className="ml-auto flex items-center gap-3 text-xs">

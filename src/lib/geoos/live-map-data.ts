@@ -3,200 +3,199 @@
 export const LIVE_MAP: { live: Record<string, { tool: string; gaps: string[]; note?: string }>; partial: Record<string, { tool: string; gaps: string[]; note?: string }> } = {
  "live": {
   "A-020": {
-   "tool": "Data app attribute table + map identify",
-   "gaps": [
-    "conditional formatting",
-    "incremental serving beyond ~50k rows"
-   ]
+    "tool": "Data app attribute table + map identify",
+    "gaps": [
+      "conditional formatting",
+      "incremental serving beyond ~50k rows"
+    ]
   },
   "A-029": {
-   "tool": "Map app layer tree",
-   "gaps": [
-    "nested groups",
-    "drag reorganization (buttons provided instead)",
-    "undo of visibility"
-   ]
+    "tool": "Map app layer tree",
+    "gaps": [
+      "nested groups",
+      "drag reorganization (buttons provided instead)",
+      "undo of visibility"
+    ]
   },
   "A-038": {
-   "tool": "Analysis buffer",
-   "gaps": [
-    "field-driven distances",
-    "cap/join/side options",
-    "dissolve by attribute"
-   ],
-   "note": "fixed-distance buffers with recorded parameters; geodesic approximation disclosed in the tool"
+    "tool": "Analysis buffer",
+    "gaps": [
+      "field-driven distances",
+      "cap/join/side options",
+      "dissolve by attribute"
+    ],
+    "note": "fixed-distance buffers with recorded parameters; geodesic approximation disclosed in the tool"
   },
   "A-054": {
-   "tool": "Analysis summarize by area",
-   "gaps": [
-    "weighted statistics",
-    "min/max beyond count/sum/mean are included",
-    "unmatched handling reports outside-count"
-   ]
+    "tool": "Analysis summarize by area",
+    "gaps": [
+      "weighted statistics",
+      "min/max beyond count/sum/mean are included",
+      "unmatched handling reports outside-count"
+    ]
   },
   "A-062": {
-   "tool": "Analysis select by location",
-   "gaps": [
-    "predicate set limited to within-distance and inside-polygon",
-    "selection composition with interactive selection"
-   ]
+    "tool": "Analysis select by location",
+    "gaps": [
+      "predicate set limited to within-distance and inside-polygon",
+      "selection composition with interactive selection"
+    ]
   },
   "A-066": {
-   "tool": "Map measure tool",
-   "gaps": [
-    "planar mode (geodesic only)",
-    "angle measurement limited to segment bearings"
-   ]
+    "tool": "Map measure tool",
+    "gaps": [
+      "planar mode (geodesic only)",
+      "angle measurement limited to segment bearings"
+    ]
   },
   "A-070": {
-   "tool": "Map notes (location-anchored markup)",
-   "gaps": [
-    "assignee tracking",
-    "reply threads",
-    "thread import/export"
-   ]
+    "tool": "Map notes (location-anchored markup)",
+    "gaps": [
+      "assignee tracking",
+      "reply threads",
+      "thread import/export"
+    ]
   },
   "A-053": {
-   "tool": "Analysis nearest feature",
-   "gaps": [
-    "batch k-nearest capped at 2000 features per run",
-    "planar mode"
-   ]
+    "tool": "Analysis nearest feature",
+    "gaps": [
+      "batch k-nearest capped at 2000 features per run",
+      "planar mode"
+    ]
   },
   "B-003": {
-   "tool": "Analysis missing line",
-   "gaps": [
-    "multi-setup session storage"
-   ]
+    "tool": "Analysis missing line",
+    "gaps": [
+      "multi-setup session storage"
+    ]
   },
   "B-008": {
-   "tool": "Analysis area and perimeter",
-   "gaps": [
-    "arc/curve segments",
-    "traverse closure editing"
-   ]
+    "tool": "Analysis area and perimeter",
+    "gaps": [
+      "arc/curve segments",
+      "traverse closure editing"
+    ]
   },
   "C-018": {
-   "tool": "Analysis spot elevation (Open-Meteo Copernicus DEM GLO-90)",
-   "gaps": [
-    "TIN/grid/point surface sources",
-    "snap to survey points"
-   ],
-   "note": "batch sampling along drawn lines included; slope is an approximate estimate from offset samples"
+    "tool": "Analysis spot elevation (Open-Meteo Copernicus DEM GLO-90)",
+    "gaps": [
+      "TIN/grid/point surface sources",
+      "snap to survey points"
+    ],
+    "note": "batch sampling along drawn lines included; slope is an approximate estimate from offset samples"
   },
   "O-025": {
-   "tool": "Map measure + save observation + GPS position button",
-   "gaps": [
-    "native field app packaging"
-   ]
+    "tool": "Map measure + save observation + GPS position button",
+    "gaps": [
+      "native field app packaging"
+    ]
   },
   "T-022": {
-   "tool": "Data app GeoJSON export",
-   "gaps": [
-    "property type coercion",
-    "non-WGS84 CRS declaration (export is RFC 7946 WGS84)"
-   ]
-  },
-  "A-006": {
-   "tool": "Data app import/export",
-   "gaps": [
-    "GeoPackage, GML and CAD import drivers",
-    "export to shapefile and KML (export is GeoJSON and CSV today)"
-   ],
-   "note": "import verified end to end: GeoJSON, CSV/WKT, KML, KMZ and zipped shapefile with real fixtures; export: GeoJSON with precision control and CSV"
+    "tool": "Data app GeoJSON export",
+    "gaps": [
+      "property type coercion",
+      "non-WGS84 CRS declaration (export is RFC 7946 WGS84)"
+    ]
   },
   "T-027": {
-   "tool": "Data app CSV export",
-   "gaps": [
-    "CSVW schema metadata",
-    "styled Excel workbooks",
-    "geometry as WKT"
-   ]
+    "tool": "Data app CSV export",
+    "gaps": [
+      "CSVW schema metadata",
+      "styled Excel workbooks",
+      "geometry as WKT"
+    ]
+  },
+  "A-006": {
+    "tool": "Data app import/export",
+    "gaps": [
+      "export to shapefile and KML (export is GeoJSON and CSV today)"
+    ],
+    "note": "import verified end to end: GeoJSON, CSV/WKT, KML, KMZ, zipped shapefile, GeoPackage, GML and DXF with real fixtures; export: GeoJSON with precision control and CSV"
   }
  },
  "partial": {
   "A-001": {
-   "tool": "Projects app",
-   "gaps": [
-    "query definitions",
-    "tool settings persistence",
-    "bookmarks beyond saved view"
-   ]
+    "tool": "Projects app",
+    "gaps": [
+      "query definitions",
+      "tool settings persistence",
+      "bookmarks beyond saved view"
+    ]
   },
   "A-048": {
-   "tool": "Converter + single canvas CRS",
-   "gaps": [
-    "true on-the-fly multi-CRS layer rendering"
-   ]
+    "tool": "Converter + single canvas CRS",
+    "gaps": [
+      "true on-the-fly multi-CRS layer rendering"
+    ]
   },
   "A-052": {
-   "tool": "Analysis classify + attribute read",
-   "gaps": [
-    "match policies (all matches, largest overlap)",
-    "line/polygon predicates",
-    "cardinality reporting"
-   ]
+    "tool": "Analysis classify + attribute read",
+    "gaps": [
+      "match policies (all matches, largest overlap)",
+      "line/polygon predicates",
+      "cardinality reporting"
+    ]
   },
   "A-067": {
-   "tool": "Map coordinate readout (DD, DMS, UTM)",
-   "gaps": [
-    "live raster/DEM value under cursor",
-    "user-chosen alternate CRS beyond UTM"
-   ]
+    "tool": "Map coordinate readout (DD, DMS, UTM)",
+    "gaps": [
+      "live raster/DEM value under cursor",
+      "user-chosen alternate CRS beyond UTM"
+    ]
   },
   "A-073": {
-   "tool": "Map custom XYZ basemap",
-   "gaps": [
-    "MBTiles/PMTiles archives",
-    "vector tile styles"
-   ]
+    "tool": "Map custom XYZ basemap",
+    "gaps": [
+      "MBTiles/PMTiles archives",
+      "vector tile styles"
+    ]
   },
   "D-008": {
-   "tool": "Map scale control",
-   "gaps": [
-    "style variants",
-    "representative fraction and verbal scale text"
-   ]
+    "tool": "Map scale control",
+    "gaps": [
+      "style variants",
+      "representative fraction and verbal scale text"
+    ]
   },
   "D-010": {
-   "tool": "Map graticule",
-   "gaps": [
-    "projected coordinate grids",
-    "frame ticks",
-    "label format beyond DD and DMS"
-   ]
+    "tool": "Map graticule",
+    "gaps": [
+      "projected coordinate grids",
+      "frame ticks",
+      "label format beyond DD and DMS"
+    ]
   },
   "P-049": {
-   "tool": "Place app geocode result signals",
-   "gaps": [
-    "composite confidence scoring",
-    "spatial implausibility engine",
-    "batch reports"
-   ]
+    "tool": "Place app geocode result signals",
+    "gaps": [
+      "composite confidence scoring",
+      "spatial implausibility engine",
+      "batch reports"
+    ]
   },
   "Q-026": {
-   "tool": "Data app guided import with preview and validation",
-   "gaps": [
-    "GeoPackage, GeoTIFF, COG, DXF drivers"
-   ]
+    "tool": "Data app guided import with preview and validation",
+    "gaps": [
+      "GeoTIFF, COG raster drivers"
+    ]
   },
   "W-031": {
-   "tool": "Converter + measure",
-   "gaps": [
-    "USNG formatting variants",
-    "batch conversion",
-    "datum transformation parameters"
-   ]
+    "tool": "Converter + measure",
+    "gaps": [
+      "MGRS/USNG/national grids",
+      "batch conversion",
+      "datum transformation parameters"
+    ]
   },
   "D-001": {
-   "tool": "Print layout sheet (Map app print action)",
-   "gaps": [
-    "arbitrary page sizes and orientation",
-    "multiple coordinated map frames",
-    "legend builder and template gallery",
-    "PDF/X and CMYK export"
-   ],
-   "note": "A4 portrait sheet from live map state: title block, map snapshot, north arrow, computed scale bar, center coordinates in DD, DMS and MGRS, layer, sketch and notes tables; printed through the browser print pipeline"
+    "tool": "Print layout sheet (Map app print action)",
+    "gaps": [
+      "arbitrary page sizes and orientation",
+      "multiple coordinated map frames",
+      "legend builder and template gallery",
+      "PDF/X and CMYK export"
+    ],
+    "note": "A4 portrait sheet from live map state: title block, map snapshot, north arrow, computed scale bar, center coordinates in DD, DMS and MGRS, layer, sketch and notes tables; printed through the browser print pipeline"
   }
- }
+ },
 };
