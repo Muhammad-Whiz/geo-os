@@ -562,6 +562,7 @@ model GeoOsDataset {
   bboxMaxLat Float?
   metaJson String? // import provenance, column mapping, warnings
   dataJson String // full GeoJSON FeatureCollection
+  previewDataUrl String? // raster drivers: data:image/png preview of the pixels
   createdAt DateTime @default(now())
   layers GeoOsLayer[]
 

@@ -176,8 +176,19 @@ export const LIVE_MAP: { live: Record<string, { tool: string; gaps: string[]; no
   "Q-026": {
     "tool": "Data app guided import with preview and validation",
     "gaps": [
-      "GeoTIFF, COG raster drivers"
+      "guided import wizard UI (preview-before-commit flow)"
     ]
+  },
+  "A-014": {
+    "tool": "Raster ingest and display (GeoTIFF, COG)",
+    "gaps": [
+      "stretch modes beyond per band min/max (percentage, standard deviation)",
+      "palette and multi-band combination UI",
+      "reprojection of non WGS84 rasters",
+      "IMG and NetCDF formats",
+      "overview and pyramid management"
+    ],
+    "note": "GeoTIFF/COG drivers parse real files (geotiff.js): width, height, bands, bits, nodata, tiling, EPSG geokeys, bbox and per band stats; RGBA preview PNG with nodata transparency renders on the map via image overlay plus a WGS84 footprint polygon; non WGS84 CRS stored honestly without reprojection"
   },
   "W-031": {
     "tool": "Converter + measure",

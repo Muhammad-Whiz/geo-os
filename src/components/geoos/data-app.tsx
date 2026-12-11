@@ -1,6 +1,6 @@
 "use client";
 
-// GEO OS Data app: GeoJSON/CSV/KML/KMZ/Shapefile/GeoPackage/GML/DXF ingest via drag-drop or picker, dataset list,
+// GEO OS Data app: GeoJSON/CSV/KML/KMZ/Shapefile/GeoPackage/GML/DXF/GeoTIFF/COG ingest via drag-drop or picker, dataset list,
 // attribute table (sortable, searchable, summary stats, map sync), exports.
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Papa from "papaparse";
@@ -28,7 +28,10 @@ type DatasetSummary = {
   bboxMaxLat: number | null;
   metaJson: string | null;
   createdAt: string;
-};
+}
+
+const VECTOR_FORMATS = ["geojson", "csv", "kml", "kmz", "shapefile", "gpkg", "gml", "dxf"] as const;
+type UploadFormat = (typeof VECTOR_FORMATS)[number] | "geotiff";
 
 export function DataApp() {
   const { toast } = useToast();
@@ -58,7 +61,7 @@ export function DataApp() {
   }, [refresh]);
 
   const upload = useCallback(
-    async (name: string, format: "geojson" | "csv" | "kml" | "kmz" | "shapefile" | "gpkg" | "gml" | "dxf", content: string) => {
+    async (name: string, format: UploadFormat, content: string) => {
       setBusy(true);
       try {
         const res = await fetch("/api/geoos/datasets", {
@@ -71,8 +74,12 @@ export function DataApp() {
           toast({ title: `Import failed (HTTP ${res.status})`, description: body.error, variant: "destructive" });
           return;
         }
-        const d = body.dataset as DatasetSummary;
-        toast({ title: `Imported ${d.featureCount} features`, description: `${d.name} | ${d.pointCount} points, ${d.lineCount} lines, ${d.polygonCount} polygons` });
+        const d = body.dataset as DatasetSummary & { previewDataUrl?: string | null };
+        const raster = format === "geotiff";
+        toast({
+          title: raster ? "Imported raster" : `Imported ${d.featureCount} features`,
+          description: raster ? `${d.name} | pixels georeferenced, preview ready` : `${d.name} | ${d.pointCount} points, ${d.lineCount} lines, ${d.polygonCount} polygons`,
+        });
         refresh();
         if (d.bboxMinLon !== null) {
           useGeoOs.getState().requestFit([d.bboxMinLon, d.bboxMinLat as number, d.bboxMaxLon as number, d.bboxMaxLat as number]);
@@ -99,16 +106,17 @@ export function DataApp() {
           : lower.endsWith(".gpkg") ? "gpkg"
           : lower.endsWith(".gml") || lower.endsWith(".gml.xml") || (lower.endsWith(".xml") && !lower.endsWith(".kmz")) ? "gml"
           : lower.endsWith(".dxf") ? "dxf"
+          : lower.endsWith(".tif") || lower.endsWith(".tiff") || lower.endsWith(".cog") ? "geotiff"
           : null;
         if (!format) {
-          toast({ title: `Skipped ${file.name}`, description: "supported: .geojson, .json, .csv, .kml, .kmz, .gpkg, .gml, .dxf, and .zip containing a shapefile (.shp/.dbf/.shx/.prj)", variant: "destructive" });
+          toast({ title: `Skipped ${file.name}`, description: "supported: .geojson, .json, .csv, .kml, .kmz, .gpkg, .gml, .dxf, .tif/.tiff/.cog, and .zip containing a shapefile (.shp/.dbf/.shx/.prj)", variant: "destructive" });
           continue;
         }
         if (file.size > 8 * 1024 * 1024) {
           toast({ title: `Skipped ${file.name}`, description: `${(file.size / 1048576).toFixed(2)} MB exceeds the 8 MB limit`, variant: "destructive" });
           continue;
         }
-        if (format === "kmz" || format === "shapefile" || format === "gpkg") {
+        if (format === "kmz" || format === "shapefile" || format === "gpkg" || format === "geotiff") {
           // binary formats: read as base64, decoded size is capped server side
           const reader = new FileReader();
           reader.onload = () => {
@@ -133,12 +141,31 @@ export function DataApp() {
         const body = await res.json();
         if (!res.ok) throw new Error(body.error ?? `HTTP ${res.status}`);
         const fc = body.dataset.geojson as Fc;
-        useGeoOs.getState().addLayer({ key: layerKey(), name: d.name, kind: "dataset", color: "#10b981", visible: true, datasetId: d.id, fc });
+        const detail = body.dataset as { previewDataUrl?: string | null };
+        const isRaster = d.format === "geotiff";
+        let rasterBounds: [[number, number], [number, number]] | undefined;
+        if (isRaster && d.bboxMinLon !== null && d.bboxMinLat !== null && d.bboxMaxLon !== null && d.bboxMaxLat !== null) {
+          rasterBounds = [
+            [d.bboxMinLat as number, d.bboxMinLon as number],
+            [d.bboxMaxLat as number, d.bboxMaxLon as number],
+          ];
+        }
+        useGeoOs.getState().addLayer({
+          key: layerKey(),
+          name: d.name,
+          kind: "dataset",
+          color: "#10b981",
+          visible: true,
+          datasetId: d.id,
+          fc: isRaster && !fc.features.length ? undefined : fc,
+          rasterPreview: isRaster ? (detail.previewDataUrl ?? undefined) : undefined,
+          rasterBounds,
+        });
         if (d.bboxMinLon !== null) {
           useGeoOs.getState().requestFit([d.bboxMinLon, d.bboxMinLat as number, d.bboxMaxLon as number, d.bboxMaxLat as number]);
         }
         useGeoOs.getState().setApp("map");
-        toast({ title: "Layer added to map", description: `${d.name}: ${d.featureCount} features` });
+        toast({ title: "Layer added to map", description: isRaster ? `${d.name}: raster pixels + footprint` : `${d.name}: ${d.featureCount} features` });
       } catch (e) {
         toast({ title: "Could not load dataset", description: e instanceof Error ? e.message : String(e), variant: "destructive" });
       }
@@ -177,7 +204,7 @@ export function DataApp() {
 
   return (
     <div className="grid gap-4">
-      <Panel title="Import data (GeoJSON, CSV/WKT, KML, KMZ, shapefile zip, GeoPackage, GML, DXF)">
+      <Panel title="Import data (GeoJSON, CSV/WKT, KML, KMZ, shapefile zip, GeoPackage, GML, DXF, GeoTIFF/COG)">
         <div
           role="button"
           tabIndex={0}
@@ -189,9 +216,9 @@ export function DataApp() {
           onClick={() => fileRef.current?.click()}
           onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") fileRef.current?.click(); }}
         >
-          <p className="text-sm text-zinc-300">Drop .geojson / .json / .csv / .kml / .kmz / .gpkg / .gml / .dxf / .zip (shapefile) files here, or click to pick files</p>
-          <p className="mt-1 text-xs text-zinc-500">CSV needs lat/lon columns (lat, lon, latitude, longitude, x, y) or a WKT geometry column. Shapefile zips need .shp plus .dbf/.shx, and a .prj for non-WGS84 data. Limits: 8 MB and 50,000 features per file. Failures surface verbatim.</p>
-          <input ref={fileRef} type="file" accept=".geojson,.json,.csv,.kml,.kmz,.zip,.gpkg,.gml,.dxf" multiple className="hidden" onChange={(e) => onFiles(e.target.files)} />
+          <p className="text-sm text-zinc-300">Drop .geojson / .json / .csv / .kml / .kmz / .gpkg / .gml / .dxf / .tif / .tiff / .cog / .zip (shapefile) files here, or click to pick files</p>
+          <p className="mt-1 text-xs text-zinc-500">CSV needs lat/lon columns (lat, lon, latitude, longitude, x, y) or a WKT geometry column. Shapefile zips need .shp plus .dbf/.shx, and a .prj for non-WGS84 data. GeoTIFF/COG files need GeoTIFF tags for georeferencing; a WGS84 file renders its pixels plus footprint on the map, other CRS is stored honestly without reprojection. Limits: 8 MB and 50,000 features per file. Failures surface verbatim.</p>
+          <input ref={fileRef} type="file" accept=".geojson,.json,.csv,.kml,.kmz,.zip,.gpkg,.gml,.dxf,.tif,.tiff,.cog" multiple className="hidden" onChange={(e) => onFiles(e.target.files)} />
         </div>
         {busy ? <p className="mt-2 animate-pulse text-sm text-zinc-400" role="status">Importing...</p> : null}
         {dbOk === false ? (
@@ -216,14 +243,14 @@ export function DataApp() {
                   <span className="font-medium text-zinc-200">{d.name}</span>
                   <span className="rounded border border-zinc-700 px-1.5 py-0.5 text-[10px] uppercase text-zinc-400">{d.format}</span>
                   <span className="text-zinc-500">
-                    {d.featureCount.toLocaleString()} features ({d.pointCount} pt, {d.lineCount} line, {d.polygonCount} poly), {(d.sizeBytes / 1024).toFixed(1)} KB
+                    {d.format === "geotiff" ? rasterLabel(d.metaJson) : `${d.featureCount.toLocaleString()} features (${d.pointCount} pt, ${d.lineCount} line, ${d.polygonCount} poly)`}, {(d.sizeBytes / 1024).toFixed(1)} KB
                   </span>
                 </div>
                 <div className="mt-1 text-xs text-zinc-500">
                   bbox {d.bboxMinLon !== null ? `${d.bboxMinLon.toFixed(3)}, ${d.bboxMinLat?.toFixed(3)} to ${d.bboxMaxLon?.toFixed(3)}, ${d.bboxMaxLat?.toFixed(3)}` : "n/a"} | imported {new Date(d.createdAt).toLocaleString()}
                 </div>
                 <div className="mt-2 flex flex-wrap gap-2">
-                  <Button size="sm" variant="outline" onClick={() => addToMap(d)}>Add to map</Button>
+                  <Button size="sm" variant="outline" onClick={() => addToMap(d)}>{d.format === "geotiff" ? "Add raster to map" : "Add to map"}</Button>
                   <Button size="sm" variant="outline" onClick={() => openTable(d)}>Attribute table</Button>
                   <Button size="sm" variant="ghost" onClick={async () => {
                     const res = await fetch(`/api/geoos/datasets/${d.id}`);
@@ -372,6 +399,25 @@ function AttributeTableDialog({ data, onClose }: { data: { dataset: DatasetSumma
       </DialogContent>
     </Dialog>
   );
+}
+
+function rasterLabel(metaJson: string | null): string {
+  try {
+    const meta = metaJson ? (JSON.parse(metaJson) as Record<string, unknown>) : {};
+    const w = typeof meta.width === "number" ? meta.width : null;
+    const h = typeof meta.height === "number" ? meta.height : null;
+    const sps = typeof meta.samplesPerPixel === "number" ? meta.samplesPerPixel : null;
+    const cog = meta.cogDetected === true;
+    const epsg = (meta.crs as Record<string, unknown> | undefined)?.epsg;
+    if (w && h) {
+      const bits = sps ? `, ${sps} band${sps === 1 ? "" : "s"}` : "";
+      const crsTag = epsg && epsg !== 4326 ? `, EPSG ${String(epsg)} (no reprojection)` : "";
+      return `raster ${w}x${h}${bits}${cog ? ", COG" : ""}${crsTag}`;
+    }
+    return "raster";
+  } catch {
+    return "raster";
+  }
 }
 
 function firstCoord(feature: Fc["features"][number], which: "lat" | "lon"): number | null {

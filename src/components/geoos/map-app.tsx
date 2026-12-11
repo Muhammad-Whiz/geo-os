@@ -222,7 +222,7 @@ export function MapApp() {
       }
     }
     for (const layer of store.layers) {
-      if (!layer.fc) continue;
+      if (!layer.fc && !layer.rasterPreview) continue;
       let group = groups.get(layer.key);
       if (!group) {
         group = L.layerGroup();
@@ -231,25 +231,36 @@ export function MapApp() {
       group.remove();
       if (!layer.visible) continue;
       group.addTo(map);
-       
-      L.geoJSON(layer.fc as never, {
-         
-        pointToLayer: (feature: any, latlng: LType.LatLngExpression) =>
-          L.circleMarker(latlng, { radius: 5, color: layer.color, weight: 1.5, fillOpacity: 0.75 }),
-         
-        style: (feature: any) => ({ color: layer.color, weight: 2, fillOpacity: 0.18 }),
-         
-        onEachFeature: (feature: any, lyr: LType.Layer) => {
-          const props = feature?.properties ?? {};
-          const rows = Object.entries(props)
-            .slice(0, 14)
-            .map(([k, v]) => `<tr><td style="padding:1px 6px;color:#a1a1aa">${escapeHtml(String(k))}</td><td style="padding:1px 6px;color:#e4e4e7">${escapeHtml(String(v ?? "").slice(0, 90))}</td></tr>`)
-            .join("");
-          lyr.bindPopup(
-            `<div style="max-height:220px;overflow:auto"><div style="font-weight:600;color:#fafafa;margin-bottom:4px">${escapeHtml(String(feature?.properties?.name ?? feature?.geometry?.type ?? "Feature"))}</div><table style="font-size:11px">${rows}</table></div>`
-          );
-        },
-      }).addTo(group);
+
+      if (layer.rasterPreview && layer.rasterBounds) {
+        // raster pixels: real image overlay clipped to the file's georeferenced bounds
+        const [[south, west], [north, east]] = layer.rasterBounds;
+        L.imageOverlay(layer.rasterPreview, L.latLngBounds([south, west], [north, east]), {
+          opacity: 0.9,
+          interactive: true,
+          attribution: `raster preview: ${layer.name}`,
+        }).addTo(group);
+      }
+      if (layer.fc) {
+        L.geoJSON(layer.fc as never, {
+
+          pointToLayer: (feature: any, latlng: LType.LatLngExpression) =>
+            L.circleMarker(latlng, { radius: 5, color: layer.color, weight: 1.5, fillOpacity: 0.75 }),
+
+          style: (feature: any) => ({ color: layer.color, weight: 2, fillOpacity: 0.18 }),
+
+          onEachFeature: (feature: any, lyr: LType.Layer) => {
+            const props = feature?.properties ?? {};
+            const rows = Object.entries(props)
+              .slice(0, 14)
+              .map(([k, v]) => `<tr><td style="padding:1px 6px;color:#a1a1aa">${escapeHtml(String(k))}</td><td style="padding:1px 6px;color:#e4e4e7">${escapeHtml(String(v ?? "").slice(0, 90))}</td></tr>`)
+              .join("");
+            lyr.bindPopup(
+              `<div style="max-height:220px;overflow:auto"><div style="font-weight:600;color:#fafafa;margin-bottom:4px">${escapeHtml(String(feature?.properties?.name ?? feature?.geometry?.type ?? "Feature"))}</div><table style="font-size:11px">${rows}</table></div>`
+            );
+          },
+        }).addTo(group);
+      }
     }
   }, [ready, store.layers]);
 

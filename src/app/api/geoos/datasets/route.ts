@@ -2,6 +2,7 @@ import { db } from "@/lib/db";
 import { jsonError, clientIp, rateLimit } from "@/lib/geoos/http";
 import { parseCsvToGeojson, parseGeojson, parseKml, parseKmz, parseShapefileZip } from "@/lib/geoos/ingest";
 import { parseGpkg, parseGml, parseDxf } from "@/lib/geoos/vector-drivers";
+import { parseGeoTiff } from "@/lib/geoos/raster-drivers";
 
 export const dynamic = "force-dynamic";
 
@@ -40,9 +41,9 @@ export async function POST(req: Request) {
   if (!rl.ok) return jsonError(429, `rate limit: 20 imports per minute; retry after ${rl.retryAfterSec}s`);
   try {
     const body = (await req.json()) as { name?: string; format?: string; content?: string };
-    const BINARY_FORMATS = new Set(["kmz", "shapefile", "gpkg"]);
-    const format = body.format === "csv" || body.format === "geojson" || body.format === "kml" || body.format === "kmz" || body.format === "shapefile" || body.format === "gpkg" || body.format === "gml" || body.format === "dxf" ? body.format : null;
-    if (!format) return jsonError(400, "format must be geojson, csv, kml, kmz, shapefile (a zipped .shp), gpkg (GeoPackage), gml, or dxf");
+    const BINARY_FORMATS = new Set(["kmz", "shapefile", "gpkg", "geotiff"]);
+    const format = body.format === "csv" || body.format === "geojson" || body.format === "kml" || body.format === "kmz" || body.format === "shapefile" || body.format === "gpkg" || body.format === "gml" || body.format === "dxf" || body.format === "geotiff" ? body.format : null;
+    if (!format) return jsonError(400, "format must be geojson, csv, kml, kmz, shapefile (a zipped .shp), gpkg (GeoPackage), gml, dxf, or geotiff (.tif/.tiff/.cog)");
     const content = body.content ?? "";
     if (!content.trim()) return jsonError(400, "content is empty");
     const name = (body.name ?? "").trim() || `import ${new Date().toISOString().slice(0, 16)}`;
@@ -62,7 +63,7 @@ export async function POST(req: Request) {
       if (size > MAX_BYTES) {
         return jsonError(413, `decoded content is ${(size / 1048576).toFixed(2)} MB; the limit is 8.00 MB`);
       }
-      result = format === "kmz" ? parseKmz(buf) : format === "gpkg" ? await parseGpkg(buf) : await parseShapefileZip(buf);
+      result = format === "kmz" ? parseKmz(buf) : format === "gpkg" ? await parseGpkg(buf) : format === "geotiff" ? await parseGeoTiff(buf) : await parseShapefileZip(buf);
     } else {
       size = Buffer.byteLength(content, "utf8");
       if (size > MAX_BYTES) {
@@ -85,6 +86,7 @@ export async function POST(req: Request) {
         bboxMaxLat: result.bbox?.[3] ?? null,
         metaJson: JSON.stringify(result.meta),
         dataJson: JSON.stringify(result.geojson),
+        previewDataUrl: typeof (result as { previewDataUrl?: unknown }).previewDataUrl === "string" ? (result as { previewDataUrl: string }).previewDataUrl : null,
       },
     });
     const { dataJson: _omit, ...summary } = ds;

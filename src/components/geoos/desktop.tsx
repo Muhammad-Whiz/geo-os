@@ -6,6 +6,7 @@ import { useEffect, useState, useSyncExternalStore } from "react";
 import { Activity, BookOpen, Compass, Database, FolderOpen, Grid2X2, Map as MapIcon, MapPinned, Calculator } from "lucide-react";
 import { useGeoOs } from "./store";
 import type { AppId } from "./store";
+import { LIVE_MAP } from "@/lib/geoos/live-map-data";
 import { MapApp } from "./map-app";
 import { CatalogueApp } from "./catalogue-app";
 import { DataApp } from "./data-app";
@@ -144,8 +145,8 @@ export function GeoOsDesktop() {
       <footer className="mt-auto border-t border-zinc-800 bg-zinc-950" aria-label="status bar">
         <div className="mx-auto flex max-w-[1600px] flex-wrap items-center gap-x-4 gap-y-1 px-4 py-2 text-xs text-zinc-500">
           <span>1,290 features / 26 departments catalogued</span>
-          <span className="text-emerald-500">15 live</span>
-          <span className="text-amber-500">11 partial</span>
+          <span className="text-emerald-500">{Object.keys(LIVE_MAP.live).length} live</span>
+          <span className="text-amber-500">{Object.keys(LIVE_MAP.partial).length} partial</span>
           <span>{APPS.find((a) => a.id === app)?.label} active</span>
           <span className="ml-auto">
             Built by{" "}

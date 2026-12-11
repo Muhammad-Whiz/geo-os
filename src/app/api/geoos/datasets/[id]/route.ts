@@ -25,6 +25,7 @@ export async function GET(_req: Request, ctx: Ctx) {
         bboxMaxLat: true,
         metaJson: true,
         dataJson: true,
+        previewDataUrl: true,
         createdAt: true,
       },
     });

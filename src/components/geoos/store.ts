@@ -15,6 +15,8 @@ export type LayerItem = {
   visible: boolean;
   datasetId?: string;
   fc?: Fc;
+  rasterPreview?: string; // data:image/png preview for raster layers
+  rasterBounds?: [[number, number], [number, number]]; // Leaflet bounds [[south, west], [north, east]]
 };
 
 export type MapNote = {

@@ -416,6 +416,7 @@ const INDEXES: string[] = [
     "bboxMaxLat" DOUBLE PRECISION,
     "metaJson" TEXT,
     "dataJson" TEXT NOT NULL,
+    "previewDataUrl" TEXT,
     "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP
   )`,
   `CREATE TABLE IF NOT EXISTS "geo_os_layers" (
@@ -431,6 +432,7 @@ const INDEXES: string[] = [
   )`,
   `CREATE INDEX IF NOT EXISTS "geo_os_layers_projectId_idx" ON "geo_os_layers"("projectId")`,
   `CREATE INDEX IF NOT EXISTS "geo_os_layers_datasetId_idx" ON "geo_os_layers"("datasetId")`,
+  `ALTER TABLE "geo_os_datasets" ADD COLUMN IF NOT EXISTS "previewDataUrl" TEXT`,
   `CREATE INDEX IF NOT EXISTS "geo_os_datasets_createdAt_idx" ON "geo_os_datasets"("createdAt")`,
 ]
 
@@ -440,7 +442,7 @@ const INDEXES: string[] = [
 // each other on the Postgres catalog.
 const SCHEMA_LOCK_KEY = 726101
 
-type SchemaProbe = { tables_ok: boolean; cam_cols_ok: boolean; conn_cols_ok: boolean; conn_diag_ok: boolean }
+type SchemaProbe = { tables_ok: boolean; cam_cols_ok: boolean; conn_cols_ok: boolean; conn_diag_ok: boolean; geo_preview_ok: boolean }
 
 async function schemaComplete(client: PrismaClient | TransactionClient): Promise<boolean> {
   // Single catalog round trip, no locks taken: present means present.
@@ -476,10 +478,11 @@ async function schemaComplete(client: PrismaClient | TransactionClient): Promise
     ) AS tables_ok,
     EXISTS (SELECT 1 FROM information_schema.columns WHERE table_schema = 'public' AND table_name = 'Camera' AND column_name = 'streamKey') AS cam_cols_ok,
     EXISTS (SELECT 1 FROM information_schema.columns WHERE table_schema = 'public' AND table_name = 'Connector' AND column_name = 'mediaKey') AS conn_cols_ok,
-    EXISTS (SELECT 1 FROM information_schema.columns WHERE table_schema = 'public' AND table_name = 'Connector' AND column_name = 'diagnostics') AS conn_diag_ok`)
+    EXISTS (SELECT 1 FROM information_schema.columns WHERE table_schema = 'public' AND table_name = 'Connector' AND column_name = 'diagnostics') AS conn_diag_ok,
+    EXISTS (SELECT 1 FROM information_schema.columns WHERE table_schema = 'public' AND table_name = 'geo_os_datasets' AND column_name = 'previewDataUrl') AS geo_preview_ok`)
   const probe = rows[0]
   if (!probe) return false
-  return Boolean(probe.tables_ok && probe.cam_cols_ok && probe.conn_cols_ok && probe.conn_diag_ok)
+  return Boolean(probe.tables_ok && probe.cam_cols_ok && probe.conn_cols_ok && probe.conn_diag_ok && probe.geo_preview_ok)
 }
 
 async function runDdl(): Promise<void> {
