@@ -1,6 +1,6 @@
 // Generated from public/geoos/live-map.json (hand curated live feature mapping).
 // Keep in sync with scripts/geoos-live-map.mjs curation notes.
-export const LIVE_MAP: { live: Record<string, { tool: string; gaps: string[]; note?: string }>; partial: Record<string, { tool: string; gaps: string[] }> } = {
+export const LIVE_MAP: { live: Record<string, { tool: string; gaps: string[]; note?: string }>; partial: Record<string, { tool: string; gaps: string[]; note?: string }> } = {
  "live": {
   "A-020": {
    "tool": "Data app attribute table + map identify",
@@ -97,6 +97,14 @@ export const LIVE_MAP: { live: Record<string, { tool: string; gaps: string[]; no
     "non-WGS84 CRS declaration (export is RFC 7946 WGS84)"
    ]
   },
+  "A-006": {
+   "tool": "Data app import/export",
+   "gaps": [
+    "GeoPackage, GML and CAD import drivers",
+    "export to shapefile and KML (export is GeoJSON and CSV today)"
+   ],
+   "note": "import verified end to end: GeoJSON, CSV/WKT, KML, KMZ and zipped shapefile with real fixtures; export: GeoJSON with precision control and CSV"
+  },
   "T-027": {
    "tool": "Data app CSV export",
    "gaps": [
@@ -113,12 +121,6 @@ export const LIVE_MAP: { live: Record<string, { tool: string; gaps: string[]; no
     "query definitions",
     "tool settings persistence",
     "bookmarks beyond saved view"
-   ]
-  },
-  "A-006": {
-   "tool": "Data app import/export",
-   "gaps": [
-    "Shapefile, GeoPackage, KML, GML, CAD drivers (GeoJSON and CSV/WKT only today)"
    ]
   },
   "A-048": {
@@ -175,16 +177,26 @@ export const LIVE_MAP: { live: Record<string, { tool: string; gaps: string[]; no
   "Q-026": {
    "tool": "Data app guided import with preview and validation",
    "gaps": [
-    "Shapefile, GeoPackage, GeoTIFF, COG, KML, DXF drivers"
+    "GeoPackage, GeoTIFF, COG, DXF drivers"
    ]
   },
   "W-031": {
    "tool": "Converter + measure",
    "gaps": [
-    "MGRS/USNG/national grids",
+    "USNG formatting variants",
     "batch conversion",
     "datum transformation parameters"
    ]
+  },
+  "D-001": {
+   "tool": "Print layout sheet (Map app print action)",
+   "gaps": [
+    "arbitrary page sizes and orientation",
+    "multiple coordinated map frames",
+    "legend builder and template gallery",
+    "PDF/X and CMYK export"
+   ],
+   "note": "A4 portrait sheet from live map state: title block, map snapshot, north arrow, computed scale bar, center coordinates in DD, DMS and MGRS, layer, sketch and notes tables; printed through the browser print pipeline"
   }
  }
 };

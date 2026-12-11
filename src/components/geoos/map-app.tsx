@@ -17,6 +17,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { useToast } from "@/hooks/use-toast";
 import { useGeoOs, layerKey } from "./store";
 import { downloadText, formatArea, formatDistance, Panel, bearingLabel, copyText, toDms } from "./shared-ui";
+import { PrintSheet } from "./print-sheet";
 import type { Fc } from "./types";
 
 const TILE_URLS: Record<string, { url: string; attribution: string }> = {
@@ -48,6 +49,7 @@ export function MapApp() {
   const draftLayerRef = useRef<any>(null);
   const [measure, setMeasure] = useState<MeasureState>({ points: [], segments: [] });
   const [draftCount, setDraftCount] = useState(0);
+  const [printOpen, setPrintOpen] = useState(false);
   const [noteDraft, setNoteDraft] = useState<{ lat: number; lon: number } | null>(null);
   const [noteComment, setNoteComment] = useState("");
   const [noteStatus, setNoteStatus] = useState<"open" | "resolved">("open");
@@ -67,7 +69,7 @@ export function MapApp() {
       const map = L.map(containerRef.current, { center: [30.3753, 69.3451], zoom: 6, zoomControl: true });
       mapRef.current = map;
       const base = TILE_URLS.osm;
-      tileRef.current = L.tileLayer(base.url, { attribution: base.attribution, maxZoom: 19 }).addTo(map);
+      tileRef.current = L.tileLayer(base.url, { attribution: base.attribution, maxZoom: 19, crossOrigin: true }).addTo(map);
       L.control.scale({ imperial: true, metric: true, position: "bottomleft" }).addTo(map);
       graticuleRef.current = L.layerGroup().addTo(map);
       sketchGroupRef.current = L.layerGroup().addTo(map);
@@ -181,7 +183,7 @@ export function MapApp() {
     const cfg = st.useCustomTiles && st.customTileUrl.trim()
       ? { url: st.customTileUrl.trim(), attribution: "Custom XYZ layer (operator supplied)" }
       : TILE_URLS[st.basemap] ?? TILE_URLS.osm;
-    tileRef.current = L.tileLayer(cfg.url, { attribution: cfg.attribution, maxZoom: 19 }).addTo(map);
+    tileRef.current = L.tileLayer(cfg.url, { attribution: cfg.attribution, maxZoom: 19, crossOrigin: true }).addTo(map);
   }, [ready, store.basemap, store.useCustomTiles, store.customTileUrl]);
 
   // graticule
@@ -492,6 +494,7 @@ export function MapApp() {
         title="Layers, basemap and graticule"
         actions={
           <>
+            <Button size="sm" variant="outline" onClick={() => setPrintOpen(true)}>Print layout</Button>
             <Button size="sm" variant="outline" disabled={!store.sketch.features.length} onClick={() => {
               downloadText(`geo-os-sketch-${Date.now()}.geojson`, JSON.stringify(store.sketch, null, 1));
             }}>
@@ -578,6 +581,8 @@ export function MapApp() {
           </div>
         </div>
       </Panel>
+
+      <PrintSheet open={printOpen} onClose={() => setPrintOpen(false)} mapEl={containerRef.current} />
     </div>
   );
 }

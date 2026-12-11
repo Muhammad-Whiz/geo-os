@@ -1,7 +1,11 @@
-// GEO OS server-side ingestion: parse and validate GeoJSON or CSV (lat/lon
-// columns or WKT geometry column) into a normalized GeoJSON FeatureCollection.
-// Every failure is returned verbatim, never silently blanked.
+// GEO OS server-side ingestion: parse and validate GeoJSON, CSV (lat/lon
+// columns or WKT geometry column), KML, KMZ, and zipped Shapefile into a
+// normalized GeoJSON FeatureCollection. Every failure is returned verbatim,
+// never silently blanked.
 import Papa from "papaparse";
+import { DOMParser } from "@xmldom/xmldom";
+import { kml as kmlToGeojson } from "@tmcw/togeojson";
+import * as fflate from "fflate";
 
 export type IngestResult = {
   geojson: { type: "FeatureCollection"; features: unknown[] };
@@ -168,5 +172,102 @@ export function parseGeojson(text: string): IngestResult {
     polygonCount: counts.polygon,
     bbox,
     meta: { source: "geojson", declaredType: (doc as { type?: string }).type },
+  };
+}
+
+// Shared normalization for drivers that already produce GeoJSON features
+// (KML, KMZ, Shapefile): count geometry types, track the bbox, validate that
+// every coordinate is inside WGS84 range, enforce the feature cap.
+function normalizeGeojsonFeatures(features: unknown[], sourceLabel: string): IngestResult {
+  const counts = { point: 0, line: 0, polygon: 0 };
+  let bbox: [number, number, number, number] | null = null;
+  const clean: unknown[] = [];
+  for (let i = 0; i < features.length; i++) {
+    const f = features[i] as { type?: string; geometry?: { type?: string; coordinates?: unknown } | null; properties?: unknown };
+    if (!f || f.type !== "Feature") throw new Error(`${sourceLabel}: feature ${i} is not a GeoJSON Feature object`);
+    if (!f.geometry || !f.geometry.type || f.geometry.coordinates === undefined) {
+      // KML commonly holds geometry-less placemarks (folders, pure metadata):
+      // skip them honestly instead of failing the whole import, but count them
+      continue;
+    }
+    bbox = trackBbox(f.geometry.coordinates, bbox);
+    bumpType(f.geometry.type, counts);
+    clean.push(f);
+  }
+  if (!clean.length) throw new Error(`${sourceLabel}: zero usable features with geometry`);
+  if (clean.length > MAX_FEATURES) throw new Error(`${sourceLabel}: ${clean.length} features; the limit is ${MAX_FEATURES}`);
+  return {
+    geojson: { type: "FeatureCollection", features: clean },
+    featureCount: clean.length,
+    pointCount: counts.point,
+    lineCount: counts.line,
+    polygonCount: counts.polygon,
+    bbox,
+    meta: { source: sourceLabel, geometrylessSkipped: features.length - clean.length },
+  };
+}
+
+export function parseKml(text: string): IngestResult {
+  if (!text.trim().startsWith("<")) throw new Error("KML content does not look like XML (expected it to start with <)");
+  let doc: Document;
+  try {
+    doc = new DOMParser().parseFromString(text, "text/xml") as unknown as Document;
+  } catch (e) {
+    throw new Error(`KML XML parse error: ${(e as Error).message}`);
+  }
+  const root = doc.documentElement?.nodeName ?? "";
+  if (!root.toLowerCase().endsWith("kml")) {
+    throw new Error(`XML root element is <${root}>; expected <kml>. GML or other XML formats are not supported by this driver`);
+  }
+  const fc = kmlToGeojson(doc as unknown as Document);
+  if (!fc.features.length) {
+    throw new Error("KML parsed but contains no Placemark with geometry (folders and network links carry no shapes)");
+  }
+  return normalizeGeojsonFeatures(fc.features, "kml");
+}
+
+function unzipToEntries(buf: Buffer): Record<string, Buffer> {
+  let entries: Record<string, Uint8Array>;
+  try {
+    entries = fflate.unzipSync(new Uint8Array(buf));
+  } catch (e) {
+    throw new Error(`not a valid zip archive: ${(e as Error).message}`);
+  }
+  return Object.fromEntries(Object.entries(entries).map(([k, v]) => [k, Buffer.from(v)]));
+}
+
+export function parseKmz(buf: Buffer): IngestResult {
+  const entries = unzipToEntries(buf);
+  const names = Object.keys(entries);
+  const kmlNames = names.filter((n) => n.toLowerCase().endsWith(".kml"));
+  if (!kmlNames.length) {
+    throw new Error(`KMZ archive holds no .kml document; entries found: ${names.slice(0, 12).join(", ")}`);
+  }
+  // KML spec: doc.kml is the root document; fall back to the first .kml found
+  const chosen = kmlNames.find((n) => n.toLowerCase().endsWith("doc.kml")) ?? kmlNames[0];
+  return parseKml(entries[chosen].toString("utf8"));
+}
+
+export async function parseShapefileZip(buf: Buffer): Promise<IngestResult> {
+  const { default: shp } = await import("shpjs");
+  const entries = Object.keys(unzipToEntries(buf));
+  const hasSHP = entries.some((n) => n.toLowerCase().endsWith(".shp"));
+  if (!hasSHP) {
+    throw new Error(`zip archive holds no .shp file; entries found: ${entries.slice(0, 12).join(", ")}. A zipped shapefile needs .shp (plus .dbf and .shx, and a .prj for non-WGS84 data)`);
+  }
+  const out = await shp(buf);
+  // shpjs returns a FeatureCollection, or an array of them for multi-layer zips
+  const collections = Array.isArray(out) ? out : [out];
+  const allFeatures: unknown[] = [];
+  const layerNames: string[] = [];
+  for (const c of collections as { features?: unknown[]; fileName?: string }[]) {
+    layerNames.push(c.fileName ?? "layer");
+    allFeatures.push(...(c.features ?? []));
+  }
+  if (!allFeatures.length) throw new Error("Shapefile parsed but produced zero features");
+  const result = normalizeGeojsonFeatures(allFeatures, "shapefile");
+  return {
+    ...result,
+    meta: { ...result.meta, layers: layerNames, zipEntries: entries.length },
   };
 }

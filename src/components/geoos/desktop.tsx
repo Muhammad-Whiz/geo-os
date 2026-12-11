@@ -69,7 +69,7 @@ export function GeoOsDesktop() {
         <div className="mx-auto flex max-w-[1600px] items-center gap-3 px-4 py-2.5">
           <div className="flex items-baseline gap-2">
             <span className="text-lg font-bold tracking-tight">GEO-OS</span>
-            <span className="text-xs text-zinc-500">v1.0.0</span>
+            <span className="text-xs text-zinc-500">v1.1.0</span>
           </div>
           <span className="hidden text-xs text-zinc-500 sm:inline">professional geospatial operating system</span>
           <div className="ml-auto flex items-center gap-3 text-xs">
@@ -144,7 +144,7 @@ export function GeoOsDesktop() {
       <footer className="mt-auto border-t border-zinc-800 bg-zinc-950" aria-label="status bar">
         <div className="mx-auto flex max-w-[1600px] flex-wrap items-center gap-x-4 gap-y-1 px-4 py-2 text-xs text-zinc-500">
           <span>1,290 features / 26 departments catalogued</span>
-          <span className="text-emerald-500">14 live</span>
+          <span className="text-emerald-500">15 live</span>
           <span className="text-amber-500">11 partial</span>
           <span>{APPS.find((a) => a.id === app)?.label} active</span>
           <span className="ml-auto">

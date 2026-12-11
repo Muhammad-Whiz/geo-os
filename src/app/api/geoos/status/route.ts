@@ -8,21 +8,23 @@ const CAPABILITY_BOARD = [
   { capability: "Interactive map canvas (OSM, satellite, topo, custom XYZ)", surface: "Map app", state: "live" },
   { capability: "Sketch drawing: point, line, polygon, notes", surface: "Map app", state: "live" },
   { capability: "Geodesic measure: distance, area, bearing, units", surface: "Map app", state: "live" },
-  { capability: "Dataset ingestion: GeoJSON and CSV/WKT with validation", surface: "Data app", state: "live" },
+  { capability: "Dataset ingestion: GeoJSON, CSV/WKT, KML, KMZ, zipped shapefile", surface: "Data app", state: "live" },
   { capability: "Attribute table with sort, search, stats, map sync", surface: "Data app", state: "live" },
   { capability: "GeoJSON export with precision control, CSV export", surface: "Data app", state: "live" },
   { capability: "Buffer, summarize by area, select by location, nearest feature", surface: "Analysis app", state: "live" },
   { capability: "Missing line, area/perimeter, spot elevation", surface: "Analysis app", state: "live" },
-  { capability: "Coordinate conversion: DD, DMS, UTM, Web Mercator", surface: "Converter app", state: "live" },
+  { capability: "Coordinate conversion: DD, DMS, UTM, Web Mercator, MGRS forward and inverse", surface: "Converter app", state: "live" },
+  { capability: "Print layout sheet from live map state (title block, snapshot, scale bar, tables)", surface: "Map app", state: "live" },
   { capability: "Place search (Nominatim), climate forecast (Open-Meteo)", surface: "Place app", state: "live" },
   { capability: "Driving route (OSRM), elevation (Copernicus DEM GLO-90)", surface: "Place app", state: "live" },
   { capability: "Persistent projects, layers, saved views (SQLite/Postgres)", surface: "Projects app", state: "live" },
   { capability: "1,290 feature catalogue with live/planned status per feature", surface: "Catalogue app", state: "live" },
-  { capability: "Shapefile, GeoPackage, KML, DXF drivers", surface: "Data app", state: "planned" },
+  { capability: "GeoPackage, GML, DXF import drivers", surface: "Data app", state: "planned" },
   { capability: "Raster rendering, NDVI and remote sensing pipelines", surface: "Remote sensing", state: "planned" },
   { capability: "3D globe and terrain", surface: "3D", state: "planned" },
   { capability: "Multiuser roles and permissions", surface: "Enterprise", state: "planned" },
-  { capability: "MGRS/USNG grids and national CRS families", surface: "Converter", state: "planned" },
+  { capability: "USNG formatting variants and national CRS families", surface: "Converter", state: "planned" },
+  { capability: "Full layout composer: page sizes, multi-frame, legend builder, PDF/X", surface: "Cartography", state: "planned" },
 ];
 
 export async function GET() {
@@ -38,7 +40,7 @@ export async function GET() {
       dbState = { ok: false, error: e instanceof Error ? e.message : String(e), projects: 0, datasets: 0 };
     }
     return Response.json({
-      version: "1.0.0",
+      version: "1.1.0",
       catalogue: { features: 1290, departments: 26, live: liveIds.length, partial: partialIds.length, planned: 1290 - liveIds.length - partialIds.length },
       coveragePct: Number(((liveIds.length / 1290) * 100).toFixed(1)),
       db: dbState,

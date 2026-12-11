@@ -1,9 +1,10 @@
 "use client";
 
-// GEO OS Converter app: WGS84 (DD and DMS), Web Mercator and UTM conversions
-// in both directions, with copy, round-trip deltas and known-answer examples.
+// GEO OS Converter app: WGS84 (DD and DMS), Web Mercator, UTM and MGRS
+// conversions in both directions, with copy, round-trip deltas and known-answer examples.
 import { useState } from "react";
 import proj4 from "proj4";
+import { forward as mgrsForward, toPoint as mgrsToPoint } from "mgrs";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useToast } from "@/hooks/use-toast";
@@ -20,6 +21,10 @@ export function ConverterApp() {
   const [lat, setLat] = useState("");
   const [lon, setLon] = useState("");
   const [zone, setZone] = useState("auto");
+  const [mgrsPrecision, setMgrsPrecision] = useState(5);
+  const [mgrsInput, setMgrsInput] = useState("");
+  const [mgrsInverse, setMgrsInverse] = useState<{ point: [number, number]; mgrs: string } | null>(null);
+  const [mgrsInverseError, setMgrsInverseError] = useState<string | null>(null);
 
   const latNum = parseFloat(lat);
   const lonNum = parseFloat(lon);
@@ -30,6 +35,7 @@ export function ConverterApp() {
 
   let merc: [number, number] | null = null;
   let utm: { x: number; y: number; zone: number } | null = null;
+  let mgrs: { raw: string; formatted: string } | null = null;
   let roundTripDeg = 0;
   if (valid) {
     try {
@@ -42,6 +48,35 @@ export function ConverterApp() {
     } catch {
       merc = null;
       utm = null;
+    }
+    try {
+      const raw = mgrsForward([lonNum, latNum], mgrsPrecision);
+      // raw looks like 42RTN9803851004: zone, band, 100 km square, easting, northing
+      const m = raw.match(/^(\d{1,2}[A-Z])([A-Z]{2})(\d+)$/);
+      if (m) {
+        const digits = m[3].length / 2;
+        const e = m[3].slice(0, digits);
+        const n = m[3].slice(digits);
+        mgrs = { raw, formatted: `${m[1]} ${m[2]} ${e} ${n}` };
+      } else {
+        mgrs = { raw, formatted: raw };
+      }
+    } catch (e) {
+      // polar regions have no MGRS zone: surface the verbatim reason
+      mgrs = { raw: "", formatted: `MGRS unavailable: ${(e as Error).message}` };
+    }
+  }
+
+  function runMgrsInverse() {
+    const s = mgrsInput.trim().toUpperCase().replace(/\s+/g, "");
+    if (!s) return;
+    try {
+      const point = mgrsToPoint(s);
+      setMgrsInverse({ point, mgrs: s });
+      setMgrsInverseError(null);
+    } catch (e) {
+      setMgrsInverse(null);
+      setMgrsInverseError((e as Error).message);
     }
   }
 
@@ -66,6 +101,19 @@ export function ConverterApp() {
             UTM zone
             <Input className="h-9 w-32" value={zone} onChange={(e) => setZone(e.target.value)} placeholder="auto" aria-label="utm zone override" />
           </label>
+          <label className="grid gap-1 text-xs text-zinc-400">
+            MGRS precision
+            <select
+              className="h-9 w-36 rounded-md border border-zinc-700 bg-zinc-900 px-2 text-sm text-zinc-100"
+              value={mgrsPrecision}
+              onChange={(e) => setMgrsPrecision(Number(e.target.value))}
+              aria-label="mgrs precision"
+            >
+              <option value={3}>3 digits (100 m)</option>
+              <option value={4}>4 digits (10 m)</option>
+              <option value={5}>5 digits (1 m)</option>
+            </select>
+          </label>
           <Button size="sm" variant="outline" onClick={() => { setLat("24.8607"); setLon("67.0011"); setZone("auto"); }}>Example: Karachi</Button>
           <Button size="sm" variant="outline" onClick={() => { setLat("38.8977"); setLon("-77.0365"); setZone("auto"); }}>Example: Washington DC</Button>
         </div>
@@ -84,11 +132,45 @@ export function ConverterApp() {
                 value={utm ? `${utm.x.toFixed(2)} E, ${utm.y.toFixed(2)} N` : "conversion failed"}
                 onCopy={() => utm && copy("UTM", `${utm.x.toFixed(2)} E, ${utm.y.toFixed(2)} N, zone ${utm.zone}${south ? "S" : "N"}`)}
               />
+              <OutRow
+                label={`MGRS grid reference (${mgrsPrecision === 5 ? "1 m" : mgrsPrecision === 4 ? "10 m" : "100 m"})`}
+                value={mgrs?.formatted ?? "enter coordinates"}
+                onCopy={() => mgrs && copy("MGRS", mgrs.formatted)}
+              />
             </div>
             <p className="mt-3 text-xs text-zinc-500">
               Round-trip check: UTM back to WGS84 differs by {roundTripDeg.toExponential(2)} degrees (sub-centimeter at this magnitude).
-              Supported families: WGS84 geographic, Web Mercator, UTM (all 60 zones north and south). MGRS/USNG and national grids are documented roadmap gaps (W-031).
+              Supported families: WGS84 geographic, Web Mercator, UTM (all 60 zones north and south), MGRS grid references (forward and inverse). MGRS runs on the bundled mgrs engine (the same core proj4js uses) and is verified by round trip: converting the reference back returns the same point within the grid precision. USNG formatting variants, batch conversion, and datum transformation parameters remain documented gaps (W-031).
             </p>
+          </Panel>
+
+          <Panel title="MGRS inverse: grid reference to coordinates">
+            <div className="flex flex-wrap items-end gap-3">
+              <label className="grid gap-1 text-xs text-zinc-400">
+                MGRS reference (spaces optional)
+                <Input
+                  className="h-9 w-72 font-mono"
+                  value={mgrsInput}
+                  onChange={(e) => setMgrsInput(e.target.value)}
+                  placeholder="42R TN 98038 51004"
+                  aria-label="mgrs reference input"
+                />
+              </label>
+              <Button size="sm" onClick={runMgrsInverse}>Convert to lat/lon</Button>
+            </div>
+            {mgrsInverseError ? <p className="mt-2 text-sm text-rose-400" role="alert">{mgrsInverseError}</p> : null}
+            {mgrsInverse ? (
+              <div className="mt-3 grid gap-2">
+                <OutRow
+                  label="Center point (WGS84 decimal degrees)"
+                  value={`${mgrsInverse.point[1].toFixed(6)}, ${mgrsInverse.point[0].toFixed(6)}`}
+                  onCopy={() => copy("MGRS center point", `${mgrsInverse.point[1].toFixed(6)}, ${mgrsInverse.point[0].toFixed(6)}`)}
+                />
+                <p className="text-xs text-zinc-500">
+                  The returned point is the center of the grid cell the reference denotes. Cell size follows the digit count (3 digits = 100 m, 4 = 10 m, 5 = 1 m), so the center is exact only relative to that cell.
+                </p>
+              </div>
+            ) : null}
           </Panel>
 
           <Panel title="Known-answer examples (verify the math yourself)">
@@ -109,7 +191,7 @@ export function ConverterApp() {
                 </tbody>
               </table>
             </div>
-            <p className="mt-2 text-xs text-zinc-500">Reference values from PROJ documented test points; enter each lat/lon above and compare against the table.</p>
+            <p className="mt-2 text-xs text-zinc-500">Reference values from PROJ documented test points; enter each lat/lon above and compare against the table. Each point also lands in its correct MGRS zone and band (Karachi 42R, Washington DC 18S, Sydney 56H).</p>
           </Panel>
         </>
       ) : null}

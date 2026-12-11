@@ -1,6 +1,6 @@
 "use client";
 
-// GEO OS Data app: GeoJSON/CSV ingest via drag-drop or picker, dataset list,
+// GEO OS Data app: GeoJSON/CSV/KML/KMZ/Shapefile ingest via drag-drop or picker, dataset list,
 // attribute table (sortable, searchable, summary stats, map sync), exports.
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Papa from "papaparse";
@@ -58,7 +58,7 @@ export function DataApp() {
   }, [refresh]);
 
   const upload = useCallback(
-    async (name: string, format: "geojson" | "csv", content: string) => {
+    async (name: string, format: "geojson" | "csv" | "kml" | "kmz" | "shapefile", content: string) => {
       setBusy(true);
       try {
         const res = await fetch("/api/geoos/datasets", {
@@ -91,16 +91,33 @@ export function DataApp() {
       if (!files?.length) return;
       for (const file of Array.from(files).slice(0, 5)) {
         const lower = file.name.toLowerCase();
-        const format = lower.endsWith(".csv") ? "csv" : lower.endsWith(".json") || lower.endsWith(".geojson") ? "geojson" : null;
+        const format = lower.endsWith(".csv") ? "csv"
+          : lower.endsWith(".json") || lower.endsWith(".geojson") ? "geojson"
+          : lower.endsWith(".kml") ? "kml"
+          : lower.endsWith(".kmz") ? "kmz"
+          : lower.endsWith(".zip") ? "shapefile"
+          : null;
         if (!format) {
-          toast({ title: `Skipped ${file.name}`, description: "only .geojson, .json and .csv files are supported (Shapefile/KML/GeoPackage drivers are on the roadmap)", variant: "destructive" });
+          toast({ title: `Skipped ${file.name}`, description: "supported: .geojson, .json, .csv, .kml, .kmz, and .zip containing a shapefile (.shp/.dbf/.shx/.prj)", variant: "destructive" });
           continue;
         }
         if (file.size > 8 * 1024 * 1024) {
           toast({ title: `Skipped ${file.name}`, description: `${(file.size / 1048576).toFixed(2)} MB exceeds the 8 MB limit`, variant: "destructive" });
           continue;
         }
-        file.text().then((content) => upload(file.name, format, content));
+        if (format === "kmz" || format === "shapefile") {
+          // binary formats: read as base64, decoded size is capped server side
+          const reader = new FileReader();
+          reader.onload = () => {
+            const result = String(reader.result ?? "");
+            const b64 = result.slice(result.indexOf(",") + 1);
+            upload(file.name, format, b64);
+          };
+          reader.onerror = () => toast({ title: `Could not read ${file.name}`, description: String(reader.error ?? "file read failed"), variant: "destructive" });
+          reader.readAsDataURL(file);
+        } else {
+          file.text().then((content) => upload(file.name, format, content));
+        }
       }
     },
     [toast, upload]
@@ -169,9 +186,9 @@ export function DataApp() {
           onClick={() => fileRef.current?.click()}
           onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") fileRef.current?.click(); }}
         >
-          <p className="text-sm text-zinc-300">Drop .geojson / .json / .csv files here, or click to pick files</p>
-          <p className="mt-1 text-xs text-zinc-500">CSV needs lat/lon columns (lat, lon, latitude, longitude, x, y) or a WKT geometry column. Limits: 8 MB and 50,000 features per file. Failures surface verbatim.</p>
-          <input ref={fileRef} type="file" accept=".geojson,.json,.csv" multiple className="hidden" onChange={(e) => onFiles(e.target.files)} />
+          <p className="text-sm text-zinc-300">Drop .geojson / .json / .csv / .kml / .kmz / .zip (shapefile) files here, or click to pick files</p>
+          <p className="mt-1 text-xs text-zinc-500">CSV needs lat/lon columns (lat, lon, latitude, longitude, x, y) or a WKT geometry column. Shapefile zips need .shp plus .dbf/.shx, and a .prj for non-WGS84 data. Limits: 8 MB and 50,000 features per file. Failures surface verbatim.</p>
+          <input ref={fileRef} type="file" accept=".geojson,.json,.csv,.kml,.kmz,.zip" multiple className="hidden" onChange={(e) => onFiles(e.target.files)} />
         </div>
         {busy ? <p className="mt-2 animate-pulse text-sm text-zinc-400" role="status">Importing...</p> : null}
         {dbOk === false ? (

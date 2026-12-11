@@ -1,20 +1,25 @@
 import { NextResponse } from 'next/server'
 
+// GEO OS root health: same facts as /api/geoos/health, kept at /api/health so
+// restore scripts and monitors have a stable endpoint.
 export async function GET() {
-  let db: { ok: boolean; error?: string; cameras?: number; users?: number } = { ok: false }
+  let db: { ok: boolean; error?: string; counts?: { projects: number; datasets: number; layers: number } } = { ok: false }
   try {
     const { db: prisma } = await import('@/lib/db')
-    const [cameras, users] = await Promise.all([prisma.camera.count(), prisma.user.count()])
-    db = { ok: true, cameras, users }
+    const [projects, datasets, layers] = await Promise.all([
+      prisma.geoOsProject.count(),
+      prisma.geoOsDataset.count(),
+      prisma.geoOsLayer.count(),
+    ])
+    db = { ok: true, counts: { projects, datasets, layers } }
   } catch (e) {
     db = { ok: false, error: e instanceof Error ? e.message : String(e) }
   }
   return NextResponse.json({
     status: 'ok',
-    app: 'caught-on-camera',
+    app: 'geo-os',
+    version: '1.1.0',
     dbConfigured: Boolean(process.env.DATABASE_URL),
-    encryptionConfigured: Boolean(process.env.APP_ENCRYPTION_KEY?.match(/^[0-9a-fA-F]{64}$/)),
-    authConfigured: Boolean(process.env.NEXTAUTH_SECRET),
     db,
   })
 }

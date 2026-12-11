@@ -70,7 +70,7 @@ export function StatusApp() {
       </Panel>
 
       <Panel title="Version">
-        <p className="text-sm text-zinc-300">GEO-OS v{s.version} - single page operating shell at /, Next.js 16 App Router, Prisma (SQLite sandbox, Postgres production), Leaflet, Turf geodesics, proj4, Open-Meteo, Nominatim, OSRM. All external services are keyless.</p>
+        <p className="text-sm text-zinc-300">GEO-OS v{s.version} - single page operating shell at /, Next.js 16 App Router, Prisma (SQLite sandbox, Postgres production), Leaflet, Turf geodesics, proj4, mgrs, shpjs, togeojson, html2canvas-pro, Open-Meteo, Nominatim, OSRM. All external services are keyless.</p>
       </Panel>
     </div>
   );
