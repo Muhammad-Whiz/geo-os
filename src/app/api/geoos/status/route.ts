@@ -41,7 +41,7 @@ export async function GET() {
       dbState = { ok: false, error: e instanceof Error ? e.message : String(e), projects: 0, datasets: 0 };
     }
     return Response.json({
-      version: "1.1.1",
+      version: "1.2.0",
       catalogue: { features: 1290, departments: 26, live: liveIds.length, partial: partialIds.length, planned: 1290 - liveIds.length - partialIds.length },
       coveragePct: Number(((liveIds.length / 1290) * 100).toFixed(1)),
       db: dbState,

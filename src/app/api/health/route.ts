@@ -18,7 +18,7 @@ export async function GET() {
   return NextResponse.json({
     status: 'ok',
     app: 'geo-os',
-    version: '1.1.1',
+    version: '1.2.0',
     dbConfigured: Boolean(process.env.DATABASE_URL),
     db,
   })
