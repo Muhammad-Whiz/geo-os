@@ -1,7 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Inter } from "next/font/google";
 import "./globals.css";
-import { Providers } from "@/components/coc/providers";
+import { GeoOsProviders } from "@/components/geoos/providers";
 
 const inter = Inter({
   subsets: ["latin"],
@@ -28,7 +28,7 @@ export default function RootLayout({
   return (
     <html lang="en" className={`${inter.variable} dark`}>
       <body className="font-sans antialiased">
-        <Providers>{children}</Providers>
+        <GeoOsProviders>{children}</GeoOsProviders>
       </body>
     </html>
   );
