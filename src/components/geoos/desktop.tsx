@@ -3,7 +3,7 @@
 // GEO OS desktop shell: top bar, app dock, active app surface, sticky status
 // bar with the Built by MuhammadWhiz attribution. Single page operating shell.
 import { useEffect, useState, useSyncExternalStore } from "react";
-import { Activity, BookOpen, Compass, Database, FolderOpen, Grid2X2, Map as MapIcon, MapPinned, Calculator, Layers, FileOutput, Box, Workflow, FileText, Search, Table2, TerminalSquare, CircleHelp, LayoutTemplate } from "lucide-react";
+import { Activity, BookOpen, Compass, Database, FolderOpen, Grid2X2, Map as MapIcon, MapPinned, Calculator, Layers, FileOutput, Box, Workflow, FileText, Search, Table2, TerminalSquare, CircleHelp, LayoutTemplate, Waves, Ship, Route, LandPlot, Sigma, Plug } from "lucide-react";
 import { useGeoOs } from "./store";
 import type { AppId } from "./store";
 import { LIVE_MAP } from "@/lib/geoos/live-map-data";
@@ -26,6 +26,12 @@ import { TableApp } from "./table-app";
 import { ConsoleApp } from "./console-app";
 import { HelpApp } from "./help-app";
 import { LayoutApp } from "./layout-app";
+import { HydroApp } from "./hydro-app";
+import { MarineApp } from "./marine-app";
+import { NetworkApp } from "./network-app";
+import { CadastreApp } from "./cadastre-app";
+import { StatsApp } from "./stats-app";
+import { PlaygroundApp } from "./playground-app";
 
 const APPS: { id: AppId; label: string; icon: React.ReactNode }[] = [
   { id: "map", label: "Map", icon: <MapIcon className="h-4 w-4" /> },
@@ -47,6 +53,12 @@ const APPS: { id: AppId; label: string; icon: React.ReactNode }[] = [
   { id: "console", label: "Console", icon: <TerminalSquare className="h-4 w-4" /> },
   { id: "help", label: "Help", icon: <CircleHelp className="h-4 w-4" /> },
   { id: "layout", label: "Layout", icon: <LayoutTemplate className="h-4 w-4" /> },
+  { id: "hydro", label: "Hydrology", icon: <Waves className="h-4 w-4" /> },
+  { id: "marine", label: "Marine", icon: <Ship className="h-4 w-4" /> },
+  { id: "network", label: "Network", icon: <Route className="h-4 w-4" /> },
+  { id: "cadastre", label: "Cadastre", icon: <LandPlot className="h-4 w-4" /> },
+  { id: "stats", label: "Stats", icon: <Sigma className="h-4 w-4" /> },
+  { id: "playground", label: "API", icon: <Plug className="h-4 w-4" /> },
 ];
 
 export function GeoOsDesktop() {
@@ -168,6 +180,12 @@ export function GeoOsDesktop() {
             {app === "console" ? <ConsoleApp /> : null}
             {app === "help" ? <HelpApp /> : null}
             {app === "layout" ? <LayoutApp /> : null}
+            {app === "hydro" ? <HydroApp /> : null}
+            {app === "marine" ? <MarineApp /> : null}
+            {app === "network" ? <NetworkApp /> : null}
+            {app === "cadastre" ? <CadastreApp /> : null}
+            {app === "stats" ? <StatsApp /> : null}
+            {app === "playground" ? <PlaygroundApp /> : null}
           </main>
         </div>
       </div>
