@@ -3,7 +3,7 @@
 // GEO OS desktop shell: top bar, app dock, active app surface, sticky status
 // bar with the Built by MuhammadWhiz attribution. Single page operating shell.
 import { useEffect, useState, useSyncExternalStore } from "react";
-import { Activity, BookOpen, Compass, Database, FolderOpen, Grid2X2, Map as MapIcon, MapPinned, Calculator, Layers, FileOutput, Box, Workflow, FileText } from "lucide-react";
+import { Activity, BookOpen, Compass, Database, FolderOpen, Grid2X2, Map as MapIcon, MapPinned, Calculator, Layers, FileOutput, Box, Workflow, FileText, Search, Table2, TerminalSquare, CircleHelp } from "lucide-react";
 import { useGeoOs } from "./store";
 import type { AppId } from "./store";
 import { LIVE_MAP } from "@/lib/geoos/live-map-data";
@@ -21,6 +21,10 @@ import { ExportApp } from "./export-app";
 import { Viewer3dApp } from "./viewer3d-app";
 import { WorkflowsApp } from "./workflows-app";
 import { ReportsApp } from "./reports-app";
+import { SearchApp } from "./search-app";
+import { TableApp } from "./table-app";
+import { ConsoleApp } from "./console-app";
+import { HelpApp } from "./help-app";
 
 const APPS: { id: AppId; label: string; icon: React.ReactNode }[] = [
   { id: "map", label: "Map", icon: <MapIcon className="h-4 w-4" /> },
@@ -37,6 +41,10 @@ const APPS: { id: AppId; label: string; icon: React.ReactNode }[] = [
   { id: "viewer3d", label: "3D", icon: <Box className="h-4 w-4" /> },
   { id: "workflows", label: "Workflows", icon: <Workflow className="h-4 w-4" /> },
   { id: "reports", label: "Reports", icon: <FileText className="h-4 w-4" /> },
+  { id: "search", label: "Search", icon: <Search className="h-4 w-4" /> },
+  { id: "table", label: "Table", icon: <Table2 className="h-4 w-4" /> },
+  { id: "console", label: "Console", icon: <TerminalSquare className="h-4 w-4" /> },
+  { id: "help", label: "Help", icon: <CircleHelp className="h-4 w-4" /> },
 ];
 
 export function GeoOsDesktop() {
@@ -153,6 +161,10 @@ export function GeoOsDesktop() {
             {app === "viewer3d" ? <Viewer3dApp /> : null}
             {app === "workflows" ? <WorkflowsApp /> : null}
             {app === "reports" ? <ReportsApp /> : null}
+            {app === "search" ? <SearchApp /> : null}
+            {app === "table" ? <TableApp /> : null}
+            {app === "console" ? <ConsoleApp /> : null}
+            {app === "help" ? <HelpApp /> : null}
           </main>
         </div>
       </div>
