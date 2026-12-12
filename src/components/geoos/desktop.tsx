@@ -3,7 +3,7 @@
 // GEO OS desktop shell: top bar, app dock, active app surface, sticky status
 // bar with the Built by MuhammadWhiz attribution. Single page operating shell.
 import { useEffect, useState, useSyncExternalStore } from "react";
-import { Activity, BookOpen, Compass, Database, FolderOpen, Grid2X2, Map as MapIcon, MapPinned, Calculator } from "lucide-react";
+import { Activity, BookOpen, Compass, Database, FolderOpen, Grid2X2, Map as MapIcon, MapPinned, Calculator, Layers, FileOutput, Box, Workflow, FileText } from "lucide-react";
 import { useGeoOs } from "./store";
 import type { AppId } from "./store";
 import { LIVE_MAP } from "@/lib/geoos/live-map-data";
@@ -16,6 +16,11 @@ import { PlaceApp } from "./place-app";
 import { ProjectsApp } from "./projects-app";
 import { DepartmentsApp } from "./departments-app";
 import { StatusApp } from "./status-app";
+import { RasterLabApp } from "./raster-lab-app";
+import { ExportApp } from "./export-app";
+import { Viewer3dApp } from "./viewer3d-app";
+import { WorkflowsApp } from "./workflows-app";
+import { ReportsApp } from "./reports-app";
 
 const APPS: { id: AppId; label: string; icon: React.ReactNode }[] = [
   { id: "map", label: "Map", icon: <MapIcon className="h-4 w-4" /> },
@@ -27,6 +32,11 @@ const APPS: { id: AppId; label: string; icon: React.ReactNode }[] = [
   { id: "projects", label: "Projects", icon: <FolderOpen className="h-4 w-4" /> },
   { id: "departments", label: "Departments", icon: <Grid2X2 className="h-4 w-4" /> },
   { id: "status", label: "Status", icon: <Activity className="h-4 w-4" /> },
+  { id: "rasterlab", label: "Raster Lab", icon: <Layers className="h-4 w-4" /> },
+  { id: "export", label: "Export", icon: <FileOutput className="h-4 w-4" /> },
+  { id: "viewer3d", label: "3D", icon: <Box className="h-4 w-4" /> },
+  { id: "workflows", label: "Workflows", icon: <Workflow className="h-4 w-4" /> },
+  { id: "reports", label: "Reports", icon: <FileText className="h-4 w-4" /> },
 ];
 
 export function GeoOsDesktop() {
@@ -138,6 +148,11 @@ export function GeoOsDesktop() {
             {app === "projects" ? <ProjectsApp /> : null}
             {app === "departments" ? <DepartmentsApp /> : null}
             {app === "status" ? <StatusApp /> : null}
+            {app === "rasterlab" ? <RasterLabApp /> : null}
+            {app === "export" ? <ExportApp /> : null}
+            {app === "viewer3d" ? <Viewer3dApp /> : null}
+            {app === "workflows" ? <WorkflowsApp /> : null}
+            {app === "reports" ? <ReportsApp /> : null}
           </main>
         </div>
       </div>

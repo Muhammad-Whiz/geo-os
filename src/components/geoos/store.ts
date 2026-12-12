@@ -5,7 +5,7 @@
 import { create } from "zustand";
 import type { Fc } from "./types";
 
-export type AppId = "map" | "catalogue" | "data" | "analysis" | "converter" | "place" | "projects" | "departments" | "status";
+export type AppId = "map" | "catalogue" | "data" | "analysis" | "converter" | "place" | "projects" | "departments" | "status" | "rasterlab" | "export" | "viewer3d" | "workflows" | "reports";
 
 export type LayerItem = {
   key: string;
