@@ -1,0 +1,23 @@
+{
+  "fixture": true,
+  "deterministic": true,
+  "note": "Synthetic deterministic beach profile, uniform 50 m spacing, exact 0.014 m/m rise (4.2 m over 300 m).",
+  "distM": [
+    0,
+    50,
+    100,
+    150,
+    200,
+    250,
+    300
+  ],
+  "elevationM": [
+    0.5,
+    1.2,
+    1.9,
+    2.6,
+    3.3,
+    4,
+    4.7
+  ]
+}

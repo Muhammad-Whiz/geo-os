@@ -12,6 +12,7 @@ const nextConfig: NextConfig = {
   serverExternalPackages: ["sql.js"],
   outputFileTracingIncludes: {
     "/api/geoos/datasets": ["./node_modules/sql.js/dist/sql-wasm.wasm"],
+    "/api/geoos/built": ["./tests/fixtures/built-karachi-dem.json", "./tests/fixtures/built-karachi-parcels.json", "./tests/fixtures/built-karachi-streets.json", "./tests/fixtures/built-karachi-landuse.json", "./tests/fixtures/built-karachi-facilities.json"],
   },
   // Security headers for a surveillance portal: deny framing, nosniff,
   // strict referrer, lock down browser features. CSP keeps Next.js inline

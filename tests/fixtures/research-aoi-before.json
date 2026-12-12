@@ -1,0 +1,180 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              67,
+              24.86
+            ],
+            [
+              67.002,
+              24.86
+            ],
+            [
+              67.002,
+              24.862
+            ],
+            [
+              67,
+              24.862
+            ],
+            [
+              67,
+              24.86
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "id": "aoi-alpha",
+        "name": "Alpha block",
+        "source": "deterministic sample layer"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              67.01,
+              24.87
+            ],
+            [
+              67.012,
+              24.87
+            ],
+            [
+              67.012,
+              24.872
+            ],
+            [
+              67.01,
+              24.872
+            ],
+            [
+              67.01,
+              24.87
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "id": "aoi-beta",
+        "name": "Beta block",
+        "source": "deterministic sample layer"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              67.02,
+              24.88
+            ],
+            [
+              67.02199999999999,
+              24.88
+            ],
+            [
+              67.02199999999999,
+              24.881999999999998
+            ],
+            [
+              67.02,
+              24.881999999999998
+            ],
+            [
+              67.02,
+              24.88
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "id": "aoi-gamma",
+        "name": "Gamma block",
+        "source": "deterministic sample layer"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              67.03,
+              24.89
+            ],
+            [
+              67.034,
+              24.89
+            ],
+            [
+              67.034,
+              24.893
+            ],
+            [
+              67.03,
+              24.893
+            ],
+            [
+              67.03,
+              24.89
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "id": "aoi-delta",
+        "name": "Delta block",
+        "source": "deterministic sample layer"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              67.005,
+              24.85
+            ],
+            [
+              67.00699999999999,
+              24.85
+            ],
+            [
+              67.00699999999999,
+              24.852
+            ],
+            [
+              67.005,
+              24.852
+            ],
+            [
+              67.005,
+              24.85
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "id": "aoi-epsilon",
+        "name": "Epsilon block",
+        "source": "deterministic sample layer"
+      }
+    }
+  ]
+}

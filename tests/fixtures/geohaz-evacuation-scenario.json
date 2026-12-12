@@ -1,0 +1,81 @@
+{
+  "description": "Capacity-aware evacuation scenario with an exact outcome. Points are assigned in input order to shelters in ascending haversine distance. Expected: S1 400/400 (utilization 1.0, P3 contributes 100), S2 250/300 (50 overflow from P3 plus P4 and P5), S3 180/200, S4 0/0, unassigned 0. Naive nearest-only assignment would place 450 persons at S1, over capacity by 50.",
+  "points": [
+    {
+      "id": "P1",
+      "lat": 34.052,
+      "lon": -118.012,
+      "persons": 150
+    },
+    {
+      "id": "P2",
+      "lat": 34.049,
+      "lon": -118.008,
+      "persons": 150
+    },
+    {
+      "id": "P3",
+      "lat": 34.051,
+      "lon": -118.009,
+      "persons": 150
+    },
+    {
+      "id": "P4",
+      "lat": 34.069,
+      "lon": -118.009,
+      "persons": 100
+    },
+    {
+      "id": "P5",
+      "lat": 34.071,
+      "lon": -118.011,
+      "persons": 100
+    },
+    {
+      "id": "P6",
+      "lat": 34.001,
+      "lon": -117.951,
+      "persons": 180
+    }
+  ],
+  "shelters": [
+    {
+      "id": "S1",
+      "name": "Valley Recreation Center",
+      "lat": 34.05,
+      "lon": -118.01,
+      "capacity": 400
+    },
+    {
+      "id": "S2",
+      "name": "Northside High School",
+      "lat": 34.07,
+      "lon": -118.01,
+      "capacity": 300
+    },
+    {
+      "id": "S3",
+      "name": "East Community College",
+      "lat": 34,
+      "lon": -117.95,
+      "capacity": 200
+    },
+    {
+      "id": "S4",
+      "name": "Reserve Hall (zero capacity)",
+      "lat": 34.2,
+      "lon": -117.8,
+      "capacity": 0
+    }
+  ],
+  "expected": {
+    "assigned": {
+      "S1": 400,
+      "S2": 250,
+      "S3": 180,
+      "S4": 0
+    },
+    "unassignedPersons": 0,
+    "naiveNearestOverCapacityPersons": 50
+  }
+}

@@ -1,0 +1,58 @@
+{
+  "fixture": true,
+  "deterministic": true,
+  "note": "Deterministic hi/lo tide extreme series for the tide statistics math; values mirror the shape of a real NOAA CO-OPS hilo payload.",
+  "stationId": "8723214",
+  "events": [
+    {
+      "t": "2026-03-01 00:55",
+      "v": -0.107,
+      "type": "L"
+    },
+    {
+      "t": "2026-03-01 07:11",
+      "v": 0.611,
+      "type": "H"
+    },
+    {
+      "t": "2026-03-01 13:21",
+      "v": -0.056,
+      "type": "L"
+    },
+    {
+      "t": "2026-03-01 19:30",
+      "v": 0.63,
+      "type": "H"
+    },
+    {
+      "t": "2026-03-02 01:47",
+      "v": -0.114,
+      "type": "L"
+    },
+    {
+      "t": "2026-03-02 07:59",
+      "v": 0.63,
+      "type": "H"
+    },
+    {
+      "t": "2026-03-02 14:11",
+      "v": -0.089,
+      "type": "L"
+    },
+    {
+      "t": "2026-03-02 20:20",
+      "v": 0.642,
+      "type": "H"
+    }
+  ],
+  "expected": {
+    "highs": 4,
+    "lows": 4,
+    "meanHighM": 0.62825,
+    "meanLowM": -0.0915,
+    "rangeM": 0.71975,
+    "maxEventM": 0.642,
+    "minEventM": -0.114,
+    "usableEvents": 8
+  }
+}

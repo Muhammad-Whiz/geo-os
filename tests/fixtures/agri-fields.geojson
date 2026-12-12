@@ -1,0 +1,172 @@
+{
+ "type": "FeatureCollection",
+ "name": "agri sample field set (deterministic geometry fixture, Story County Iowa area)",
+ "features": [
+  {
+   "type": "Feature",
+   "properties": {
+    "name": "North quarter field",
+    "crop": "maize 2024"
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -93.58,
+       42.03
+      ],
+      [
+       -93.574,
+       42.03
+      ],
+      [
+       -93.574,
+       42.0344
+      ],
+      [
+       -93.58,
+       42.0344
+      ],
+      [
+       -93.58,
+       42.03
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "name": "L-shaped block",
+    "crop": "soybean 2024"
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -93.57,
+       42.03
+      ],
+      [
+       -93.565,
+       42.03
+      ],
+      [
+       -93.565,
+       42.034
+      ],
+      [
+       -93.568,
+       42.034
+      ],
+      [
+       -93.568,
+       42.033
+      ],
+      [
+       -93.57,
+       42.033
+      ],
+      [
+       -93.57,
+       42.03
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "name": "Pond field",
+    "crop": "alfalfa 2024"
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -93.56,
+       42.031
+      ],
+      [
+       -93.554,
+       42.031
+      ],
+      [
+       -93.554,
+       42.035
+      ],
+      [
+       -93.56,
+       42.035
+      ],
+      [
+       -93.56,
+       42.031
+      ]
+     ],
+     [
+      [
+       -93.558,
+       42.0325
+      ],
+      [
+       -93.558,
+       42.0335
+      ],
+      [
+       -93.556,
+       42.0335
+      ],
+      [
+       -93.556,
+       42.0325
+      ],
+      [
+       -93.558,
+       42.0325
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "name": "Slanted paddock",
+    "crop": "pasture"
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -93.552,
+       42.03
+      ],
+      [
+       -93.547,
+       42.031
+      ],
+      [
+       -93.5478,
+       42.0348
+      ],
+      [
+       -93.553,
+       42.0342
+      ],
+      [
+       -93.552,
+       42.03
+      ]
+     ]
+    ]
+   }
+  }
+ ]
+}

@@ -226,10 +226,51 @@
     "tolerances fixed, not per-fabric policy"
    ]
   },
+  "R-021": {
+   "tool": "Stats: correlation significance machinery, now with the Research app permutation engine and spatial weights",
+   "gaps": [
+    "no LISA local indicators"
+   ]
+  },
   "U-022": {
    "tool": "API Playground: live endpoint console",
    "gaps": [
     "terminal UI remains the Console app"
+   ]
+  },
+  "K-018": {
+   "tool": "Ag app FAO-56 crop water use (ETc = Kc x ET0 from Open-Meteo archive)",
+   "gaps": [
+    "no irrigation scheduling optimizer",
+    "no soil moisture probe integration"
+   ]
+  },
+  "R-003": {
+   "tool": "Research app Global Moran's I with seeded permutation p-values and knn or distance-band weights",
+   "gaps": [
+    "LISA cluster map rendering",
+    "bivariate Moran"
+   ]
+  },
+  "H-004": {
+   "tool": "Geohaz app strike and dip solved from surveyed XYZ points (least squares plane)",
+   "gaps": [
+    "field device capture integration",
+    "attitude quality flags beyond RMS"
+   ]
+  },
+  "H-006": {
+   "tool": "Geohaz app stereonet projection, density grid and Fisher structural statistics",
+   "gaps": [
+    "contour smoothing",
+    "plot export"
+   ]
+  },
+  "L-007": {
+   "tool": "Built Env app cut and fill volumes between two DEM grids with depth ranges and balance",
+   "gaps": [
+    "TIN-based volumes",
+    "mass haul diagram"
    ]
   }
  },
@@ -327,11 +368,11 @@
    ]
   },
   "K-003": {
-   "tool": "Raster Lab: single-scene NDVI",
+   "tool": "Raster Lab: single-scene NDVI + Ag app canopy cover fraction on 4-band rasters",
    "gaps": [
     "no multi-date time series",
     "no cloud masking or smoothing",
-    "no per-field join"
+    "no per-field statistics rollup"
    ]
   },
   "H-003": {
@@ -404,9 +445,9 @@
    ]
   },
   "V-007": {
-   "tool": "Workflows: hazard exposure census",
+   "tool": "Workflows: hazard exposure census + Geohaz app buffer and earthquake exposure lists",
    "gaps": [
-    "no exposure schema/attributes",
+    "no exposure schema editor",
     "no loss estimation"
    ]
   },
@@ -430,10 +471,10 @@
    ]
   },
   "K-001": {
-   "tool": "Workflows: parcel area ledger",
+   "tool": "Workflows: parcel area ledger + Ag app parcel geometry audit",
    "gaps": [
-    "static geometry ledger only",
-    "no farm hierarchy or cropping history"
+    "no farm hierarchy or cropping history",
+    "no tenant or ownership links"
    ]
   },
   "K-043": {
@@ -580,9 +621,10 @@
    ]
   },
   "Z-011": {
-   "tool": "Network: pipe network connectivity",
+   "tool": "Network: pipe network connectivity + Energy app Voronoi catchment zones",
    "gaps": [
-    "no pressure zones or hydraulics"
+    "no hydraulics or pressure solvers",
+    "no directed or switch-aware tracing"
    ]
   },
   "Z-012": {
@@ -616,12 +658,6 @@
     "no public-facing viewer or disclosure controls"
    ]
   },
-  "R-021": {
-   "tool": "Stats: correlation significance machinery",
-   "gaps": [
-    "no permutation engine or spatial weights"
-   ]
-  },
   "R-041": {
    "tool": "Stats: attribute descriptive engine",
    "gaps": [
@@ -644,6 +680,177 @@
    "tool": "API Playground: per-request latency capture",
    "gaps": [
     "no aggregate SLO views or alerting"
+   ]
+  },
+  "K-006": {
+   "tool": "Ag app growing degree days and frost dates on a real archive window",
+   "gaps": [
+    "crop-specific phenology stage models",
+    "satellite greening curve fusion"
+   ]
+  },
+  "K-002": {
+   "tool": "Ag app heat-unit zoning from raster band statistics",
+   "gaps": [
+    "multi-layer clustering",
+    "k-means management zones",
+    "zone editor"
+   ]
+  },
+  "N-014": {
+   "tool": "Coastal app coastal vulnerability index (elevation, wave exposure, tidal range ranks + class labels)",
+   "gaps": [
+    "geomorphology and shoreline change rate factors",
+    "map-registered rank layer rendering"
+   ]
+  },
+  "N-018": {
+   "tool": "Coastal app NOAA CO-OPS tide predictions with a US-station coverage honesty note",
+   "gaps": [
+    "harmonic constituent analysis",
+    "non-US station coverage"
+   ]
+  },
+  "N-013": {
+   "tool": "Coastal app transect sampling, beach slope and shoreline sinuosity",
+   "gaps": [
+    "DSAS-style time-series change rates",
+    "shoreline position extraction from imagery"
+   ]
+  },
+  "N-017": {
+   "tool": "Coastal app beach transect slope from DEM or elevation samples",
+   "gaps": [
+    "survey file import formats",
+    "profile smoothing"
+   ]
+  },
+  "Z-016": {
+   "tool": "Energy app solar position, air mass and clear-sky irradiance and daily insolation",
+   "gaps": [
+    "satellite-derived actual irradiance",
+    "weather-adjusted PV output",
+    "shading geometry"
+   ]
+  },
+  "Z-018": {
+   "tool": "Energy app wind rose from real Open-Meteo hourly wind with calm and invalid-row accounting",
+   "gaps": [
+    "offshore-specific wind datasets",
+    "measure-correlate-predict"
+   ]
+  },
+  "Z-014": {
+   "tool": "Energy app demand proxy zones from polygon area and population weights",
+   "gaps": [
+    "metered consumption data",
+    "weather-driven load models"
+   ]
+  },
+  "Z-019": {
+   "tool": "Energy app terrain profile sampling along a line with max gradient flag",
+   "gaps": [
+    "sag and clearance math",
+    "LiDAR point profiles"
+   ]
+  },
+  "R-008": {
+   "tool": "Research app Clark-Evans nearest-neighbor point pattern test with a Monte Carlo null",
+   "gaps": [
+    "Ripley K function",
+    "quadrat analysis"
+   ]
+  },
+  "R-022": {
+   "tool": "Research app bootstrap confidence intervals for means and proportions (deterministic seeded)",
+   "gaps": [
+    "spatial block bootstrap",
+    "cross-validation framework"
+   ]
+  },
+  "W-032": {
+   "tool": "Research app line of sight with Earth curvature and refraction k",
+   "gaps": [
+    "full viewshed raster",
+    "illumination modeling"
+   ]
+  },
+  "W-002": {
+   "tool": "Research app keyed AOI change summary with a geometry fallback and honest upper bounds",
+   "gaps": [
+    "imagery pixel change detection",
+    "spectral index change"
+   ]
+  },
+  "H-002": {
+   "tool": "Geohaz app fault trace buffer with asset exposure counting",
+   "gaps": [
+    "kinematic attribute capture",
+    "lineament extraction"
+   ]
+  },
+  "V-002": {
+   "tool": "Geohaz app live USGS earthquake exposure (magnitude classes, radius exposure, honest declared total)",
+   "gaps": [
+    "ShakeMap integration",
+    "ground motion or damage models"
+   ]
+  },
+  "V-003": {
+   "tool": "Geohaz app slope-only landslide susceptibility prototype",
+   "gaps": [
+    "lithology, rainfall and curvature factors",
+    "calibration with frequency ratio or logistic regression"
+   ]
+  },
+  "V-018": {
+   "tool": "Geohaz app capacity-aware shelter assignment with haversine distances",
+   "gaps": [
+    "network-based routing",
+    "road capacity modeling"
+   ]
+  },
+  "V-004": {
+   "tool": "Ag app Fosberg Fire Weather Index from real hourly wind, temperature and humidity",
+   "gaps": [
+    "fire behavior models",
+    "fuel layer integration"
+   ]
+  },
+  "L-001": {
+   "tool": "Built Env app horizontal alignment geometry (chainage, bearings, curvature radii)",
+   "gaps": [
+    "vertical profile design",
+    "superelevation",
+    "assemblies and templates"
+   ]
+  },
+  "M-028": {
+   "tool": "Built Env app walkability prototype composite (intersection density, land-use mix, network density, dead-end ratio)",
+   "gaps": [
+    "calibrated weights",
+    "mode-specific networks"
+   ]
+  },
+  "M-029": {
+   "tool": "Built Env app street connectivity audit (intersections, dead ends, blocks, cyclomatic number)",
+   "gaps": [
+    "permeability metrics beyond blocks",
+    "directed network analysis"
+   ]
+  },
+  "M-045": {
+   "tool": "Built Env app land-use mix Shannon entropy with class shares",
+   "gaps": [
+    "service-type classification",
+    "neighborhood partitioning"
+   ]
+  },
+  "M-020": {
+   "tool": "Built Env app 2D setback envelope check against parcel orientation and roads",
+   "gaps": [
+    "3D envelope and FAR",
+    "buildout capacity"
    ]
   }
  }

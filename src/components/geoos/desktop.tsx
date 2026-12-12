@@ -3,7 +3,7 @@
 // GEO OS desktop shell: top bar, app dock, active app surface, sticky status
 // bar with the Built by MuhammadWhiz attribution. Single page operating shell.
 import { useEffect, useState, useSyncExternalStore } from "react";
-import { Activity, BookOpen, Compass, Database, FolderOpen, Grid2X2, Map as MapIcon, MapPinned, Calculator, Layers, FileOutput, Box, Workflow, FileText, Search, Table2, TerminalSquare, CircleHelp, LayoutTemplate, Waves, Ship, Route, LandPlot, Sigma, Plug } from "lucide-react";
+import { Activity, BookOpen, Compass, Database, FolderOpen, Grid2X2, Map as MapIcon, MapPinned, Calculator, Layers, FileOutput, Box, Workflow, FileText, Search, Table2, TerminalSquare, CircleHelp, LayoutTemplate, Waves, Ship, Route, LandPlot, Sigma, Plug, Sprout, Anchor, Zap, FlaskConical, Mountain, Building2 } from "lucide-react";
 import { useGeoOs } from "./store";
 import type { AppId } from "./store";
 import { LIVE_MAP } from "@/lib/geoos/live-map-data";
@@ -31,6 +31,12 @@ import { MarineApp } from "./marine-app";
 import { NetworkApp } from "./network-app";
 import { CadastreApp } from "./cadastre-app";
 import { StatsApp } from "./stats-app";
+import { AgApp } from "./ag-app";
+import { CoastalApp } from "./coastal-app";
+import { EnergyApp } from "./energy-app";
+import { ResearchApp } from "./research-app";
+import { GeohazApp } from "./geohaz-app";
+import { BuiltApp } from "./built-app";
 import { PlaygroundApp } from "./playground-app";
 
 const APPS: { id: AppId; label: string; icon: React.ReactNode }[] = [
@@ -58,6 +64,12 @@ const APPS: { id: AppId; label: string; icon: React.ReactNode }[] = [
   { id: "network", label: "Network", icon: <Route className="h-4 w-4" /> },
   { id: "cadastre", label: "Cadastre", icon: <LandPlot className="h-4 w-4" /> },
   { id: "stats", label: "Stats", icon: <Sigma className="h-4 w-4" /> },
+  { id: "ag", label: "Agriculture", icon: <Sprout className="h-4 w-4" /> },
+  { id: "coastal", label: "Coastal", icon: <Anchor className="h-4 w-4" /> },
+  { id: "energy", label: "Energy", icon: <Zap className="h-4 w-4" /> },
+  { id: "research", label: "Research", icon: <FlaskConical className="h-4 w-4" /> },
+  { id: "geohaz", label: "Geohaz", icon: <Mountain className="h-4 w-4" /> },
+  { id: "built", label: "Built Env", icon: <Building2 className="h-4 w-4" /> },
   { id: "playground", label: "API", icon: <Plug className="h-4 w-4" /> },
 ];
 
@@ -102,7 +114,7 @@ export function GeoOsDesktop() {
         <div className="mx-auto flex max-w-[1600px] items-center gap-3 px-4 py-2.5">
           <div className="flex items-baseline gap-2">
             <span className="text-lg font-bold tracking-tight">GEO-OS</span>
-            <span className="text-xs text-zinc-500">v1.3.0</span>
+            <span className="text-xs text-zinc-500">v1.4.0</span>
           </div>
           <span className="hidden text-xs text-zinc-500 sm:inline">professional geospatial operating system</span>
           <div className="ml-auto flex items-center gap-3 text-xs">
@@ -185,6 +197,12 @@ export function GeoOsDesktop() {
             {app === "network" ? <NetworkApp /> : null}
             {app === "cadastre" ? <CadastreApp /> : null}
             {app === "stats" ? <StatsApp /> : null}
+            {app === "ag" ? <AgApp /> : null}
+            {app === "coastal" ? <CoastalApp /> : null}
+            {app === "energy" ? <EnergyApp /> : null}
+            {app === "research" ? <ResearchApp /> : null}
+            {app === "geohaz" ? <GeohazApp /> : null}
+            {app === "built" ? <BuiltApp /> : null}
             {app === "playground" ? <PlaygroundApp /> : null}
           </main>
         </div>

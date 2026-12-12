@@ -1,0 +1,52 @@
+{
+ "note": "deterministic point set for voronoiCatchments, not real asset coordinates",
+ "bbox": {
+  "minLat": 24.84,
+  "maxLat": 24.9,
+  "minLon": 66.98,
+  "maxLon": 67.06
+ },
+ "sites": [
+  {
+   "name": "A",
+   "lat": 24.86,
+   "lon": 67.01
+  },
+  {
+   "name": "B",
+   "lat": 24.88,
+   "lon": 67.01
+  },
+  {
+   "name": "C",
+   "lat": 24.86,
+   "lon": 67.04
+  }
+ ],
+ "loads": [
+  {
+   "lat": 24.855,
+   "lon": 67
+  },
+  {
+   "lat": 24.885,
+   "lon": 67.02
+  },
+  {
+   "lat": 24.862,
+   "lon": 67.038
+  },
+  {
+   "lat": 24.87,
+   "lon": 67.01
+  },
+  {
+   "lat": 24.86,
+   "lon": 67.01
+  },
+  {
+   "lat": 24.9,
+   "lon": 67.06
+  }
+ ]
+}

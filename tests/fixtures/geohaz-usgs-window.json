@@ -1,0 +1,17 @@
+{
+  "description": "Fixed historical USGS FDSN query parameters. The harness replays the query and the independent count endpoint against the live USGS API and cross-checks them; nothing here is recorded response data.",
+  "host": "https://earthquake.usgs.gov",
+  "queryPath": "/fdsnws/event/1/query",
+  "countPath": "/fdsnws/event/1/count",
+  "params": {
+    "format": "geojson",
+    "starttime": "2024-01-01T00:00:00Z",
+    "endtime": "2024-02-01T00:00:00Z",
+    "latitude": 34.05,
+    "longitude": -118.24,
+    "maxradiuskm": 150,
+    "minmagnitude": 2,
+    "orderby": "magnitude"
+  },
+  "minimumExpectedCount": 1
+}

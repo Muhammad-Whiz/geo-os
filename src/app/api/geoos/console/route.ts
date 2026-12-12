@@ -47,7 +47,7 @@ export async function POST(req: Request) {
 export async function GET() {
   return Response.json({
     app: "geo-os console",
-    version: "1.2.0",
+    version: "1.4.0",
     post: "POST { command: string } to execute; unknown commands return a verbatim error with suggestions",
     commands: commandCatalogue(),
   });

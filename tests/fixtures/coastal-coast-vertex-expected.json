@@ -1,0 +1,13 @@
+{
+  "fixture": true,
+  "deterministic": true,
+  "query": {
+    "lat": 24.84,
+    "lon": 67.05
+  },
+  "nearestVertexIndex": 2,
+  "nearestVertexLat": 24.85,
+  "nearestVertexLon": 67.1,
+  "distanceM": 5166.2693819892975,
+  "vertexCount": 5
+}

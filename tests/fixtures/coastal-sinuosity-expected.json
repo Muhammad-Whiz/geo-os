@@ -1,0 +1,18 @@
+{
+  "fixture": true,
+  "deterministic": true,
+  "note": "Ground truth computed with the law of cosines, independent of the haversine implementation under test.",
+  "straight": {
+    "pathLenM": 203161.81436743552,
+    "chordLenM": 203161.81436962786,
+    "sinuosity": 0.999999999989209,
+    "vertices": 21
+  },
+  "zigzag": {
+    "pathLenM": 240974.69361978612,
+    "chordLenM": 162781.56048647422,
+    "sinuosity": 1.4803562080350563,
+    "vertices": 21
+  },
+  "aggregatedSinuosity": 1.213675498734926
+}

@@ -1,0 +1,29 @@
+{
+  "fixture": true,
+  "deterministic": true,
+  "note": "Closed form least squares ground truth for the two transect profile fixtures.",
+  "linear": {
+    "slopeMPerM": 0.014,
+    "slopeDeg": 0.8020885128056375,
+    "r2": 1,
+    "sampleCount": 7,
+    "usedCount": 7,
+    "meanElevationM": 2.6,
+    "minElevationM": 0.5,
+    "maxElevationM": 4.7,
+    "reliefM": 4.2,
+    "netChangeM": 4.2
+  },
+  "withNull": {
+    "slopeMPerM": 0.010000000000000002,
+    "slopeDeg": 0.572938697683486,
+    "r2": 1.0000000000000002,
+    "sampleCount": 7,
+    "usedCount": 6,
+    "meanElevationM": 2.4499999999999997,
+    "minElevationM": 1.2,
+    "maxElevationM": 3.7,
+    "reliefM": 2.5,
+    "netChangeM": 2.5
+  }
+}

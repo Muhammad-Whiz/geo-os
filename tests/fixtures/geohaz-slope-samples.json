@@ -1,0 +1,374 @@
+{
+  "description": "60 slope samples in degrees with exact class counts: 10 in very low (0..5], 15 in low (5..15], 15 in moderate (15..25], 12 in high (25..35], 8 in very high (>35). Mean prototype index is exactly (10*1+15*2+15*3+12*4+8*5)/(60*5) = 173/300. Coordinates are fixed synthetic sample locations; slopes are the input values, not measurements.",
+  "units": "degrees",
+  "expectedClassCounts": [
+    10,
+    15,
+    15,
+    12,
+    8
+  ],
+  "expectedMeanIndex": 0.5766666666666667,
+  "samples": [
+    {
+      "id": "S001",
+      "lat": 34.052,
+      "lon": -118.25,
+      "slopeDeg": 2.5
+    },
+    {
+      "id": "S002",
+      "lat": 34.053,
+      "lon": -118.25,
+      "slopeDeg": 2.5
+    },
+    {
+      "id": "S003",
+      "lat": 34.054,
+      "lon": -118.25,
+      "slopeDeg": 2.5
+    },
+    {
+      "id": "S004",
+      "lat": 34.055,
+      "lon": -118.25,
+      "slopeDeg": 2.5
+    },
+    {
+      "id": "S005",
+      "lat": 34.056,
+      "lon": -118.25,
+      "slopeDeg": 2.5
+    },
+    {
+      "id": "S006",
+      "lat": 34.057,
+      "lon": -118.25,
+      "slopeDeg": 2.5
+    },
+    {
+      "id": "S007",
+      "lat": 34.058,
+      "lon": -118.25,
+      "slopeDeg": 2.5
+    },
+    {
+      "id": "S008",
+      "lat": 34.059,
+      "lon": -118.25,
+      "slopeDeg": 2.5
+    },
+    {
+      "id": "S009",
+      "lat": 34.06,
+      "lon": -118.25,
+      "slopeDeg": 2.5
+    },
+    {
+      "id": "S010",
+      "lat": 34.061,
+      "lon": -118.25,
+      "slopeDeg": 2.5
+    },
+    {
+      "id": "S011",
+      "lat": 34.0625,
+      "lon": -118.25,
+      "slopeDeg": 10
+    },
+    {
+      "id": "S012",
+      "lat": 34.0635,
+      "lon": -118.25,
+      "slopeDeg": 10
+    },
+    {
+      "id": "S013",
+      "lat": 34.0645,
+      "lon": -118.25,
+      "slopeDeg": 10
+    },
+    {
+      "id": "S014",
+      "lat": 34.0655,
+      "lon": -118.25,
+      "slopeDeg": 10
+    },
+    {
+      "id": "S015",
+      "lat": 34.0665,
+      "lon": -118.25,
+      "slopeDeg": 10
+    },
+    {
+      "id": "S016",
+      "lat": 34.0675,
+      "lon": -118.25,
+      "slopeDeg": 10
+    },
+    {
+      "id": "S017",
+      "lat": 34.0685,
+      "lon": -118.25,
+      "slopeDeg": 10
+    },
+    {
+      "id": "S018",
+      "lat": 34.0695,
+      "lon": -118.25,
+      "slopeDeg": 10
+    },
+    {
+      "id": "S019",
+      "lat": 34.0705,
+      "lon": -118.25,
+      "slopeDeg": 10
+    },
+    {
+      "id": "S020",
+      "lat": 34.0515,
+      "lon": -118.249,
+      "slopeDeg": 10
+    },
+    {
+      "id": "S021",
+      "lat": 34.0525,
+      "lon": -118.249,
+      "slopeDeg": 10
+    },
+    {
+      "id": "S022",
+      "lat": 34.0535,
+      "lon": -118.249,
+      "slopeDeg": 10
+    },
+    {
+      "id": "S023",
+      "lat": 34.0545,
+      "lon": -118.249,
+      "slopeDeg": 10
+    },
+    {
+      "id": "S024",
+      "lat": 34.0555,
+      "lon": -118.249,
+      "slopeDeg": 10
+    },
+    {
+      "id": "S025",
+      "lat": 34.0565,
+      "lon": -118.249,
+      "slopeDeg": 10
+    },
+    {
+      "id": "S026",
+      "lat": 34.0575,
+      "lon": -118.249,
+      "slopeDeg": 20
+    },
+    {
+      "id": "S027",
+      "lat": 34.0585,
+      "lon": -118.249,
+      "slopeDeg": 20
+    },
+    {
+      "id": "S028",
+      "lat": 34.0595,
+      "lon": -118.249,
+      "slopeDeg": 20
+    },
+    {
+      "id": "S029",
+      "lat": 34.0605,
+      "lon": -118.249,
+      "slopeDeg": 20
+    },
+    {
+      "id": "S030",
+      "lat": 34.0615,
+      "lon": -118.249,
+      "slopeDeg": 20
+    },
+    {
+      "id": "S031",
+      "lat": 34.0625,
+      "lon": -118.249,
+      "slopeDeg": 20
+    },
+    {
+      "id": "S032",
+      "lat": 34.0635,
+      "lon": -118.249,
+      "slopeDeg": 20
+    },
+    {
+      "id": "S033",
+      "lat": 34.0645,
+      "lon": -118.249,
+      "slopeDeg": 20
+    },
+    {
+      "id": "S034",
+      "lat": 34.0655,
+      "lon": -118.249,
+      "slopeDeg": 20
+    },
+    {
+      "id": "S035",
+      "lat": 34.0665,
+      "lon": -118.249,
+      "slopeDeg": 20
+    },
+    {
+      "id": "S036",
+      "lat": 34.0675,
+      "lon": -118.249,
+      "slopeDeg": 20
+    },
+    {
+      "id": "S037",
+      "lat": 34.0685,
+      "lon": -118.249,
+      "slopeDeg": 20
+    },
+    {
+      "id": "S038",
+      "lat": 34.0695,
+      "lon": -118.249,
+      "slopeDeg": 20
+    },
+    {
+      "id": "S039",
+      "lat": 34.0705,
+      "lon": -118.249,
+      "slopeDeg": 20
+    },
+    {
+      "id": "S040",
+      "lat": 34.0515,
+      "lon": -118.248,
+      "slopeDeg": 20
+    },
+    {
+      "id": "S041",
+      "lat": 34.0522,
+      "lon": -118.248,
+      "slopeDeg": 30
+    },
+    {
+      "id": "S042",
+      "lat": 34.0532,
+      "lon": -118.248,
+      "slopeDeg": 30
+    },
+    {
+      "id": "S043",
+      "lat": 34.0542,
+      "lon": -118.248,
+      "slopeDeg": 30
+    },
+    {
+      "id": "S044",
+      "lat": 34.0552,
+      "lon": -118.248,
+      "slopeDeg": 30
+    },
+    {
+      "id": "S045",
+      "lat": 34.0562,
+      "lon": -118.248,
+      "slopeDeg": 30
+    },
+    {
+      "id": "S046",
+      "lat": 34.0572,
+      "lon": -118.248,
+      "slopeDeg": 30
+    },
+    {
+      "id": "S047",
+      "lat": 34.0582,
+      "lon": -118.248,
+      "slopeDeg": 30
+    },
+    {
+      "id": "S048",
+      "lat": 34.0592,
+      "lon": -118.248,
+      "slopeDeg": 30
+    },
+    {
+      "id": "S049",
+      "lat": 34.0602,
+      "lon": -118.248,
+      "slopeDeg": 30
+    },
+    {
+      "id": "S050",
+      "lat": 34.0612,
+      "lon": -118.248,
+      "slopeDeg": 30
+    },
+    {
+      "id": "S051",
+      "lat": 34.0622,
+      "lon": -118.248,
+      "slopeDeg": 30
+    },
+    {
+      "id": "S052",
+      "lat": 34.0632,
+      "lon": -118.248,
+      "slopeDeg": 30
+    },
+    {
+      "id": "S053",
+      "lat": 34.0638,
+      "lon": -118.248,
+      "slopeDeg": 42
+    },
+    {
+      "id": "S054",
+      "lat": 34.0648,
+      "lon": -118.248,
+      "slopeDeg": 42
+    },
+    {
+      "id": "S055",
+      "lat": 34.0658,
+      "lon": -118.248,
+      "slopeDeg": 42
+    },
+    {
+      "id": "S056",
+      "lat": 34.0668,
+      "lon": -118.248,
+      "slopeDeg": 42
+    },
+    {
+      "id": "S057",
+      "lat": 34.0678,
+      "lon": -118.248,
+      "slopeDeg": 42
+    },
+    {
+      "id": "S058",
+      "lat": 34.0688,
+      "lon": -118.248,
+      "slopeDeg": 42
+    },
+    {
+      "id": "S059",
+      "lat": 34.0698,
+      "lon": -118.248,
+      "slopeDeg": 42
+    },
+    {
+      "id": "S060",
+      "lat": 34.0508,
+      "lon": -118.247,
+      "slopeDeg": 42
+    }
+  ]
+}

@@ -1,0 +1,126 @@
+{
+  "note": "synthetic deterministic DEM profile with a 300 m ridge at 8 km; observer 50 m, target 100 m, 12 km north",
+  "expectClear": false,
+  "samples": [
+    {
+      "lat": 24.86,
+      "lon": 67,
+      "elevationM": 50
+    },
+    {
+      "lat": 24.864695652173914,
+      "lon": 67,
+      "elevationM": 50.435
+    },
+    {
+      "lat": 24.869391304347825,
+      "lon": 67,
+      "elevationM": 50.87
+    },
+    {
+      "lat": 24.87408695652174,
+      "lon": 67,
+      "elevationM": 51.304
+    },
+    {
+      "lat": 24.87878260869565,
+      "lon": 67,
+      "elevationM": 51.739
+    },
+    {
+      "lat": 24.883478260869566,
+      "lon": 67,
+      "elevationM": 52.174
+    },
+    {
+      "lat": 24.888173913043477,
+      "lon": 67,
+      "elevationM": 52.609
+    },
+    {
+      "lat": 24.892869565217392,
+      "lon": 67,
+      "elevationM": 53.044
+    },
+    {
+      "lat": 24.897565217391303,
+      "lon": 67,
+      "elevationM": 53.488
+    },
+    {
+      "lat": 24.902260869565218,
+      "lon": 67,
+      "elevationM": 54.042
+    },
+    {
+      "lat": 24.90695652173913,
+      "lon": 67,
+      "elevationM": 55.521
+    },
+    {
+      "lat": 24.911652173913044,
+      "lon": 67,
+      "elevationM": 62.065
+    },
+    {
+      "lat": 24.916347826086955,
+      "lon": 67,
+      "elevationM": 86.171
+    },
+    {
+      "lat": 24.92104347826087,
+      "lon": 67,
+      "elevationM": 145.752
+    },
+    {
+      "lat": 24.92573913043478,
+      "lon": 67,
+      "elevationM": 235.683
+    },
+    {
+      "lat": 24.930434782608696,
+      "lon": 67,
+      "elevationM": 301.67
+    },
+    {
+      "lat": 24.935130434782607,
+      "lon": 67,
+      "elevationM": 286.105
+    },
+    {
+      "lat": 24.939826086956522,
+      "lon": 67,
+      "elevationM": 204.069
+    },
+    {
+      "lat": 24.944521739130433,
+      "lon": 67,
+      "elevationM": 122.119
+    },
+    {
+      "lat": 24.949217391304348,
+      "lon": 67,
+      "elevationM": 77.559
+    },
+    {
+      "lat": 24.95391304347826,
+      "lon": 67,
+      "elevationM": 62.662
+    },
+    {
+      "lat": 24.958608695652174,
+      "lon": 67,
+      "elevationM": 59.689
+    },
+    {
+      "lat": 24.963304347826085,
+      "lon": 67,
+      "elevationM": 59.619
+    },
+    {
+      "lat": 24.968,
+      "lon": 67,
+      "elevationM": 60.004
+    }
+  ]
+}

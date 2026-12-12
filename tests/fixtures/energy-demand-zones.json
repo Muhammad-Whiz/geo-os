@@ -1,0 +1,99 @@
+{
+ "note": "populations are rounded 2023 Pakistan Bureau of Statistics census figures used as editable sample attributes; polygons are rectangular proxies around approximate district centers, not official boundaries",
+ "loadFactor": 0.65,
+ "diversityFactor": 1,
+ "zones": [
+  {
+   "name": "Karachi Central",
+   "polygon": [
+    {
+     "lat": 24.895,
+     "lon": 66.99
+    },
+    {
+     "lat": 24.895,
+     "lon": 67.07000000000001
+    },
+    {
+     "lat": 24.955000000000002,
+     "lon": 67.07000000000001
+    },
+    {
+     "lat": 24.955000000000002,
+     "lon": 66.99
+    }
+   ],
+   "population": 3820000,
+   "perCapitaW": 450
+  },
+  {
+   "name": "Karachi East",
+   "polygon": [
+    {
+     "lat": 24.855,
+     "lon": 67.07
+    },
+    {
+     "lat": 24.855,
+     "lon": 67.15
+    },
+    {
+     "lat": 24.915000000000003,
+     "lon": 67.15
+    },
+    {
+     "lat": 24.915000000000003,
+     "lon": 67.07
+    }
+   ],
+   "population": 3950000,
+   "perCapitaW": 420
+  },
+  {
+   "name": "Karachi South",
+   "polygon": [
+    {
+     "lat": 24.82,
+     "lon": 66.96
+    },
+    {
+     "lat": 24.82,
+     "lon": 67.04
+    },
+    {
+     "lat": 24.880000000000003,
+     "lon": 67.04
+    },
+    {
+     "lat": 24.880000000000003,
+     "lon": 66.96
+    }
+   ],
+   "population": 2330000,
+   "perCapitaW": 480
+  },
+  {
+   "name": "Korangi",
+   "polygon": [
+    {
+     "lat": 24.799999999999997,
+     "lon": 67.08999999999999
+    },
+    {
+     "lat": 24.799999999999997,
+     "lon": 67.17
+    },
+    {
+     "lat": 24.86,
+     "lon": 67.17
+    },
+    {
+     "lat": 24.86,
+     "lon": 67.08999999999999
+    }
+   ],
+   "population": 3200000,
+   "perCapitaW": 380
+  }
+ ]
+}

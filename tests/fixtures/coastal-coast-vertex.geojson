@@ -1,0 +1,39 @@
+{
+  "fixture": true,
+  "deterministic": true,
+  "note": "Five vertex synthetic coastline used for the nearest vertex scan.",
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "fixture-coast"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            66.9,
+            24.8
+          ],
+          [
+            67,
+            24.82
+          ],
+          [
+            67.1,
+            24.85
+          ],
+          [
+            67.2,
+            24.9
+          ],
+          [
+            67.35,
+            25
+          ]
+        ]
+      }
+    }
+  ]
+}

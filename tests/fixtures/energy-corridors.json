@@ -1,0 +1,41 @@
+{
+ "note": "deterministic polylines for corridorSinuosity, not surveyed alignments",
+ "straight": [
+  {
+   "lat": 24.86,
+   "lon": 67
+  },
+  {
+   "lat": 24.86,
+   "lon": 67.04
+  }
+ ],
+ "zigzag": [
+  {
+   "lat": 24.86,
+   "lon": 67
+  },
+  {
+   "lat": 24.87,
+   "lon": 67.02
+  },
+  {
+   "lat": 24.86,
+   "lon": 67.04
+  }
+ ],
+ "loop": [
+  {
+   "lat": 24.86,
+   "lon": 67
+  },
+  {
+   "lat": 24.87,
+   "lon": 67.02
+  },
+  {
+   "lat": 24.86,
+   "lon": 67
+  }
+ ]
+}

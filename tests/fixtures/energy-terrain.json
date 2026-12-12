@@ -1,0 +1,127 @@
+{
+ "note": "deterministic DEM sample construction for terrainProfile, not real survey elevations",
+ "line": [
+  {
+   "lat": 24.85,
+   "lon": 67
+  },
+  {
+   "lat": 24.85,
+   "lon": 67.02
+  }
+ ],
+ "rampSamples": [
+  {
+   "lat": 24.85,
+   "lon": 67,
+   "elevM": 100
+  },
+  {
+   "lat": 24.85,
+   "lon": 67.002,
+   "elevM": 110
+  },
+  {
+   "lat": 24.85,
+   "lon": 67.004,
+   "elevM": 120
+  },
+  {
+   "lat": 24.85,
+   "lon": 67.006,
+   "elevM": 130
+  },
+  {
+   "lat": 24.85,
+   "lon": 67.008,
+   "elevM": 140
+  },
+  {
+   "lat": 24.85,
+   "lon": 67.01,
+   "elevM": 150
+  },
+  {
+   "lat": 24.85,
+   "lon": 67.012,
+   "elevM": 160
+  },
+  {
+   "lat": 24.85,
+   "lon": 67.014,
+   "elevM": 170
+  },
+  {
+   "lat": 24.85,
+   "lon": 67.016,
+   "elevM": 180
+  },
+  {
+   "lat": 24.85,
+   "lon": 67.018,
+   "elevM": 190
+  },
+  {
+   "lat": 24.85,
+   "lon": 67.02,
+   "elevM": 200
+  }
+ ],
+ "stepSamples": [
+  {
+   "lat": 24.85,
+   "lon": 67,
+   "elevM": 100
+  },
+  {
+   "lat": 24.85,
+   "lon": 67.002,
+   "elevM": 110
+  },
+  {
+   "lat": 24.85,
+   "lon": 67.004,
+   "elevM": 120
+  },
+  {
+   "lat": 24.85,
+   "lon": 67.006,
+   "elevM": 130
+  },
+  {
+   "lat": 24.85,
+   "lon": 67.008,
+   "elevM": 140
+  },
+  {
+   "lat": 24.85,
+   "lon": 67.01,
+   "elevM": 150
+  },
+  {
+   "lat": 24.85,
+   "lon": 67.012,
+   "elevM": 190
+  },
+  {
+   "lat": 24.85,
+   "lon": 67.014,
+   "elevM": 200
+  },
+  {
+   "lat": 24.85,
+   "lon": 67.016,
+   "elevM": 210
+  },
+  {
+   "lat": 24.85,
+   "lon": 67.018,
+   "elevM": 220
+  },
+  {
+   "lat": 24.85,
+   "lon": 67.02,
+   "elevM": 230
+  }
+ ]
+}

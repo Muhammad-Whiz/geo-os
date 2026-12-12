@@ -1,0 +1,96 @@
+{
+  "description": "20 plane orientations (dip direction and dip in degrees) in two clusters: 12 around dip direction 120 / dip 30, 8 around dip direction 310 / dip 60. Deterministic offsets; used for equal-area and equal-angle pole projection, grid density counting and Fisher statistics.",
+  "units": "degrees",
+  "clusterA": {
+    "centerDipDirDeg": 120,
+    "centerDipDeg": 30,
+    "count": 12
+  },
+  "clusterB": {
+    "centerDipDirDeg": 310,
+    "centerDipDeg": 60,
+    "count": 8
+  },
+  "orientations": [
+    {
+      "dipDirDeg": 106,
+      "dipDeg": 24
+    },
+    {
+      "dipDirDeg": 111,
+      "dipDeg": 27
+    },
+    {
+      "dipDirDeg": 116,
+      "dipDeg": 30
+    },
+    {
+      "dipDirDeg": 120,
+      "dipDeg": 26
+    },
+    {
+      "dipDirDeg": 120,
+      "dipDeg": 30
+    },
+    {
+      "dipDirDeg": 124,
+      "dipDeg": 32
+    },
+    {
+      "dipDirDeg": 129,
+      "dipDeg": 35
+    },
+    {
+      "dipDirDeg": 134,
+      "dipDeg": 36
+    },
+    {
+      "dipDirDeg": 113,
+      "dipDeg": 34
+    },
+    {
+      "dipDirDeg": 127,
+      "dipDeg": 28
+    },
+    {
+      "dipDirDeg": 118,
+      "dipDeg": 38
+    },
+    {
+      "dipDirDeg": 123,
+      "dipDeg": 22
+    },
+    {
+      "dipDirDeg": 300,
+      "dipDeg": 55
+    },
+    {
+      "dipDirDeg": 305,
+      "dipDeg": 60
+    },
+    {
+      "dipDirDeg": 310,
+      "dipDeg": 55
+    },
+    {
+      "dipDirDeg": 310,
+      "dipDeg": 60
+    },
+    {
+      "dipDirDeg": 315,
+      "dipDeg": 63
+    },
+    {
+      "dipDirDeg": 320,
+      "dipDeg": 65
+    },
+    {
+      "dipDirDeg": 302,
+      "dipDeg": 66
+    },
+    {
+      "dipDirDeg": 318,
+      "dipDeg": 54
+    }
+  ]
+}

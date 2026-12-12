@@ -1,0 +1,57 @@
+{
+  "description": "Meridional fault trace (lat/lon vertices) plus asset points with hand-computable distances. insideBuffer counts below assume bufferM = 3000: A1 (about 2764 m), A2 (about 2765 m), A3 (0 m, on the trace) and edge (2950 m) are inside; A4 (about 11120 m) and A5 (about 9213 m) are outside. Generated deterministically.",
+  "bufferM": 3000,
+  "trace": [
+    {
+      "lat": 34,
+      "lon": -118
+    },
+    {
+      "lat": 34.05,
+      "lon": -118
+    },
+    {
+      "lat": 34.1,
+      "lon": -118
+    }
+  ],
+  "assets": [
+    {
+      "id": "A1",
+      "lat": 34.05,
+      "lon": -117.97,
+      "note": "east of the middle vertex, about 2765 m"
+    },
+    {
+      "id": "A2",
+      "lat": 34.02,
+      "lon": -118.03,
+      "note": "west of the trace, about 2767 m"
+    },
+    {
+      "id": "A3",
+      "lat": 34.07,
+      "lon": -118,
+      "note": "exactly on the trace, distance 0"
+    },
+    {
+      "id": "A4",
+      "lat": 34.2,
+      "lon": -118,
+      "note": "north beyond the trace end, about 11119 m"
+    },
+    {
+      "id": "A5",
+      "lat": 34.05,
+      "lon": -117.9,
+      "note": "east of the trace, about 9220 m"
+    },
+    {
+      "id": "edge",
+      "lat": 34.049995849266,
+      "lon": -117.967980238648,
+      "note": "at exactly 2950 m haversine east of the middle vertex, 50 m inside the 3000 m buffer"
+    }
+  ],
+  "boundaryDlonDeg": 0.032019762527
+}
