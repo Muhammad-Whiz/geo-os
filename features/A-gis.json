@@ -1,0 +1,1707 @@
+[
+  {
+    "id": "A-001",
+    "dept": "A",
+    "name": "Project file containers",
+    "description": "A project bundles map views, layer references, styles, bookmarks, query definitions and tool settings into one openable artifact. ArcGIS Pro documents project files (.aprx) and QGIS documents project files (.qgz) backed by SQLite, and MapInfo Pro workspaces follow the same pattern. GEO-OS projects also record provenance for every referenced source so hand-offs remain auditable.",
+    "user_problem": "Analysts lose hours reconstructing map setups from scattered files and loose settings when work is revisited or handed to a colleague.",
+    "target_user": "GIS analyst at a municipal government; GIS team lead in an engineering consultancy",
+    "dependencies": [
+      "A-032"
+    ],
+    "components": [
+      "project container store (SQLite-backed)",
+      "layer reference resolver",
+      "project schema migration service"
+    ],
+    "provenance": "existing-industry",
+    "complexity": "medium",
+    "priority": "P0",
+    "commercial": "Table stakes for desktop GIS adoption; agencies and consultancies pay for reliable project files that survive version upgrades and hand-offs.",
+    "testing": "Create a project with file, database and service layers plus styles and bookmarks; save, close, reopen and assert layer order, styles, CRS and bookmarks match exactly; test upgrade from a prior schema version."
+  },
+  {
+    "id": "A-002",
+    "dept": "A",
+    "name": "Workspace profiles and recents",
+    "description": "Per-user profiles hold default data paths, CRS, database connections, tool defaults and UI state separately from projects, following the user profiles documented in QGIS and application options documented in ArcGIS Pro. A recents index tracks recently opened projects, datasets, services and tools for fast re-access. Profiles can be backed up and moved between workstations.",
+    "user_problem": "Every analyst re-entering connections, paths and defaults per machine wastes setup time and drifts into inconsistent configurations across a team.",
+    "target_user": "GIS analyst; GIS administrator managing many desktops",
+    "dependencies": [
+      "A-001"
+    ],
+    "components": [
+      "profile store",
+      "recents index",
+      "connection settings vault reference"
+    ],
+    "provenance": "existing-industry",
+    "complexity": "low",
+    "priority": "P1",
+    "commercial": "GIS administrators at organizations with many desktops pay for profile management because it cuts onboarding and support load.",
+    "testing": "Create two profiles with different defaults and verify isolation of settings and recents; delete a recent item and confirm removal; move a profile folder to another machine and verify behavior."
+  },
+  {
+    "id": "A-003",
+    "dept": "A",
+    "name": "Project templates",
+    "description": "New projects can start from templates that predefine layer groups, connections, CRS, folder structure and starter styles. ArcGIS Pro documents project templates and QGIS supports creating projects from template files. Templates reduce setup drift for teams doing repeat work such as quarterly inspections.",
+    "user_problem": "Teams repeating the same map setup for every job waste time and diverge in structure, making results harder to compare and review.",
+    "target_user": "Program managers running recurring survey or inspection workflows; GIS team lead",
+    "dependencies": [
+      "A-001"
+    ],
+    "components": [
+      "template store",
+      "template instantiation service"
+    ],
+    "provenance": "existing-industry",
+    "complexity": "low",
+    "priority": "P1",
+    "commercial": "Organizations with standardized recurring workflows pay for templates because they enforce consistency and speed up project kickoff.",
+    "testing": "Instantiate a template twice and verify both projects contain identical layer groups, CRS and connections; modify one and confirm the other is unaffected."
+  },
+  {
+    "id": "A-004",
+    "dept": "A",
+    "name": "Project packaging and consolidation",
+    "description": "Collect a project with its referenced data, styles and attachments into a single portable package that unpacks on another workstation, following the Package Project and Consolidate workflows documented in ArcGIS Pro. The packager reports unresolved references before bundling so nothing is silently dropped. Packages are the transport format for offline review and delivery.",
+    "user_problem": "Sharing a project means chasing down every referenced file by hand, and missing sources are usually discovered only after delivery fails on the recipient machine.",
+    "target_user": "Consultant delivering projects to clients; reviewer receiving packaged work",
+    "dependencies": [
+      "A-001",
+      "A-005"
+    ],
+    "components": [
+      "packaging service",
+      "dependency collector",
+      "archive format handler"
+    ],
+    "provenance": "existing-industry",
+    "complexity": "medium",
+    "priority": "P1",
+    "commercial": "Consultancies and contractors pay for packaging because complete deliveries are contractual obligations and failed hand-offs cost money.",
+    "testing": "Package a project referencing mixed local and database sources, unpack on a clean machine and verify all layers open; confirm the pre-packaging report lists unreachable sources."
+  },
+  {
+    "id": "A-005",
+    "dept": "A",
+    "name": "Project dependency graph with impact preview",
+    "description": "A live graph lists every dataset, service, style, model, definition query and saved selection a project depends on, with reachability and freshness status per node. Before an edit session is saved, the graph enumerates downstream artifacts that consume the edited data and previews which results would change. Existing applications list project data sources, but none document dependency-graph impact analysis tied to editing.",
+    "user_problem": "Editors change a source layer without knowing that models, filters and saved selections built on it will silently shift, and errors surface only downstream.",
+    "target_user": "GIS analyst maintaining production datasets; QA reviewer for published maps",
+    "dependencies": [
+      "A-001",
+      "A-076",
+      "A-065"
+    ],
+    "components": [
+      "dependency graph service",
+      "dataset fingerprint store",
+      "impact preview engine"
+    ],
+    "provenance": "proposed",
+    "complexity": "high",
+    "priority": "P2",
+    "commercial": "Data custodians at utilities, cadastres and agencies would pay to prevent silent downstream breakage, which today costs rework and erodes trust in published products.",
+    "testing": "Build a chain where a layer feeds a model and a saved selection; edit the layer and verify both appear in the impact preview; remove the model and confirm the preview updates."
+  },
+  {
+    "id": "A-006",
+    "dept": "A",
+    "name": "Multi-format vector import and export",
+    "description": "Read and write vector data across Shapefile, GeoPackage, GeoJSON, KML, GML, CSV/WKT and CAD-derived formats through a driver layer, with geometry type coercion and Z/M dimension handling. GDAL/OGR documents this driver model, and QGIS, Global Mapper and ArcGIS Pro expose broad driver support. Loading reports format quirks that affect fidelity instead of failing silently.",
+    "user_problem": "Practitioners juggle data from clients, agencies and CAD systems in a dozen formats and lose geometry or attributes on every conversion.",
+    "target_user": "GIS analyst receiving multi-source data; data engineer preparing datasets",
+    "dependencies": [
+      "GDAL"
+    ],
+    "components": [
+      "GDAL/OGR integration",
+      "format driver registry",
+      "import fidelity reporter"
+    ],
+    "provenance": "existing-industry",
+    "complexity": "medium",
+    "priority": "P0",
+    "commercial": "Universal format support is a baseline purchase criterion for every GIS buyer; poor conversion fidelity is a common reason teams keep multiple tools.",
+    "testing": "Round-trip a fixture dataset through each supported format and compare feature counts, geometries and attributes; assert Z/M dimensions survive where the format supports them."
+  },
+  {
+    "id": "A-007",
+    "dept": "A",
+    "name": "On-screen digitizing with edit sessions",
+    "description": "Create point, line and polygon features in freehand, streaming or segmented modes inside an explicit edit session with save, discard and full undo/redo. ArcGIS Pro documents edit sessions and QGIS documents toggle editing with undo/redo. Session boundaries protect users from partial accidental writes.",
+    "user_problem": "Digitizing from imagery or scanned plans is daily work, and accidental partial writes corrupt datasets that others depend on.",
+    "target_user": "GIS technician digitizing parcels, utilities or assets",
+    "dependencies": [
+      "A-008",
+      "GEOS"
+    ],
+    "components": [
+      "editing engine",
+      "edit session journal",
+      "undo/redo stack"
+    ],
+    "provenance": "existing-industry",
+    "complexity": "high",
+    "priority": "P0",
+    "commercial": "Editing is the daily core for municipal and utility GIS teams; a dependable editing engine is a primary purchase driver.",
+    "testing": "Digitize features of each geometry type, undo to empty, redo, save, reload from source and verify persisted geometry matches; discard a session and verify the source is unchanged."
+  },
+  {
+    "id": "A-008",
+    "dept": "A",
+    "name": "Snapping engine",
+    "description": "Snap digitizing and editing actions to vertices, edges, midpoints, intersections and perpendiculars with configurable tolerance and per-layer priority, following the snapping environments documented in ArcGIS Pro and QGIS. Live guides show the snap target before commitment so operators trust the result. Snapping state is saved per project and per user.",
+    "user_problem": "Without reliable snapping, digitized boundaries drift and adjacent features do not close, producing slivers and topology errors that cost hours to clean.",
+    "target_user": "GIS technician digitizing parcel fabric or utility networks",
+    "dependencies": [
+      "GEOS"
+    ],
+    "components": [
+      "snapping candidate index",
+      "tolerance manager",
+      "snap guide renderer"
+    ],
+    "provenance": "existing-industry",
+    "complexity": "medium",
+    "priority": "P0",
+    "commercial": "Snapping quality directly determines editing throughput; teams replace tools that snap unreliably.",
+    "testing": "Digitize near known coordinates with each snap mode and assert resulting vertex coordinates equal the target within tolerance; verify tolerance changes alter behavior."
+  },
+  {
+    "id": "A-009",
+    "dept": "A",
+    "name": "Vertex and coordinate-precise geometry editing",
+    "description": "Move, add and delete vertices, reshape segments, and enter exact coordinates, distances and angles through a numeric constraints panel. QGIS documents the Advanced Digitizing panel and ArcGIS Pro documents vertex editing with absolute and relative coordinate entry. This closes the gap between freehand sketching and survey-grade coordinate input.",
+    "user_problem": "Editing against surveyed coordinates through mouse dragging alone introduces errors that violate cadastral and engineering tolerances.",
+    "target_user": "GIS technician maintaining parcel or asset geometry; survey technician loading measured points",
+    "dependencies": [
+      "A-008",
+      "GEOS"
+    ],
+    "components": [
+      "vertex editor",
+      "numeric constraint engine",
+      "geometry verifier"
+    ],
+    "provenance": "existing-industry",
+    "complexity": "medium",
+    "priority": "P0",
+    "commercial": "Cadastral and utility editors pay for numeric geometry entry because it is required to honor legal and engineering tolerances.",
+    "testing": "Enter exact vertex coordinates and distances on a test line and assert output geometry matches analytic values; verify segment reshape preserves snapped coincidences."
+  },
+  {
+    "id": "A-010",
+    "dept": "A",
+    "name": "Topology-aware editing",
+    "description": "Shared-boundary editing where moving a vertex propagates to every feature sharing that edge, following map topology editing documented in ArcGIS Pro and GRASS vector topology. GEO-OS extends this with continuous rule evaluation during digitizing, so gaps and overlaps are flagged the moment they are created rather than after a separate validation pass. Shared geometry updates stay consistent across the layer set.",
+    "user_problem": "Editing one parcel boundary silently desynchronizes neighbors, and the resulting gaps and overlaps are found late in batch checks.",
+    "target_user": "Cadastral editor maintaining parcel fabric; utility editor keeping connected networks",
+    "dependencies": [
+      "A-007",
+      "GEOS"
+    ],
+    "components": [
+      "shared geometry graph",
+      "live rule evaluator",
+      "violation highlighter"
+    ],
+    "provenance": "hybrid",
+    "complexity": "high",
+    "priority": "P1",
+    "commercial": "Parcel and network custodians pay for topology-safe editing because post-hoc cleanup of shared-boundary errors is a persistent cost.",
+    "testing": "Move a shared vertex in a fixture parcel set and assert all neighbors updated; create an overlap during editing and verify the violation flag appears without running a batch validation."
+  },
+  {
+    "id": "A-011",
+    "dept": "A",
+    "name": "Multipart feature handling",
+    "description": "Explode multipart features to single parts, merge selected features into one multipart feature, and edit or delete individual parts. ArcGIS Pro and QGIS document these operations. Correct multipart handling prevents double-counting in area statistics and summaries.",
+    "user_problem": "Multipart features inflate counts and areas in reports when analysts do not realize one record spans several polygons.",
+    "target_user": "GIS analyst producing area statistics; data custodian cleaning imported data",
+    "dependencies": [
+      "GEOS"
+    ],
+    "components": [
+      "part manipulation service",
+      "multipart integrity checks"
+    ],
+    "provenance": "existing-industry",
+    "complexity": "low",
+    "priority": "P1",
+    "commercial": "Needed by anyone producing authoritative statistics from parcel or habitat layers; small but expected capability in the core editing bundle.",
+    "testing": "Explode a known multipart polygon and verify part count and total area conservation; merge parts back and compare geometry to the original."
+  },
+  {
+    "id": "A-012",
+    "dept": "A",
+    "name": "Tracing and auto-complete digitizing",
+    "description": "Trace along existing shared boundaries and auto-complete new polygons against adjacent features so shared edges match exactly. QGIS documents auto-trace and ArcGIS Pro documents autocomplete polygon construction. This removes the most common source of sliver errors in manual digitizing.",
+    "user_problem": "Redrawing boundaries that already exist beside other features produces tiny mismatches that accumulate into unusable polygon fabrics.",
+    "target_user": "GIS technician digitizing subdivisions or land cover patches",
+    "dependencies": [
+      "A-007",
+      "A-008"
+    ],
+    "components": [
+      "trace path finder",
+      "auto-complete geometry solver"
+    ],
+    "provenance": "existing-industry",
+    "complexity": "medium",
+    "priority": "P2",
+    "commercial": "Speeds up high-volume digitizing contracts; survey and mapping contractors price jobs by digitized feature, so throughput tools have direct value.",
+    "testing": "Trace a fixture boundary and assert the resulting segment coincides with the source; auto-complete a polygon against a neighbor and assert zero-area gap."
+  },
+  {
+    "id": "A-013",
+    "dept": "A",
+    "name": "Export schema mapping",
+    "description": "Rename, reorder, derive and coerce fields, and select target geometry type when exporting, so downstream systems receive their expected schema. FME documents visual schema mapping in Workbench and GDAL supports field selection and layer creation options on export. Mapping definitions are saved and reusable across deliveries.",
+    "user_problem": "Each recipient system demands its own field names and types, and ad hoc conversions break on every delivery cycle.",
+    "target_user": "Data supplier feeding government portals; GIS analyst producing standard exchange formats",
+    "dependencies": [
+      "A-006",
+      "GDAL"
+    ],
+    "components": [
+      "schema mapper",
+      "reusable mapping definitions",
+      "type coercion library"
+    ],
+    "provenance": "existing-industry",
+    "complexity": "medium",
+    "priority": "P1",
+    "commercial": "Data providers pay for reusable schema mappings because delivery specifications recur and manual remapping is a recurring cost.",
+    "testing": "Export a fixture with a saved mapping and assert target field names, order and types; verify a type coercion that loses precision raises a documented warning."
+  },
+  {
+    "id": "A-014",
+    "dept": "A",
+    "name": "Raster display and rendering configuration",
+    "description": "Render GeoTIFF, COG, IMG, NetCDF and related formats with grayscale or percentage stretch, palettes, multi-band combinations, nodata masking and transparency. QGIS and ArcGIS Pro document raster symbology and GDAL documents the driver coverage. Display choices here underpin every visual interpretation task.",
+    "user_problem": "Imagery and model rasters look wrong or hide information unless stretch, palette and nodata handling are set deliberately, and users cannot tell whether what they see is meaningful.",
+    "target_user": "GIS analyst interpreting imagery and analysis rasters",
+    "dependencies": [
+      "GDAL"
+    ],
+    "components": [
+      "raster rendering pipeline",
+      "stretch and palette engine",
+      "nodata handler"
+    ],
+    "provenance": "existing-industry",
+    "complexity": "medium",
+    "priority": "P0",
+    "commercial": "Baseline capability for any raster-using buyer; correct default rendering reduces misinterpretation complaints in environmental and planning work.",
+    "testing": "Load fixture rasters with known statistics and assert stretch output values at sample pixels; verify nodata pixels are excluded from rendering and statistics."
+  },
+  {
+    "id": "A-015",
+    "dept": "A",
+    "name": "Pyramids and overview generation",
+    "description": "Build multi-resolution overviews internally or as sidecar files with selectable resampling so large rasters draw quickly at small scales, following gdaladdo and raster pyramids documented for ArcGIS Pro. Overview state is tracked so stale pyramids are flagged when source data changes. The builder runs as a background job for large mosaics.",
+    "user_problem": "Large imagery becomes unusable in desktop sessions without overviews, and stale pyramids mislead users after source updates.",
+    "target_user": "GIS analyst serving and viewing large imagery; data manager maintaining raster stores",
+    "dependencies": [
+      "GDAL"
+    ],
+    "components": [
+      "overview builder",
+      "resampling kernels",
+      "staleness tracker"
+    ],
+    "provenance": "existing-industry",
+    "complexity": "low",
+    "priority": "P1",
+    "commercial": "Anyone serving imagery pays for fast display; overview automation protects the perceived performance of the whole platform.",
+    "testing": "Build overviews on a large fixture raster and measure draw time improvement; modify the source and verify the staleness flag appears."
+  },
+  {
+    "id": "A-016",
+    "dept": "A",
+    "name": "Resampling and cell-grid control",
+    "description": "Choose nearest-neighbour, bilinear, cubic, average or majority resampling for reprojection, grid alignment and analysis, matching the resampling controls documented for gdalwarp and ArcGIS Pro geoprocessing environments. Explicit control prevents silent value distortion in analytical rasters. The choice is recorded in outputs for reproducibility.",
+    "user_problem": "Default resampling silently changes cell values, and analysts discover biased results only when cross-checking against field data.",
+    "target_user": "Environmental analyst combining rasters on different grids; raster data manager",
+    "dependencies": [
+      "GDAL"
+    ],
+    "components": [
+      "resampling kernel library",
+      "grid alignment service"
+    ],
+    "provenance": "existing-industry",
+    "complexity": "low",
+    "priority": "P1",
+    "commercial": "Required by analysis-heavy users who must defend methodology; explicit resampling control is expected in scientific procurement.",
+    "testing": "Resample a synthetic raster with each kernel and assert output cell values match analytic expectations for that kernel."
+  },
+  {
+    "id": "A-017",
+    "dept": "A",
+    "name": "Raster reclassification",
+    "description": "Remap continuous values to classes through tables, ranges or expressions, producing categorical rasters for suitability, zoning and risk work. ArcGIS Pro Reclassify and GRASS r.reclass document this capability. Reclass maps are saved, versioned and reusable across projects so classification schemes stay consistent over time.",
+    "user_problem": "Analysts retype the same classification tables per project, and inconsistent classes across runs make maps incomparable.",
+    "target_user": "Environmental and planning analyst producing suitability and risk maps",
+    "dependencies": [
+      "A-014",
+      "GDAL"
+    ],
+    "components": [
+      "reclass table engine",
+      "saved reclass maps"
+    ],
+    "provenance": "existing-industry",
+    "complexity": "low",
+    "priority": "P1",
+    "commercial": "Core for suitability and risk workflows in consulting and government; reusable reclass maps are what turn a one-off tool into a standard method.",
+    "testing": "Apply a known remap table to a fixture raster and assert output class values at sample cells; verify unclassified ranges behave per the nodata policy."
+  },
+  {
+    "id": "A-018",
+    "dept": "A",
+    "name": "Local and cell statistics across raster stacks",
+    "description": "Compute per-cell minimum, maximum, mean, sum, range and count across a set of aligned rasters, the capability documented by ArcGIS Cell Statistics and GRASS r.series. Misaligned grids are handled with an explicit resampling policy rather than silent snapping. Outputs record which inputs and policy produced them.",
+    "user_problem": "Combining scenario, season or sensor rasters cell by cell is required for change and risk work, and silent grid misalignment corrupts the result.",
+    "target_user": "Environmental analyst; hazard modeler; agricultural analyst",
+    "dependencies": [
+      "GDAL",
+      "A-016"
+    ],
+    "components": [
+      "stack alignment checker",
+      "local statistics engine"
+    ],
+    "provenance": "existing-industry",
+    "complexity": "medium",
+    "priority": "P2",
+    "commercial": "Used by consulting and research teams for multi-scenario analysis; part of the analytical credibility that justifies platform purchases.",
+    "testing": "Run each statistic over aligned fixture rasters and verify per-cell results against reference values; feed misaligned grids and verify the policy prompt appears."
+  },
+  {
+    "id": "A-019",
+    "dept": "A",
+    "name": "Virtual mosaics and raster collections",
+    "description": "Compose many rasters into one logical mosaic without copying pixels, the pattern documented by GDAL VRT and ArcGIS mosaic datasets. GEO-OS extends this by mixing local files and remote services in one mosaic with per-source health status and automatic substitution when a source is unreachable. The mosaic behaves as one layer for styling, statistics and export.",
+    "user_problem": "Tile inventories span local archives and services, and stitching them by hand duplicates data or breaks whenever one source moves.",
+    "target_user": "Imagery librarian; GIS analyst working across tiled coverage",
+    "dependencies": [
+      "GDAL"
+    ],
+    "components": [
+      "mosaic composer",
+      "per-source health monitor",
+      "fallback substitution logic"
+    ],
+    "provenance": "hybrid",
+    "complexity": "medium",
+    "priority": "P2",
+    "commercial": "Imagery-intensive organizations (mapping agencies, aerial survey firms) pay for seamless access to mixed archives without duplicating storage.",
+    "testing": "Build a mosaic from local and remote sources, verify seamless draw across source boundaries, then block one source and confirm the mosaic still renders with a health warning."
+  },
+  {
+    "id": "A-020",
+    "dept": "A",
+    "name": "Attribute table browser",
+    "description": "Sortable, searchable attribute grid with field summary statistics, multi-row selection synchronized with the map, column show/hide and conditional formatting. QGIS attribute tables and ArcGIS Pro table views document this core surface. Large tables are served incrementally rather than fully loaded.",
+    "user_problem": "Inspecting and correcting records is half of daily GIS work, and tables that choke on large datasets or desynchronize from the map waste hours.",
+    "target_user": "GIS analyst at a municipal government; asset data custodian",
+    "dependencies": [
+      "GDAL",
+      "PostGIS"
+    ],
+    "components": [
+      "virtualized table grid",
+      "selection sync bridge",
+      "field summary engine"
+    ],
+    "provenance": "existing-industry",
+    "complexity": "medium",
+    "priority": "P0",
+    "commercial": "Universal need; responsive large-table handling is a common benchmark buyers test during evaluation.",
+    "testing": "Open a large fixture table, verify scrolling and sorting stay responsive and selection sync matches map selection counts; test filters against known subsets."
+  },
+  {
+    "id": "A-021",
+    "dept": "A",
+    "name": "Field calculator and calculated fields",
+    "description": "Create or update fields through an expression engine spanning attributes, geometry functions and conditionals, with result preview and stored virtual fields that compute on the fly without altering the source. QGIS documents virtual fields and the field calculator; ArcGIS Pro documents Calculate Field. Expressions are validated before execution with row-level error reporting.",
+    "user_problem": "Bulk attribute correction and derivation is constant work, and unvalidated bulk updates destroy data faster than any other routine task.",
+    "target_user": "GIS analyst maintaining authoritative layers",
+    "dependencies": [
+      "A-020"
+    ],
+    "components": [
+      "expression engine",
+      "virtual field store",
+      "preview sampler"
+    ],
+    "provenance": "existing-industry",
+    "complexity": "medium",
+    "priority": "P0",
+    "commercial": "Daily-driver capability; preview and validation features are what convince custodians to trust a platform with authoritative data.",
+    "testing": "Apply expressions with known outputs to fixture data and assert results; introduce a type error and verify the validator reports it before any write."
+  },
+  {
+    "id": "A-022",
+    "dept": "A",
+    "name": "Attribute joins with key diagnostics",
+    "description": "Join external tables to layers by key with live or materialized results and explicit cardinality handling, following Add Join documented in ArcGIS Pro and joins documented in QGIS. GEO-OS adds pre-join diagnostics that report key type mismatches, duplicate keys and unmatched record rates before the join is applied, catching silent row multiplication. Join definitions persist in the project.",
+    "user_problem": "Joins on dirty keys multiply or drop rows silently, and the damage is often noticed only in downstream statistics.",
+    "target_user": "GIS analyst joining census, asset or finance tables to geometry",
+    "dependencies": [
+      "A-020"
+    ],
+    "components": [
+      "join engine",
+      "key diagnostics analyzer",
+      "live join provider"
+    ],
+    "provenance": "hybrid",
+    "complexity": "medium",
+    "priority": "P1",
+    "commercial": "Analysts who join external records weekly pay for diagnostics because bad joins directly corrupt published statistics.",
+    "testing": "Join tables with known duplicate and unmatched keys and assert the diagnostic report matches expectations; verify a one-to-many join produces the declared row counts."
+  },
+  {
+    "id": "A-023",
+    "dept": "A",
+    "name": "Relates and one-to-many browsing",
+    "description": "Define one-to-many relationships and navigate related records from a selected feature without denormalizing the data, following ArcGIS Pro relates and QGIS relations. Related record views support editing when the source allows it. Relationship definitions are shared with the layer schema.",
+    "user_problem": "One-to-many data such as inspections per asset or owners per parcel cannot be flattened without losing structure or duplicating geometry.",
+    "target_user": "Asset manager tracking inspections; parcel analyst handling ownership history",
+    "dependencies": [
+      "A-020"
+    ],
+    "components": [
+      "relationship registry",
+      "related record viewer"
+    ],
+    "provenance": "existing-industry",
+    "complexity": "low",
+    "priority": "P1",
+    "commercial": "Valuable wherever structured records attach to features; strengthens the case for the platform over flat-file tools.",
+    "testing": "Define a one-to-many relationship on fixture data, select a parent and verify the related record list matches known children; edit a child where writable and confirm persistence."
+  },
+  {
+    "id": "A-024",
+    "dept": "A",
+    "name": "Domains, constraints and custom forms",
+    "description": "Coded-value and range domains, conditional form sections, defaults and validation messages govern attribute entry, following ArcGIS Pro domains and subtypes and QGIS edit widgets and attribute forms. Forms are defined per layer and shared with the project so data entry is uniform across editors. Violations are blocked or flagged at entry time.",
+    "user_problem": "Free-text entry produces inconsistent categories that break filtering, symbology and reporting downstream.",
+    "target_user": "Data entry teams in utilities and public works; crowdsourced mapping coordinators",
+    "dependencies": [
+      "A-021"
+    ],
+    "components": [
+      "domain registry",
+      "form designer",
+      "input validation engine"
+    ],
+    "provenance": "existing-industry",
+    "complexity": "medium",
+    "priority": "P1",
+    "commercial": "Organizations with many editors and data standards pay for domains because they prevent the data quality debt that later costs remediation projects.",
+    "testing": "Enter values violating a coded domain and verify rejection with the configured message; verify conditional sections appear only when trigger fields match."
+  },
+  {
+    "id": "A-025",
+    "dept": "A",
+    "name": "Definition query builder with saved filters",
+    "description": "Persistent per-layer filters built in a validated expression editor, with a reusable library of saved queries, following ArcGIS Pro definition queries and MapInfo Pro saved queries. Filters travel with layers in projects and can be toggled without data modification. Filter state is visible on the layer at all times so users never mistake a filtered view for the full dataset.",
+    "user_problem": "Analysts repeatedly rebuild the same subsets by hand and forget that a filter is active, publishing incomplete maps.",
+    "target_user": "GIS analyst preparing themed views; reviewer checking published layers",
+    "dependencies": [
+      "A-020"
+    ],
+    "components": [
+      "expression editor",
+      "saved query library",
+      "filter applier"
+    ],
+    "provenance": "existing-industry",
+    "complexity": "low",
+    "priority": "P0",
+    "commercial": "Everyday capability across all buyer segments; visible filter state reduces the embarrassing error of publishing partial data.",
+    "testing": "Apply a known filter and assert visible feature counts; save, reopen the project and verify the filter and its saved copy persist and re-apply identically."
+  },
+  {
+    "id": "A-026",
+    "dept": "A",
+    "name": "Spatial predicate queries",
+    "description": "Filter or select features by intersects, contains, within, crosses, touches and distance predicates against other layers or interactively drawn geometries, with PostGIS ST_ predicate semantics and QGIS geometry functions documenting the approach. Distance predicates honor CRS-appropriate geodesic or planar measurement. Predicate results are reusable as layers, selections or exports.",
+    "user_problem": "Finding everything inside, near or crossing something else is the fundamental spatial question, and inconsistent predicate semantics produce wrong answers silently.",
+    "target_user": "GIS analyst; planner screening sites; emergency analyst",
+    "dependencies": [
+      "GEOS",
+      "A-066"
+    ],
+    "components": [
+      "predicate evaluator",
+      "geodesic distance service",
+      "drawn-geometry input"
+    ],
+    "provenance": "existing-industry",
+    "complexity": "medium",
+    "priority": "P0",
+    "commercial": "Core spatial reasoning capability demanded by every professional buyer; correctness here anchors trust in the whole stack.",
+    "testing": "Run each predicate against fixture layers with known expected sets and assert exact matches; verify a distance query returns consistent results in planar and geodesic modes on a projected test area."
+  },
+  {
+    "id": "A-027",
+    "dept": "A",
+    "name": "Combined attribute and location query builder",
+    "description": "Compose single queries mixing attribute comparisons and spatial predicates with grouping, precedence and negation, as documented in the QGIS expression engine and PostGIS SQL. The builder previews match counts before execution and explains the evaluated structure. Queries are saved and shareable like other project objects.",
+    "user_problem": "Real screening questions mix attributes and location (vacant parcels over two hectares inside the flood zone), and stitching separate filters by hand invites mistakes.",
+    "target_user": "Planner; site analyst; regulator running criteria checks",
+    "dependencies": [
+      "A-025",
+      "A-026"
+    ],
+    "components": [
+      "composite query planner",
+      "match count preview"
+    ],
+    "provenance": "existing-industry",
+    "complexity": "medium",
+    "priority": "P1",
+    "commercial": "Directly serves land screening and compliance checks that consulting firms and agencies bill for; saves analyst hours per study.",
+    "testing": "Execute composite queries with hand-computed expected results on fixture data; verify precedence and negation behave per the documented grammar."
+  },
+  {
+    "id": "A-028",
+    "dept": "A",
+    "name": "Federated cross-source query",
+    "description": "One declarative query is planned and executed across heterogeneous sources such as files, GeoPackage, PostGIS, WFS and ArcGIS REST, with predicate pushdown wherever a source supports it and unified results usable as a single layer for styling and selection. Current products require per-source queries and manual reconciliation; no product documents unified query planning across this source mix.",
+    "user_problem": "Answers that require combining a file, a database and a live service today mean multiple exports and a fragile manual merge.",
+    "target_user": "Enterprise GIS analyst working across legacy and modern stores; integration engineer",
+    "dependencies": [
+      "A-026",
+      "GDAL",
+      "PostGIS"
+    ],
+    "components": [
+      "query planner with source adapters",
+      "predicate pushdown layer",
+      "unified schema mapper"
+    ],
+    "provenance": "proposed",
+    "complexity": "very-high",
+    "priority": "P3",
+    "commercial": "Large organizations with mixed data estates would pay to eliminate the export-merge cycle; the savings grow with the number of disconnected sources.",
+    "testing": "Run a join-style federated query across a file, a PostGIS table and a WFS endpoint and verify results equal the union of per-source reference queries; measure that pushdown reduces transferred records."
+  },
+  {
+    "id": "A-029",
+    "dept": "A",
+    "name": "Layer tree with ordering, grouping and visibility",
+    "description": "Draw order, nested groups, per-layer and group visibility with master toggles, all synchronized with the map canvas, following the QGIS layers panel and ArcGIS Pro contents pane. Group state persists in the project and supports drag reorganization. Visibility changes are undoable.",
+    "user_problem": "Compositional control of dozens of layers is the base of every map product, and panels that fight the user slow every task.",
+    "target_user": "Every GIS professional; cartographic reviewer checking draw order",
+    "dependencies": [
+      "A-001"
+    ],
+    "components": [
+      "layer tree model",
+      "render order manager",
+      "group visibility propagator"
+    ],
+    "provenance": "existing-industry",
+    "complexity": "low",
+    "priority": "P0",
+    "commercial": "Baseline usability capability; sluggish or buggy layer management is a leading evaluation complaint.",
+    "testing": "Reorder and group layers, verify draw order changes rendering accordingly, save and reload and assert identical structure and state."
+  },
+  {
+    "id": "A-030",
+    "dept": "A",
+    "name": "Scale-dependent visibility and rendering rules",
+    "description": "Per-layer and per-class minimum and maximum display scales keep dense data legible as users zoom, following scale ranges documented in ArcGIS Pro and QGIS scale-dependent visibility. Scale rules apply to layers, labels and rule-based styles. Effective ranges are visible in the layer panel so behavior is predictable.",
+    "user_problem": "National datasets rendered at street level drown the map, and users cannot tell whether features are missing or merely hidden.",
+    "target_user": "GIS analyst serving multi-scale maps; web map publisher",
+    "dependencies": [
+      "A-029"
+    ],
+    "components": [
+      "scale range manager",
+      "render rule evaluator"
+    ],
+    "provenance": "existing-industry",
+    "complexity": "low",
+    "priority": "P0",
+    "commercial": "Required for usable multi-scale products in every sector; visible scale rules reduce support questions about missing data.",
+    "testing": "Zoom through defined scale ranges and assert layer and class visibility matches configured thresholds; verify label rules respect the same ranges."
+  },
+  {
+    "id": "A-031",
+    "dept": "A",
+    "name": "Style assignment and stored style switching",
+    "description": "Attach named styles to layers, switch between stored styles without redefinition, and import or export style files, following QGIS .qml styles and ArcGIS Pro .lyrx files. Style libraries are shared across projects and searchable. Switching styles never alters the underlying data.",
+    "user_problem": "Teams redesign symbology for every map instead of reusing governed styles, so related maps look inconsistent.",
+    "target_user": "Cartographic lead enforcing house styles; analyst reusing thematic styles",
+    "dependencies": [
+      "A-029"
+    ],
+    "components": [
+      "style repository",
+      "style applier",
+      "style import/export handlers"
+    ],
+    "provenance": "existing-industry",
+    "complexity": "low",
+    "priority": "P1",
+    "commercial": "Organizations with brand and mapping standards pay for style libraries to keep outputs consistent across authors.",
+    "testing": "Save two styles on a fixture layer, switch and verify rendering changes; export and re-import a style and assert identical rendering parameters."
+  },
+  {
+    "id": "A-032",
+    "dept": "A",
+    "name": "Data source browser, loading and repair",
+    "description": "A catalog tree over files, folders, databases and services with drag-drop loading, format auto-detection and metadata preview, following QGIS Browser and ArcGIS Pro Catalog. Broken data sources are detected on project open and relinked through a guided repair flow, as documented in QGIS unavailable-layer handling. The browser is the single front door for all data access.",
+    "user_problem": "Data access is scattered across dialogs and moving a folder breaks projects, with repair today a manual hunt for paths.",
+    "target_user": "GIS analyst connecting to agency stores; administrator fixing broken projects",
+    "dependencies": [
+      "GDAL",
+      "PostGIS"
+    ],
+    "components": [
+      "catalog tree service",
+      "format detector",
+      "source repair wizard"
+    ],
+    "provenance": "existing-industry",
+    "complexity": "medium",
+    "priority": "P0",
+    "commercial": "Data access quality shapes first impressions; guided repair cuts the support cost of moved or renamed sources.",
+    "testing": "Move a fixture file, reopen the project, verify the broken source is reported and repair succeeds after relinking; verify format auto-detection on mixed-folder drops."
+  },
+  {
+    "id": "A-033",
+    "dept": "A",
+    "name": "Task-based layer view presets",
+    "description": "Named presets switch an entire map's visibility, filters, styles and basemap in one action for tasks such as editing review, map production or field checking. QGIS documents map themes that switch layer visibility sets; extending presets to cover filters, styles and basemaps as governed, shareable task bundles is the new combination. Presets are listed with descriptions so newcomers pick the right context.",
+    "user_problem": "Before every task users manually flip a dozen layer states, and missed toggles lead to editing against wrong layers or printing wrong basemaps.",
+    "target_user": "Production teams alternating between editing and cartography; field crews with predefined contexts",
+    "dependencies": [
+      "A-029",
+      "A-031",
+      "A-025"
+    ],
+    "components": [
+      "preset store",
+      "state snapshot engine",
+      "preset switcher"
+    ],
+    "provenance": "hybrid",
+    "complexity": "medium",
+    "priority": "P2",
+    "commercial": "Operations-heavy teams pay for workflow presets because they reduce context-switch errors during repetitive production cycles.",
+    "testing": "Capture a preset, change several layer states, switch back and verify every captured state is restored exactly; share the preset into another project and repeat."
+  },
+  {
+    "id": "A-034",
+    "dept": "A",
+    "name": "Spatial index creation and management",
+    "description": "Create, verify and drop spatial indexes on datasets, with automatic detection of missing indexes at load, following PostGIS GiST indexing, QGIS spatial index tooling and GDAL index support. Index state is surfaced per layer so slow queries are diagnosable. Indexing policy can be set per data type and size.",
+    "user_problem": "Large datasets become unusable for interactive queries when indexes are missing, and users blame the software rather than the data.",
+    "target_user": "Database administrator; GIS analyst with large parcel or asset layers",
+    "dependencies": [
+      "PostGIS",
+      "GDAL"
+    ],
+    "components": [
+      "index builder",
+      "index state inspector",
+      "auto-index policy"
+    ],
+    "provenance": "existing-industry",
+    "complexity": "medium",
+    "priority": "P1",
+    "commercial": "Performance capability that determines interactive usability at scale; a strong differentiator in benchmarks against legacy stacks.",
+    "testing": "Benchmark spatial predicate queries with and without an index on a large fixture dataset and assert the documented speedup; verify auto-index triggers on unindexed loads."
+  },
+  {
+    "id": "A-035",
+    "dept": "A",
+    "name": "Layer statistics and summaries",
+    "description": "On-demand feature counts, extents, per-field minima, maxima, means, distinct values and null rates, computable over full layers or filtered subsets, following ogrinfo reports and the QGIS statistics panel. Statistics respect active definition queries and selections. Results are exportable for documentation and QA records.",
+    "user_problem": "Quick data profiling is needed before every analysis and publication, and ad hoc counting in external tools is slow and error-prone.",
+    "target_user": "GIS analyst profiling datasets; QA reviewer validating deliverables",
+    "dependencies": [
+      "A-020",
+      "GDAL"
+    ],
+    "components": [
+      "statistics engine",
+      "filtered subset evaluator"
+    ],
+    "provenance": "existing-industry",
+    "complexity": "low",
+    "priority": "P1",
+    "commercial": "Profile-driven QA is standard in data-focused organizations; fast statistics reduce time spent in side tools.",
+    "testing": "Compute statistics on fixture data with known values and assert exact results; apply a definition query and verify statistics recompute over the filtered subset only."
+  },
+  {
+    "id": "A-036",
+    "dept": "A",
+    "name": "Adaptive draw-time quality",
+    "description": "The renderer continuously measures frame cost per layer and temporarily degrades only layers that exceed their budget, using geometry simplification, label thinning and deferred raster decode, restoring full quality when interaction stops. QGIS documents manual geometry simplification settings, but automatic budget-driven per-layer degradation is not documented in any product. Degradation state is indicated so users know when they see a reduced view.",
+    "user_problem": "Maps with one heavy layer stutter for every interaction, and current fixes require each user to hand-tune simplification settings.",
+    "target_user": "Analysts working with dense national datasets; field users on modest hardware",
+    "dependencies": [
+      "A-030",
+      "A-014"
+    ],
+    "components": [
+      "render cost profiler",
+      "per-layer budget manager",
+      "quality policy engine"
+    ],
+    "provenance": "proposed",
+    "complexity": "high",
+    "priority": "P2",
+    "commercial": "Perceived performance drives adoption; keeping heavy data usable without manual tuning widens the audience beyond power users.",
+    "testing": "Pan a map mixing heavy and light layers and verify only budget-exceeding layers degrade during interaction and restore fully when idle; assert no permanent visual change."
+  },
+  {
+    "id": "A-037",
+    "dept": "A",
+    "name": "Project performance advisor",
+    "description": "Scans the active project and reports ranked, concrete fixes: missing spatial indexes or pyramids, oversized draw extents, repeated coordinate transformations, slow services and definition queries that defeat index use, each linked to the exact object with a one-click action. Existing products expose some diagnostics separately; no product documents a consolidated project-wide performance advisor. Findings are re-checked automatically after fixes.",
+    "user_problem": "Slow projects are diagnosed by folklore and forum posts, wasting expert time that could be billed to actual work.",
+    "target_user": "GIS lead responsible for team productivity; support engineer triaging performance tickets",
+    "dependencies": [
+      "A-034",
+      "A-015",
+      "A-051"
+    ],
+    "components": [
+      "project scanner",
+      "advice rule pack",
+      "one-click remediation actions"
+    ],
+    "provenance": "proposed",
+    "complexity": "high",
+    "priority": "P2",
+    "commercial": "Organizations pay for reduced support burden and faster analysts; the advisor turns performance troubleshooting from expert time into a click.",
+    "testing": "Construct a project with seeded defects (missing index, missing pyramids, mixed CRS) and verify each is detected, ranked and remediable; verify a clean project produces no findings."
+  },
+  {
+    "id": "A-038",
+    "dept": "A",
+    "name": "Buffer and proximity zones",
+    "description": "Generate fixed-distance or field-driven buffers with cap, join and side options and optional dissolve by attribute, following ArcGIS Pro Pairwise Buffer, QGIS buffer tools and GRASS v.buffer. Geodesic buffering is available for large-extent data in geographic CRS. Outputs record the distance parameters used.",
+    "user_problem": "Proximity zones such as setbacks, service radii and impact areas are requested in nearly every planning and engineering job, and planar buffers on wrong projections produce wrong zones.",
+    "target_user": "Planner computing setbacks; utility analyst sizing service areas",
+    "dependencies": [
+      "GEOS",
+      "PROJ"
+    ],
+    "components": [
+      "buffer kernel",
+      "dissolve combiner",
+      "geodesic buffer option"
+    ],
+    "provenance": "existing-industry",
+    "complexity": "low",
+    "priority": "P0",
+    "commercial": "Highest-frequency single analysis in GIS; correct geodesic handling is a credibility issue for large-extent users.",
+    "testing": "Buffer fixture points by known distances and assert area and perimeter analytically; verify dissolve output counts against expected groups."
+  },
+  {
+    "id": "A-039",
+    "dept": "A",
+    "name": "Clip and extract by mask",
+    "description": "Keep input features or raster cells inside clip polygons or an extent, discarding the rest, following ArcGIS Pro Clip, QGIS clip tools and gdalwarp cutline masking. Attributes of the clip layer can optionally attach to outputs. Very large rasters are clipped via COG-aware window reads to avoid full file scans.",
+    "user_problem": "Study areas demand trimmed data for analysis and delivery, and brute-force clipping of big rasters wastes hours.",
+    "target_user": "Analyst preparing study-area data; data supplier delivering clipped extents",
+    "dependencies": [
+      "GEOS",
+      "GDAL"
+    ],
+    "components": [
+      "vector clip kernel",
+      "raster cutline masker"
+    ],
+    "provenance": "existing-industry",
+    "complexity": "low",
+    "priority": "P0",
+    "commercial": "Routine preparation step across all sectors; COG-aware speed is a visible performance win on modern imagery workflows.",
+    "testing": "Clip fixture data with a known mask and verify geometry counts, areas and attribute transfer; compare raster clip cell counts against reference."
+  },
+  {
+    "id": "A-040",
+    "dept": "A",
+    "name": "Intersect overlay",
+    "description": "Retain only overlapping geometry from two or more inputs, carrying attributes from every input into the output, following ArcGIS Pro Intersect, GRASS overlay operators and PostGIS ST_Intersection. Multi-input runs report attribute name collisions with resolution options. Overlay topology is preserved so outputs remain valid polygons.",
+    "user_problem": "Finding where multiple criteria overlap with combined attributes is the backbone of suitability and impact analysis, and broken overlay outputs ripple through every downstream step.",
+    "target_user": "Suitability analyst; impact assessor; land screening teams",
+    "dependencies": [
+      "GEOS"
+    ],
+    "components": [
+      "overlay kernel",
+      "attribute collision resolver"
+    ],
+    "provenance": "existing-industry",
+    "complexity": "medium",
+    "priority": "P0",
+    "commercial": "Core analytical capability; robustness on messy real-world data is what professional buyers test.",
+    "testing": "Intersect fixture polygons with known overlap geometry and assert output parts and merged attributes; run three inputs and verify collision handling."
+  },
+  {
+    "id": "A-041",
+    "dept": "A",
+    "name": "Union overlay",
+    "description": "Preserve all input geometry including non-overlapping portions, with combined attributes, following ArcGIS Pro Union, QGIS union and PostGIS ST_Union. Union is the baseline for coverage building and change comparison. Inputs with differing CRS are rejected with guidance rather than silently transformed.",
+    "user_problem": "Building complete coverages and before-and-after comparisons requires unions that keep every piece and attribute honest.",
+    "target_user": "Land cover analyst; zoning administrator building combined districts",
+    "dependencies": [
+      "GEOS"
+    ],
+    "components": [
+      "union kernel",
+      "attribute combiner"
+    ],
+    "provenance": "existing-industry",
+    "complexity": "medium",
+    "priority": "P0",
+    "commercial": "Core overlay operation expected in every professional toolkit.",
+    "testing": "Union two fixture coverages and assert total area conservation and correct attribute propagation per region; verify no gaps remain against analytic expectations."
+  },
+  {
+    "id": "A-042",
+    "dept": "A",
+    "name": "Difference and erase",
+    "description": "Subtract overlay geometry from the input, keeping input attributes, following ArcGIS Pro Erase and Difference and QGIS difference tools. This underpins exclusion analysis such as removing constrained areas from development envelopes. Empty results and full-overlap cases are reported explicitly.",
+    "user_problem": "Exclusion analysis (what remains after removing buffers, flood zones, protected areas) is constant, and silent edge cases corrupt residual area figures.",
+    "target_user": "Planner computing developable areas; environmental assessor computing net impact",
+    "dependencies": [
+      "GEOS"
+    ],
+    "components": [
+      "difference kernel"
+    ],
+    "provenance": "existing-industry",
+    "complexity": "low",
+    "priority": "P0",
+    "commercial": "Standard exclusion analysis in planning and environmental consulting workflows.",
+    "testing": "Difference fixture polygons and assert output area equals input minus overlap within tolerance; verify attributes come solely from the input."
+  },
+  {
+    "id": "A-043",
+    "dept": "A",
+    "name": "Dissolve and aggregation",
+    "description": "Merge features sharing attribute keys into multipart results with optional summary statistics over the dissolved members, following ArcGIS Pro Dissolve, GRASS v.dissolve and PostGIS grouped ST_Union. Multi-field keys and null-key handling are explicit. Dissolve outputs record the key definition for traceability.",
+    "user_problem": "Report boundaries and generalized themes require merging thousands of features, and mishandled null keys or multipart results distort statistics.",
+    "target_user": "Analyst producing district summaries; cartographer building generalized themes",
+    "dependencies": [
+      "GEOS"
+    ],
+    "components": [
+      "dissolve kernel",
+      "summary statistics engine"
+    ],
+    "provenance": "existing-industry",
+    "complexity": "medium",
+    "priority": "P0",
+    "commercial": "Feeds every per-zone report; correctness on real-world keys is the difference between a usable and a broken statistics chain.",
+    "testing": "Dissolve fixture parcels by key and verify output counts, multipart structure and aggregate columns; test null and multi-field keys."
+  },
+  {
+    "id": "A-044",
+    "dept": "A",
+    "name": "Merge and append",
+    "description": "Combine datasets into one output with schema harmonization and field mapping, following ArcGIS Pro Merge and Append and ogr2ogr concatenation. Schema drift between inputs is reported rather than silently coerced. Append targets can be files or database tables with transaction safety.",
+    "user_problem": "Regional datasets arrive as many deliveries with drifting schemas, and merging them by hand introduces type changes that corrupt databases.",
+    "target_user": "Data custodian consolidating regional deliveries; GIS technician updating master layers",
+    "dependencies": [
+      "GDAL",
+      "A-013"
+    ],
+    "components": [
+      "append engine",
+      "schema harmonizer"
+    ],
+    "provenance": "existing-industry",
+    "complexity": "low",
+    "priority": "P0",
+    "commercial": "Routine consolidation work in every multi-jurisdiction program; transaction-safe appends protect authoritative stores.",
+    "testing": "Merge inputs with differing schemas using an explicit field map and verify the output schema and row counts; feed conflicting geometry types and verify the report."
+  },
+  {
+    "id": "A-045",
+    "dept": "A",
+    "name": "Generalization",
+    "description": "Simplify and smooth line and polygon geometry with tolerance controls and options to preserve topology and minimum area, following ArcGIS Pro Simplify Polygon and Smooth tools and GRASS v.generalize. Results report geometry reduction and area change so cartographic intent stays measurable. Shared boundaries remain coincident when topology preservation is enabled.",
+    "user_problem": "Detailed source data is unreadable and oversized at small scales, and naive simplification tears apart adjacent polygons.",
+    "target_user": "Cartographic producer preparing small-scale maps; data publisher reducing dataset size",
+    "dependencies": [
+      "GEOS"
+    ],
+    "components": [
+      "simplification kernels",
+      "topology preservation checks",
+      "reduction reporter"
+    ],
+    "provenance": "existing-industry",
+    "complexity": "medium",
+    "priority": "P1",
+    "commercial": "Map producers and publishers pay for generalization that preserves topology because manual repair after simplification is expensive.",
+    "testing": "Generalize fixture lines at several tolerances and assert vertex reduction and area change within documented bounds; verify shared boundaries remain coincident when topology preservation is on."
+  },
+  {
+    "id": "A-046",
+    "dept": "A",
+    "name": "Geoprocessing environments with consistency guard",
+    "description": "Shared environment settings such as output extent, snap raster, cell size and output CRS are inherited by tools, following ArcGIS Pro geoprocessing environments and the GRASS region. GEO-OS adds a consistency guard that warns when a tool output would violate the assumptions of downstream tools in the same chain, for example a cell size mismatch feeding a stack analysis. Environments are visible during every run.",
+    "user_problem": "Hidden environment mismatches produce subtly wrong analytical outputs that are discovered late and are expensive to redo.",
+    "target_user": "Analysts running multi-step analyses; reviewers auditing methodology",
+    "dependencies": [
+      "A-039",
+      "A-016"
+    ],
+    "components": [
+      "environment store",
+      "inheritance engine",
+      "consistency checker"
+    ],
+    "provenance": "hybrid",
+    "complexity": "medium",
+    "priority": "P1",
+    "commercial": "Analysis-heavy organizations pay for guardrails because environment mistakes produce deliverables that fail review.",
+    "testing": "Set environment extent and CRS, run a chain and verify outputs inherit them; introduce a conflicting cell size and verify the guard warning fires."
+  },
+  {
+    "id": "A-047",
+    "dept": "A",
+    "name": "CRS assignment and transformation selection",
+    "description": "Assign or correct a dataset CRS from the EPSG registry and choose datum transformation steps with accuracy notes, following the transformation pickers documented in ArcGIS Pro and the PROJ transformation machinery. The chosen pipeline is stored with the dataset so later steps reuse it. Ambiguous or missing CRS assignments are flagged instead of assumed.",
+    "user_problem": "Wrong or missing CRS assignments are the most common silent error in geospatial work, shifting data by hundreds of metres.",
+    "target_user": "GIS analyst ingesting third-party data; data custodian certifying datasets",
+    "dependencies": [
+      "PROJ"
+    ],
+    "components": [
+      "EPSG registry client",
+      "transformation selector",
+      "pipeline store"
+    ],
+    "provenance": "existing-industry",
+    "complexity": "medium",
+    "priority": "P0",
+    "commercial": "CRS correctness is a top procurement concern for engineering and government buyers; explicit pipeline storage supports audit requirements.",
+    "testing": "Assign known CRS values and verify identification; select a transformation between two datums on fixture data and verify identical coordinates result on reapplication."
+  },
+  {
+    "id": "A-048",
+    "dept": "A",
+    "name": "On-the-fly reprojection",
+    "description": "Layers stored in differing CRS render correctly in the project CRS without data duplication, the default behavior documented in QGIS and ArcGIS Pro. Transformation choice and any accuracy caveats are surfaced per layer. Mixed-datum projects show which transformation is in effect so results are explainable.",
+    "user_problem": "Teams waste time duplicating datasets into a common projection, or worse, overlay layers that silently do not align.",
+    "target_user": "Every GIS professional working with multi-source data",
+    "dependencies": [
+      "PROJ",
+      "A-047"
+    ],
+    "components": [
+      "live reprojection pipeline",
+      "transformation cache"
+    ],
+    "provenance": "existing-industry",
+    "complexity": "medium",
+    "priority": "P0",
+    "commercial": "Universal expectation in modern GIS; transparent transformation choice is what distinguishes trustworthy overlays from lucky ones.",
+    "testing": "Load fixtures in three CRS into one project and verify overlay alignment at control points within documented tolerance; toggle project CRS and re-verify."
+  },
+  {
+    "id": "A-049",
+    "dept": "A",
+    "name": "Dataset reprojection and batch warp",
+    "description": "Permanently reproject vectors and rasters with selected datum transformations and resampling, singly or in batches, following gdalwarp and the ArcGIS Pro Project tool. Batch runs report per-dataset success, failures and applied pipelines for audit. Outputs carry metadata linking to the pipeline used.",
+    "user_problem": "Delivery specifications force reprojecting entire archives, and doing it one file at a time with manual notes does not scale or audit.",
+    "target_user": "Data engineer preparing delivery archives; imagery librarian",
+    "dependencies": [
+      "PROJ",
+      "GDAL"
+    ],
+    "components": [
+      "warp engine",
+      "batch runner",
+      "pipeline audit log"
+    ],
+    "provenance": "existing-industry",
+    "complexity": "medium",
+    "priority": "P1",
+    "commercial": "Bulk reprojection with audit trails is paid for by agencies and contractors that must certify delivered products.",
+    "testing": "Reproject fixture datasets to a target CRS and verify coordinates against control points; run a batch with one invalid dataset and verify per-item reporting."
+  },
+  {
+    "id": "A-050",
+    "dept": "A",
+    "name": "Custom CRS editor",
+    "description": "Define user coordinate systems through WKT or PROJ parameter strings with validation and conflict checks against registry definitions, following the custom CRS editors documented in QGIS and PROJ. Custom definitions are named, shared and versioned to prevent drift between teams. Definitions carry usage notes so future users know their intended scope.",
+    "user_problem": "Local engineering and mining grids exist outside official registries, and undocumented per-team definitions cause incompatibilities discovered only on data exchange.",
+    "target_user": "Mine surveyor; local engineer; GIS administrator sharing firm-wide grids",
+    "dependencies": [
+      "PROJ"
+    ],
+    "components": [
+      "CRS definition editor",
+      "definition validator",
+      "shared custom registry"
+    ],
+    "provenance": "existing-industry",
+    "complexity": "medium",
+    "priority": "P2",
+    "commercial": "Firms tied to local grids (mining, engineering) pay for reliable custom CRS sharing because exchange failures are costly.",
+    "testing": "Enter a valid custom WKT and verify it round-trips through transformation of fixture coordinates; enter a malformed definition and verify rejection with cause."
+  },
+  {
+    "id": "A-051",
+    "dept": "A",
+    "name": "Distortion-aware CRS recommendation",
+    "description": "Given a project's data extent and task emphasis (area, distance or angle), the system ranks candidate projections by computed distortion for that exact region and previews residual distortion as an interactive overlay. PROJ and ArcGIS documentation cover transformation mechanics and projection search by name, but no product documents distortion-ranked recommendation with visual residual previews. The chosen projection is justified in the project record.",
+    "user_problem": "Choosing a working projection is folklore-dependent; teams inherit projections that quietly distort areas or distances relevant to the task.",
+    "target_user": "Analyst starting a regional study; cartographer choosing projection for measured maps",
+    "dependencies": [
+      "PROJ",
+      "A-047"
+    ],
+    "components": [
+      "projection candidate enumerator",
+      "distortion metric engine",
+      "residual distortion overlay renderer"
+    ],
+    "provenance": "proposed",
+    "complexity": "high",
+    "priority": "P2",
+    "commercial": "Engineering and research buyers pay for defensible methodology; recorded distortion justifications simplify review and audit.",
+    "testing": "For known test extents verify ranked candidates match analytic distortion ordering; render the residual overlay and verify plotted distortion values at sample points."
+  },
+  {
+    "id": "A-052",
+    "dept": "A",
+    "name": "Spatial join with attribute transfer",
+    "description": "Transfer attributes between layers by spatial relationship with match policies such as first match, all matches or largest overlap, following ArcGIS Pro Spatial Join and QGIS Join attributes by location. Cardinality outcomes are explicit so one-to-many transfers do not silently duplicate features. The join predicate and policies are recorded in the output metadata.",
+    "user_problem": "Attaching zone attributes to points or vice versa is a daily operation, and silent one-to-many duplication corrupts counts that reports rely on.",
+    "target_user": "Analyst enriching points with district attributes; asset manager tagging assets to zones",
+    "dependencies": [
+      "GEOS"
+    ],
+    "components": [
+      "spatial join engine",
+      "match policy resolver"
+    ],
+    "provenance": "existing-industry",
+    "complexity": "medium",
+    "priority": "P0",
+    "commercial": "Core enrichment capability used across government, utilities and retail analytics; predictable cardinality is what buyers trust for reporting.",
+    "testing": "Run known point-in-polygon transfers and assert attribute values and counts per policy; verify one-to-many handling matches declared cardinality."
+  },
+  {
+    "id": "A-053",
+    "dept": "A",
+    "name": "Nearest neighbor joins",
+    "description": "Attach nearest features with distance and bearing fields, or k-nearest lists per feature, following PostGIS indexed nearest-neighbor operators and ArcGIS Pro Near and Generate Near Table. Distances honor planar or geodesic measurement by CRS. Results are deterministic with documented tie-breaking.",
+    "user_problem": "Assigning each feature its nearest facility or measuring closest hazards is constant work, and unindexed implementations time out on real datasets.",
+    "target_user": "Network planner assigning assets to depots; analyst measuring proximity to hazards",
+    "dependencies": [
+      "PostGIS",
+      "GEOS"
+    ],
+    "components": [
+      "knn engine",
+      "geodesic distance service"
+    ],
+    "provenance": "existing-industry",
+    "complexity": "medium",
+    "priority": "P1",
+    "commercial": "Directly supports service-area and proximity studies that firms bill for; indexed performance keeps large inventories interactive.",
+    "testing": "Verify nearest results against brute-force reference on fixture data; confirm k-nearest ordering and distance units match configuration."
+  },
+  {
+    "id": "A-054",
+    "dept": "A",
+    "name": "Aggregate joins and summaries by area",
+    "description": "Summarize features inside each polygon with count, sum, mean, min, max and weighted statistics, including unmatched handling, following QGIS join-by-location summaries and ArcGIS Spatial Join merge rules. This powers per-zone reporting such as population or asset totals per district. Weighted statistics state the weight field explicitly in outputs.",
+    "user_problem": "Per-district totals are the most requested statistic in government work, and hand-built summaries drift from the underlying data with every update.",
+    "target_user": "Planning analyst producing district reports; demographer summarizing census units",
+    "dependencies": [
+      "GEOS",
+      "A-052"
+    ],
+    "components": [
+      "aggregate join engine",
+      "weighted statistics"
+    ],
+    "provenance": "existing-industry",
+    "complexity": "medium",
+    "priority": "P1",
+    "commercial": "Feeds recurring official reporting; reproducible summaries reduce the correction cycles that erode confidence in published numbers.",
+    "testing": "Aggregate known fixture values by polygon and assert exact statistics; verify unmatched polygons receive the configured null or zero policy."
+  },
+  {
+    "id": "A-055",
+    "dept": "A",
+    "name": "Geometry validity checking and repair",
+    "description": "Detect invalid geometries with cause reporting and offer make-valid repairs, following PostGIS ST_IsValidReason and ST_MakeValid and the QGIS Check Validity tool. Repairs are previewed so users see what changes before writing back. Checks can run on load, on demand or before exports.",
+    "user_problem": "Invalid geometries from CAD imports and careless edits break buffers, overlays and exports unpredictably, usually mid-project.",
+    "target_user": "Data custodian validating imports; analyst unblocking failed geoprocessing",
+    "dependencies": [
+      "GEOS",
+      "PostGIS"
+    ],
+    "components": [
+      "validity checker",
+      "make-valid repair engine",
+      "preview diff view"
+    ],
+    "provenance": "existing-industry",
+    "complexity": "medium",
+    "priority": "P0",
+    "commercial": "Preventive validation saves expensive failed runs; buyers with mixed-source data treat validity checking as essential hygiene.",
+    "testing": "Validate a fixture set containing known invalid geometries and assert cause classification; apply repair and verify the repaired geometry passes re-validation."
+  },
+  {
+    "id": "A-056",
+    "dept": "A",
+    "name": "Sliver and small-artifact detection",
+    "description": "Flag polygons below shape-ratio or area thresholds typical of slivers and offer merge-into-neighbor or elimination, following small-area removal in GRASS v.clean and sliver handling in FME data-cleaning workflows. Thresholds are parameterized per dataset with preview of candidates. Elimination reports where each sliver's area went.",
+    "user_problem": "Overlay operations and sloppy digitizing leave thousands of sliver polygons that distort area statistics and clutter maps.",
+    "target_user": "Cadastral editor; analyst cleaning overlay outputs",
+    "dependencies": [
+      "GEOS",
+      "A-055"
+    ],
+    "components": [
+      "shape metric calculator",
+      "candidate preview",
+      "merge-into-neighbor solver"
+    ],
+    "provenance": "existing-industry",
+    "complexity": "medium",
+    "priority": "P1",
+    "commercial": "Cleaning overlay outputs is recurring paid work in parcel and environmental projects; automated sliver handling reduces that cost.",
+    "testing": "Seed a fixture with known sliver polygons and verify detection at set thresholds; merge and confirm neighbor areas absorb them with topology intact."
+  },
+  {
+    "id": "A-057",
+    "dept": "A",
+    "name": "Gap and overlap detection",
+    "description": "Find uncovered gaps and double-covered overlaps between polygon sets, quantify each, and emit them as reportable features, following gap and overlap topology rules documented for ArcGIS and FME data-cleaning transformers. Results feed direct edit workflows to close or trim. Detection works between selected layers or within a single layer set.",
+    "user_problem": "Coverage datasets are expected to be gap-free, and manual inspection of large fabrics for gaps and overlaps is infeasible.",
+    "target_user": "Land cover and zoning custodians; QA reviewers of delivered coverages",
+    "dependencies": [
+      "GEOS",
+      "PostGIS"
+    ],
+    "components": [
+      "gap/overlap analyzer",
+      "quantification reporter",
+      "result feature emitter"
+    ],
+    "provenance": "existing-industry",
+    "complexity": "medium",
+    "priority": "P1",
+    "commercial": "Coverage acceptance criteria in contracts make this a must-have for suppliers; quantified error reports speed client sign-off.",
+    "testing": "Run on a fixture mosaic with seeded gaps and overlaps and verify detected areas match seeded values; confirm emitted features carry area attributes."
+  },
+  {
+    "id": "A-058",
+    "dept": "A",
+    "name": "Topology rule validation and error inspection",
+    "description": "Validate configurable rule catalogs such as must not overlap, must not have gaps, must be covered by and must not intersect with, then inspect errors in a list with zoom-to and exception marking, following the topology engine documented in ArcGIS Pro. Rule sets are saved per dataset schema and run in batch. Exceptions carry justifications and reviewer identity.",
+    "user_problem": "Authoritative datasets carry rule contracts (parcels must not overlap, buildings must be inside lots) that must be proven, not assumed.",
+    "target_user": "Data custodian certifying datasets; reviewer approving deliveries",
+    "dependencies": [
+      "GEOS",
+      "A-057"
+    ],
+    "components": [
+      "rule catalog",
+      "batch validator",
+      "error inspector"
+    ],
+    "provenance": "existing-industry",
+    "complexity": "high",
+    "priority": "P1",
+    "commercial": "Agencies with data standards pay for rule validation because acceptance of deliveries depends on documented compliance.",
+    "testing": "Validate a fixture with seeded violations per rule type and verify exact error counts and locations; mark an exception and confirm it is excluded on re-run."
+  },
+  {
+    "id": "A-059",
+    "dept": "A",
+    "name": "Edit-triggered attribute rules",
+    "description": "Constraint and calculation rules fire on insert, update or delete with informative rejections, following ArcGIS Pro attribute rules and PostGIS trigger patterns. Rules are defined per layer, versioned with the schema and evaluated before persistence. Bulk edits evaluate rules per feature with a consolidated error report.",
+    "user_problem": "Business rules (inspection dates must follow installation dates) are enforced by memory and review today, long after bad rows have propagated.",
+    "target_user": "Utility and public works data managers; administrators of authoritative databases",
+    "dependencies": [
+      "A-024",
+      "PostGIS"
+    ],
+    "components": [
+      "rule trigger engine",
+      "rejection messaging",
+      "rule versioning"
+    ],
+    "provenance": "existing-industry",
+    "complexity": "medium",
+    "priority": "P1",
+    "commercial": "Database-quality demands in utilities and government justify rule engines; they prevent corruption that later triggers remediation contracts.",
+    "testing": "Insert records violating constraints and verify rejection messages; verify calculation rules persist expected values across edits including bulk updates."
+  },
+  {
+    "id": "A-060",
+    "dept": "A",
+    "name": "Learned validation rules from corrections",
+    "description": "When editors manually fix geometry or attributes, before-and-after pairs are captured and generalized into candidate rules such as minimum lot size, naming patterns or forbidden overlaps with a layer, each offered for review with measured precision on historical edits. Approved candidates become ordinary validation rules. Existing products require explicit rule authoring; no product documents rule inference from editor corrections.",
+    "user_problem": "Most data rules are never written down; they live in the heads of senior editors whose corrections are lost once applied.",
+    "target_user": "Data steward formalizing house rules; team lead onboarding new editors",
+    "dependencies": [
+      "A-058",
+      "A-059"
+    ],
+    "components": [
+      "correction capture hooks",
+      "pattern induction service",
+      "rule candidate review UI"
+    ],
+    "provenance": "proposed",
+    "complexity": "very-high",
+    "priority": "P3",
+    "commercial": "Institutional knowledge capture has clear value for agencies and utilities with long-lived datasets and staff turnover; priced as a premium governance capability.",
+    "testing": "Replay a scripted correction history over fixture data and verify proposed candidate rules match the seeded patterns; verify precision estimates against held-out corrections."
+  },
+  {
+    "id": "A-061",
+    "dept": "A",
+    "name": "Interactive selection tools",
+    "description": "Select features by click, rectangle, polygon, lasso and radius with add, remove, toggle and intersect modifiers, following selection tools documented in ArcGIS Pro and QGIS. Selection state is visible in map, table and statistics simultaneously. Interactive selections feed directly into processing scope and exports.",
+    "user_problem": "Pointing at what you mean is the fastest way to scope work, and weak selection ergonomics multiply clicks across thousands of daily operations.",
+    "target_user": "Every GIS professional; editors and reviewers alike",
+    "dependencies": [
+      "A-029"
+    ],
+    "components": [
+      "selection controller",
+      "selection renderer",
+      "selection-table sync"
+    ],
+    "provenance": "existing-industry",
+    "complexity": "low",
+    "priority": "P0",
+    "commercial": "Baseline usability capability; selection quality shapes perceived speed of the entire product.",
+    "testing": "Apply each selection mode over fixture layouts and assert selected sets; verify modifier behavior matches add, remove and intersect semantics."
+  },
+  {
+    "id": "A-062",
+    "dept": "A",
+    "name": "Select by location",
+    "description": "Select features by spatial predicate against another layer, a drawn geometry or the current selection, with optional buffering, following Select By Location documented in ArcGIS Pro and QGIS spatial selection expressions. Results integrate with the same selection set as interactive selection so operations compose.",
+    "user_problem": "Scoping work by geography (all parcels touching this road) must be exact, and approximating with manual selection misses features.",
+    "target_user": "Analyst scoping edits and analyses by geography",
+    "dependencies": [
+      "A-026"
+    ],
+    "components": [
+      "location selector",
+      "buffer option"
+    ],
+    "provenance": "existing-industry",
+    "complexity": "low",
+    "priority": "P0",
+    "commercial": "Companion to the highest-frequency workflows; correctness and speed here are evaluated in every trial.",
+    "testing": "Select by each predicate against fixtures with known results and assert exact sets; verify buffer distance changes results predictably."
+  },
+  {
+    "id": "A-063",
+    "dept": "A",
+    "name": "Select by attribute",
+    "description": "Build selections from attribute expressions with the same validated editor used for filters, following Select By Attributes in ArcGIS Pro and select-by-expression in QGIS. Selections can be stepped through, summarized and inverted. The editor shares validation and history with the definition query builder so semantics never diverge.",
+    "user_problem": "Analysts need ad hoc subsets for immediate work without changing the persistent filter state of layers.",
+    "target_user": "GIS analyst working subsets during QA and editing",
+    "dependencies": [
+      "A-025"
+    ],
+    "components": [
+      "expression selector",
+      "selection summarizer"
+    ],
+    "provenance": "existing-industry",
+    "complexity": "low",
+    "priority": "P0",
+    "commercial": "Everyday capability bundled with the query stack; shared semantics between filters and selections reduce training cost.",
+    "testing": "Run expressions with hand-computed expected selections on fixtures and assert matches; verify invert and step-through behave correctly."
+  },
+  {
+    "id": "A-064",
+    "dept": "A",
+    "name": "Selection-scoped processing",
+    "description": "Geoprocessing tools and exports operate on the active selection where a selection exists, with explicit indication and fallback to full data, following selected-feature processing documented for ArcGIS Pro tools and the selected-features-only options in QGIS processing dialogs. Scope state is announced before each run so users never process more than intended.",
+    "user_problem": "Tools that ignore selections force users to export subsets first, and tools that honor selections silently can process partial data unnoticed.",
+    "target_user": "Analysts iterating on subsets; editors running fixes on selected features",
+    "dependencies": [
+      "A-061",
+      "A-038"
+    ],
+    "components": [
+      "selection-aware tool inputs",
+      "scope indicator"
+    ],
+    "provenance": "existing-industry",
+    "complexity": "low",
+    "priority": "P1",
+    "commercial": "Workflow speed capability; explicit scope indication prevents the partial-output errors that damage trust in tools.",
+    "testing": "Run a buffer with and without an active selection on fixture data and assert output feature counts match the selected subset each time."
+  },
+  {
+    "id": "A-065",
+    "dept": "A",
+    "name": "Named live selection sets",
+    "description": "Selections saved under names either freeze their member lists or stay live by re-evaluating their defining query as data changes, usable to scope tools, exports and statistics and shareable across a team. ArcGIS Pro and QGIS document transient selections and selection layers, but neither documents named, auto-updating, shareable selection sets as first-class project objects. Live sets report membership counts that update with the data.",
+    "user_problem": "Recurring review scopes (this quarter's permits, active complaints) are re-selected by hand every session and drift between team members.",
+    "target_user": "Review teams with standing scopes; analysts tracking working subsets across sessions",
+    "dependencies": [
+      "A-062",
+      "A-063",
+      "A-001"
+    ],
+    "components": [
+      "selection set store",
+      "live re-evaluation engine",
+      "team sharing layer"
+    ],
+    "provenance": "hybrid",
+    "complexity": "medium",
+    "priority": "P2",
+    "commercial": "Teams with standing review duties pay for persistent scopes because re-selection is wasted time and a source of inconsistency.",
+    "testing": "Create a live set from an expression, modify underlying data and verify membership updates; create a frozen set, modify data and verify it does not change."
+  },
+  {
+    "id": "A-066",
+    "dept": "A",
+    "name": "Unit-aware measurement",
+    "description": "Measure distance, path length, area and angle with unit switching and planar versus geodesic modes, following ellipsoidal measurement documented in QGIS and geodesic measuring in ArcGIS Pro. Results state the mode and units to prevent planar distortion errors on large extents. Cumulative multi-segment measurement supports survey-style traverses.",
+    "user_problem": "Measured distances and areas feed decisions and contracts, and planar numbers on unsuitable projections are silently wrong by large margins.",
+    "target_user": "Planner measuring parcels; engineer checking clearances; field verifier",
+    "dependencies": [
+      "PROJ",
+      "GEOS"
+    ],
+    "components": [
+      "measurement engine",
+      "unit converter",
+      "geodesic calculator"
+    ],
+    "provenance": "existing-industry",
+    "complexity": "low",
+    "priority": "P0",
+    "commercial": "Measurement correctness is a trust anchor; wrong measurements in published maps create liability, so buyers prioritize it.",
+    "testing": "Measure known distances on fixtures in planar and geodesic modes and assert values against analytic references; verify unit conversions are exact."
+  },
+  {
+    "id": "A-067",
+    "dept": "A",
+    "name": "Live coordinate and value readout",
+    "description": "Cursor position reads out in the project CRS and a user-chosen alternate CRS, with the raster or DEM value under the cursor and nearest feature hints, following the identify tools documented in QGIS and ArcGIS Pro that report pixel values at locations. Readout formats match field conventions for survey handoff. Elevation readout uses the active elevation source with its units stated.",
+    "user_problem": "Users constantly need to know where they are and what value lies beneath the cursor, and switching to external tools for coordinates breaks flow.",
+    "target_user": "Field-adjacent analysts; survey support staff; imagery interpreters",
+    "dependencies": [
+      "A-048",
+      "A-014"
+    ],
+    "components": [
+      "coordinate readout service",
+      "point sampler",
+      "format templates"
+    ],
+    "provenance": "existing-industry",
+    "complexity": "low",
+    "priority": "P1",
+    "commercial": "Small but pervasive capability that shapes daily perceived responsiveness; configurable formats matter for survey handoff markets.",
+    "testing": "Hover known locations and assert coordinate conversion and raster value sampling against references; verify format templates render exactly."
+  },
+  {
+    "id": "A-068",
+    "dept": "A",
+    "name": "Annotation layers",
+    "description": "Map text, leader lines and callouts stored as editable annotation features that persist in projects or datasets rather than as ephemeral screen graphics, following annotation feature classes documented in ArcGIS Pro and annotation layers documented in QGIS. Annotation follows or detaches from linked features by configuration. Annotation styles are shared like layer styles.",
+    "user_problem": "Placed labels and callouts are real cartographic work, and losing them between sessions forces redoing hours of placement.",
+    "target_user": "Cartographic producer; annotator marking plan figures",
+    "dependencies": [
+      "A-007"
+    ],
+    "components": [
+      "annotation store",
+      "annotation editor",
+      "feature-linkage option"
+    ],
+    "provenance": "existing-industry",
+    "complexity": "medium",
+    "priority": "P1",
+    "commercial": "Production cartography teams pay for persistent annotation because re-placement is pure waste.",
+    "testing": "Create annotations, move linked features and verify follow behavior per configuration; persist, reload and verify text, positions and styling."
+  },
+  {
+    "id": "A-069",
+    "dept": "A",
+    "name": "Spatial bookmarks",
+    "description": "Named map extents organized in folders and scoped to projects or users, following spatial bookmarks documented in QGIS and ArcGIS Pro. Bookmarks support direct coordinate entry and thumbnails for recognition. Shared bookmark sets give teams common reference views for discussion.",
+    "user_problem": "Teams coordinate over places by vague descriptions because no shared, named views exist.",
+    "target_user": "Project teams coordinating on known locations; reviewers following issue lists",
+    "dependencies": [
+      "A-001"
+    ],
+    "components": [
+      "bookmark store",
+      "extent capture service"
+    ],
+    "provenance": "existing-industry",
+    "complexity": "low",
+    "priority": "P1",
+    "commercial": "Small collaboration capability that improves review meetings; bundled value rather than a purchase driver alone.",
+    "testing": "Create, rename, delete and activate bookmarks and verify exact extent restoration; scope a bookmark to a project and confirm it is absent in others."
+  },
+  {
+    "id": "A-070",
+    "dept": "A",
+    "name": "Location-anchored review markup",
+    "description": "Pins on the map carry comments, status, assignee and resolution state linked to coordinates or features, forming review threads that survive project hand-off. Redlining and map notes exist in CAD, PDF review and ArcGIS Pro, but a resolvable, state-tracked markup workflow native to GIS projects is the new combination. Threads export and import with projects so review survives team boundaries.",
+    "user_problem": "Review comments arrive as email and screenshots detached from location, and resolving them requires a hunt for the exact spot and issue each time.",
+    "target_user": "Design reviewers; agency comment coordinators; consultants closing out review cycles",
+    "dependencies": [
+      "A-068",
+      "A-069",
+      "A-001"
+    ],
+    "components": [
+      "markup store",
+      "review state machine",
+      "hand-off export"
+    ],
+    "provenance": "hybrid",
+    "complexity": "medium",
+    "priority": "P2",
+    "commercial": "Review cycles are contractual milestones in AEC and agency work; a resolvable markup loop reduces back-and-forth that today consumes meeting time.",
+    "testing": "Create markup threads, assign and resolve them, verify state transitions and persistence; export a hand-off and confirm threads and states survive import."
+  },
+  {
+    "id": "A-071",
+    "dept": "A",
+    "name": "WMS and WMTS service consumption",
+    "description": "Consume OGC WMS and WMTS services as layers with local tile caching, credential handling and layer introspection, following service consumption documented in QGIS and service output documented for GeoServer. WMTS tile matrices are honored for scale-true rendering. Capabilities are parsed to expose layer titles, legends and CRS options.",
+    "user_problem": "Reference basemaps and agency services must be consumed alongside local data, and brittle service handling breaks map products unpredictably.",
+    "target_user": "Analyst consuming national basemaps; administrator configuring service access",
+    "dependencies": [
+      "A-032"
+    ],
+    "components": [
+      "OGC client stack",
+      "tile cache store",
+      "capability parser"
+    ],
+    "provenance": "existing-industry",
+    "complexity": "medium",
+    "priority": "P1",
+    "commercial": "Service consumption is a baseline integration requirement for public-sector buyers; reliable caching keeps remote maps usable on poor links.",
+    "testing": "Connect to reference WMS and WMTS endpoints, verify layer listing, rendering at defined scales and cache reuse; verify graceful error reporting for an unreachable endpoint."
+  },
+  {
+    "id": "A-072",
+    "dept": "A",
+    "name": "WFS and OGC API Features consumption",
+    "description": "Consume feature services with paging, bounding-box and filter queries, schema introspection and transactional editing where WFS-T is supported, following the WFS and OGC API Features providers documented in QGIS. Server-side limits and long transactions are surfaced rather than hidden. Filters map to server-side filtering where supported and degrade to client-side otherwise.",
+    "user_problem": "Editing and querying authoritative remote feature services is central to agency workflows, and lossy or silent behavior corrupts shared data.",
+    "target_user": "Agency analysts editing shared services; integrators connecting to national registries",
+    "dependencies": [
+      "A-032",
+      "A-007"
+    ],
+    "components": [
+      "WFS/OAPIF provider",
+      "transaction writer",
+      "paging manager"
+    ],
+    "provenance": "existing-industry",
+    "complexity": "high",
+    "priority": "P1",
+    "commercial": "Public-sector interoperability mandates make OGC feature editing a procurement requirement in many countries.",
+    "testing": "Query a reference WFS with filters and verify result correctness; perform WFS-T edits against a test endpoint and confirm persistence and rollback on failure."
+  },
+  {
+    "id": "A-073",
+    "dept": "A",
+    "name": "XYZ and vector tile layers",
+    "description": "Add XYZ tile URL templates, MBTiles and PMTiles archives and vector tile layers with attached styles, following XYZ connections and vector tile support documented in QGIS. Vector tiles render with style-driven symbology and honor source attribution. Archives render fully offline once fetched.",
+    "user_problem": "Modern basemap ecosystems are tile-based, and platforms without flexible tile ingestion force teams into specific vendors.",
+    "target_user": "Analyst adding basemaps; developer of internal tile services",
+    "dependencies": [
+      "A-032"
+    ],
+    "components": [
+      "tile layer provider",
+      "vector tile decoder",
+      "style attachment handler"
+    ],
+    "provenance": "existing-industry",
+    "complexity": "medium",
+    "priority": "P1",
+    "commercial": "Tile compatibility keeps the platform viable with open and commercial basemap ecosystems; offline archives matter to field deployments.",
+    "testing": "Load reference XYZ and vector tile sources and verify tile fetch, rendering and attribution; open an offline tile archive and confirm rendering without network."
+  },
+  {
+    "id": "A-074",
+    "dept": "A",
+    "name": "ArcGIS REST service consumption",
+    "description": "Browse and add map and feature services from ArcGIS Server and ArcGIS Online REST endpoints with query-defined layers, following the ArcGIS REST data provider documented in QGIS. Token-based authentication paths are supported for secured services. Query-defined layers apply server-side where clauses so only needed records transfer.",
+    "user_problem": "Organizations coexist with Esri stacks, and inability to read their services creates export detours and stale copies.",
+    "target_user": "GIS analyst in mixed-vendor organizations; integrator reading partner services",
+    "dependencies": [
+      "A-032"
+    ],
+    "components": [
+      "ArcGIS REST client",
+      "query layer builder",
+      "auth token handler"
+    ],
+    "provenance": "existing-industry",
+    "complexity": "medium",
+    "priority": "P1",
+    "commercial": "Mixed-stack coexistence is a common enterprise reality; direct REST compatibility removes expensive data-shuttling workarounds.",
+    "testing": "Connect to a reference REST endpoint, list services and add a query layer with a where clause; verify secured service access with a test token."
+  },
+  {
+    "id": "A-075",
+    "dept": "A",
+    "name": "STAC catalog search and load",
+    "description": "Search STAC catalogs by collection, bounding box and time range, preview item metadata and load selected assets directly as map rasters, following the STACIT driver documented in GDAL and STAC Browser tooling. Search results carry temporal and cloud-cover metadata used for filtering. Loaded assets preserve item provenance in the project.",
+    "user_problem": "Finding the right imagery scene in large catalogs and wiring it into analysis is a multi-tool chore today.",
+    "target_user": "Remote sensing analyst staging imagery; GIS analyst needing current satellite coverage",
+    "dependencies": [
+      "GDAL",
+      "A-014"
+    ],
+    "components": [
+      "STAC client",
+      "asset loader",
+      "metadata filter panel"
+    ],
+    "provenance": "existing-industry",
+    "complexity": "medium",
+    "priority": "P2",
+    "commercial": "STAC is the emerging standard for imagery discovery; first-class support attracts imagery-intensive buyers and earth observation programs.",
+    "testing": "Query a reference STAC catalog with known spatiotemporal filters and verify item sets; load a selected asset and verify georeferencing matches its item metadata."
+  },
+  {
+    "id": "A-076",
+    "dept": "A",
+    "name": "Visual model builder as versioned documents",
+    "description": "Models are dataflow graphs of tools, parameters and validators that execute end to end, a pattern established by ArcGIS ModelBuilder and the QGIS Processing Modeler. GEO-OS stores each model as a versioned, diffable document: every change is a tracked revision, two revisions compare node by node, and every run records the revision that produced it. No product documents versioned, diffable model storage linked to run history.",
+    "user_problem": "Analysis models evolve silently, and nobody can answer which version of a model produced a delivered result or what changed since.",
+    "target_user": "Analyst maintaining recurring analyses; reviewer auditing delivered products",
+    "dependencies": [
+      "A-038",
+      "A-040"
+    ],
+    "components": [
+      "model graph engine",
+      "revision store",
+      "model diff viewer"
+    ],
+    "provenance": "proposed",
+    "complexity": "high",
+    "priority": "P2",
+    "commercial": "Auditability of analytical lineage is increasingly demanded in regulated and public work; versioned models make that audit cheap.",
+    "testing": "Edit a model across several revisions and verify diffs show exact node changes; rerun an old revision with fixed inputs and verify outputs match its historical run."
+  },
+  {
+    "id": "A-077",
+    "dept": "A",
+    "name": "Batch iteration over datasets and fields",
+    "description": "Execute one tool across many datasets, folders, field values or layer selections with parameter substitution per item, following batch modes documented in ArcGIS Pro and QGIS batch processing. Item-level failures are isolated and reported without aborting the batch. Batches run in the background and notify on completion.",
+    "user_problem": "Real work repeats one operation over hundreds of tiles or files, and manual repetition consumes days and introduces copy-paste errors.",
+    "target_user": "Data engineer processing deliveries; analyst batch-processing tile archives",
+    "dependencies": [
+      "A-038"
+    ],
+    "components": [
+      "iteration engine",
+      "parameter substitution",
+      "per-item report"
+    ],
+    "provenance": "existing-industry",
+    "complexity": "medium",
+    "priority": "P1",
+    "commercial": "Throughput capability that directly reduces labor hours on large jobs; a visible differentiator for production teams.",
+    "testing": "Batch a buffer over fixture folders with per-item distances and verify outputs and reports; inject one failing item and confirm the batch completes with an item-level error."
+  },
+  {
+    "id": "A-078",
+    "dept": "A",
+    "name": "Reproducible run records with replay",
+    "description": "Every geoprocessing run is persisted as a reproducible record containing the tool, parameters, environment, input fingerprints and outputs, so any run can be re-executed later and compared against fresh data to reveal drift. QGIS documents a processing history that can re-run entries, but fingerprint-verified exact reproducibility with data-drift comparison is not documented in any product. Records are exportable as evidence for methodology review.",
+    "user_problem": "Months after delivery, reviewers ask what exactly produced a result, and reconstructed workflows are approximations that undermine confidence.",
+    "target_user": "Analysts under methodology review; scientists and auditors requiring reproducibility",
+    "dependencies": [
+      "A-077",
+      "A-035"
+    ],
+    "components": [
+      "run record store",
+      "input fingerprinting",
+      "replay and drift diff engine"
+    ],
+    "provenance": "proposed",
+    "complexity": "high",
+    "priority": "P2",
+    "commercial": "Reproducibility requirements in science, government and engineering contracts create direct willingness to pay for verifiable run records.",
+    "testing": "Execute a chain, replay it later against unchanged inputs and verify identical outputs and hashes; modify an input and verify the drift report names the changed dataset."
+  },
+  {
+    "id": "A-079",
+    "dept": "A",
+    "name": "Script tools inside the toolbox",
+    "description": "Wrap scripts as first-class toolbox tools with generated parameter dialogs, validation and documentation, following script tools documented for ArcGIS Pro and processing scripts documented in QGIS. Scripts inherit environments, undo behavior and batch support like native tools. Script tools are shareable with the same metadata as native tools.",
+    "user_problem": "Teams write one-off scripts that bypass the toolchain, losing environments, validation and the ability for non-programmers to run them.",
+    "target_user": "GIS developer extending workflows; analyst running team scripts",
+    "dependencies": [
+      "A-046"
+    ],
+    "components": [
+      "script tool wrapper",
+      "parameter dialog generator",
+      "script runtime sandbox"
+    ],
+    "provenance": "existing-industry",
+    "complexity": "medium",
+    "priority": "P1",
+    "commercial": "Extensibility inside the geoprocessing framework keeps custom logic governed; organizations pay for governed extensibility over loose scripts.",
+    "testing": "Register a test script with typed parameters, run it through the dialog and via batch, and verify parameter validation rejects wrong types before execution."
+  },
+  {
+    "id": "A-080",
+    "dept": "A",
+    "name": "Background execution queue",
+    "description": "Long-running jobs execute in a managed background queue with progress, pause, cancel and completion notifications while the user keeps working, following background geoprocessing documented in ArcGIS Pro. GEO-OS extends this with a persistent cross-session queue that survives application restarts and notifies on completion of jobs started earlier. Queue history shows outcomes and outputs per job.",
+    "user_problem": "Long exports and analyses freeze the desktop or die when someone closes the app, and users then avoid legitimate heavy work.",
+    "target_user": "Analysts running heavy processing; production teams with nightly volumes",
+    "dependencies": [
+      "A-049",
+      "A-077"
+    ],
+    "components": [
+      "background worker queue",
+      "job persistence store",
+      "notification service"
+    ],
+    "provenance": "hybrid",
+    "complexity": "medium",
+    "priority": "P1",
+    "commercial": "Production throughput capability; resilient queues prevent lost hours on heavy jobs and support scheduled production patterns.",
+    "testing": "Queue several long jobs, continue working, restart the application mid-queue and verify pending jobs resume and completed ones notify; cancel a running job and verify clean teardown."
+  }
+]

@@ -1,0 +1,156 @@
+{
+  "generated": "2026-12-09T07:30:39.133Z",
+  "total": 1290,
+  "rejected": 0,
+  "counts": {
+    "A": {
+      "name": "Geographic Information Systems (GIS)",
+      "target": 80,
+      "actual": 80
+    },
+    "B": {
+      "name": "Land Surveying",
+      "target": 60,
+      "actual": 60
+    },
+    "C": {
+      "name": "Topographic Surveying",
+      "target": 55,
+      "actual": 55
+    },
+    "D": {
+      "name": "Cartography",
+      "target": 60,
+      "actual": 60
+    },
+    "E": {
+      "name": "Remote Sensing",
+      "target": 70,
+      "actual": 70
+    },
+    "F": {
+      "name": "Drone Mapping and Photogrammetry",
+      "target": 55,
+      "actual": 55
+    },
+    "G": {
+      "name": "3D Geospatial Computing",
+      "target": 60,
+      "actual": 60
+    },
+    "H": {
+      "name": "Geology and Earth Sciences",
+      "target": 45,
+      "actual": 45
+    },
+    "I": {
+      "name": "Hydrology and Water Resources",
+      "target": 50,
+      "actual": 50
+    },
+    "J": {
+      "name": "Environmental Intelligence",
+      "target": 50,
+      "actual": 50
+    },
+    "K": {
+      "name": "Agriculture and Forestry",
+      "target": 50,
+      "actual": 50
+    },
+    "L": {
+      "name": "Civil Engineering and Infrastructure",
+      "target": 55,
+      "actual": 55
+    },
+    "M": {
+      "name": "Urban and Regional Planning",
+      "target": 45,
+      "actual": 45
+    },
+    "N": {
+      "name": "Oceanography and Coastal Geography",
+      "target": 40,
+      "actual": 40
+    },
+    "O": {
+      "name": "GIS Field Operations",
+      "target": 45,
+      "actual": 45
+    },
+    "P": {
+      "name": "Geospatial AI",
+      "target": 60,
+      "actual": 60
+    },
+    "Q": {
+      "name": "Geospatial Data Infrastructure",
+      "target": 60,
+      "actual": 60
+    },
+    "R": {
+      "name": "Research and Scientific Analysis",
+      "target": 45,
+      "actual": 45
+    },
+    "S": {
+      "name": "Enterprise Management",
+      "target": 45,
+      "actual": 45
+    },
+    "T": {
+      "name": "Reporting and Automation",
+      "target": 45,
+      "actual": 45
+    },
+    "U": {
+      "name": "Platform and Extensibility",
+      "target": 50,
+      "actual": 50
+    },
+    "V": {
+      "name": "Disaster Management and Emergency Response",
+      "target": 35,
+      "actual": 35
+    },
+    "W": {
+      "name": "Geospatial Intelligence and Public Safety",
+      "target": 35,
+      "actual": 35
+    },
+    "X": {
+      "name": "Land Administration and Real Estate",
+      "target": 30,
+      "actual": 30
+    },
+    "Y": {
+      "name": "Transportation and Logistics",
+      "target": 30,
+      "actual": 30
+    },
+    "Z": {
+      "name": "Energy and Utilities",
+      "target": 35,
+      "actual": 35
+    }
+  },
+  "distributions": {
+    "provenance": {
+      "existing-industry": 994,
+      "proposed": 132,
+      "hybrid": 164
+    },
+    "complexity": {
+      "medium": 683,
+      "low": 146,
+      "high": 380,
+      "very-high": 81
+    },
+    "priority": {
+      "P0": 304,
+      "P1": 562,
+      "P2": 393,
+      "P3": 31
+    }
+  }
+}
