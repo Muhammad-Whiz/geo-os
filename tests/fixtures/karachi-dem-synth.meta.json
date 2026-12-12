@@ -1,0 +1,15 @@
+{
+  "file": "karachi-dem-synth.tif",
+  "generatedBy": "tests/fixtures/make-dem-fixture.mjs (geotiff.js writeArrayBuffer)",
+  "cols": 64,
+  "rows": 64,
+  "minElev": 12.40217113494873,
+  "maxElev": 236.59396362304688,
+  "bbox": [
+    66.95,
+    24.75,
+    67.15,
+    24.95
+  ],
+  "formula": "base 14 + 18u; gaussian hill 210*exp(-((u-0.66)^2+(v-0.30)^2)/(2*0.11^2)); ridge 95*exp(-((v-(0.18+0.55u))^2)/(2*0.065^2)); ripple 2.5*sin(29u)*cos(23v); u west->east, v north->south"
+}

@@ -99,8 +99,7 @@
    "tool": "Data app CSV export",
    "gaps": [
     "CSVW schema metadata",
-    "styled Excel workbooks",
-    "geometry as WKT"
+    "styled Excel workbooks"
    ]
   },
   "A-006": {
@@ -109,6 +108,32 @@
     "export to shapefile and KML (export is GeoJSON and CSV today)"
    ],
    "note": "import verified end to end: GeoJSON, CSV/WKT, KML, KMZ, zipped shapefile, GeoPackage, GML and DXF with real fixtures; export: GeoJSON with precision control and CSV"
+  },
+  "T-021": {
+   "tool": "Export app: 8-format unified export engine",
+   "gaps": [
+    "no third-party driver plugin registry"
+   ]
+  },
+  "T-024": {
+   "tool": "Export app: shapefile (.shp .shx .dbf .prj) writer",
+   "gaps": [
+    "Z/M shape types not written",
+    "2D only"
+   ]
+  },
+  "T-025": {
+   "tool": "Export app: KML/KMZ export with ExtendedData",
+   "gaps": [
+    "styles fixed per geometry kind, not per-feature symbology"
+   ]
+  },
+  "G-011": {
+   "tool": "3D app: terrain vertical exaggeration control",
+   "gaps": [
+    "scene-wide exaggeration only",
+    "export watermark is a caption bar"
+   ]
   }
  },
  "partial": {
@@ -180,7 +205,7 @@
   "W-031": {
    "tool": "Converter + measure",
    "gaps": [
-    "MGRS/USNG/national grids",
+    "USNG and national grid reference systems (MGRS shipped v1.1.0)",
     "batch conversion",
     "datum transformation parameters"
    ]
@@ -205,6 +230,174 @@
     "overview and pyramid management"
    ],
    "note": "GeoTIFF/COG drivers parse real files (geotiff.js): width, height, bands, bits, nodata, tiling, EPSG geokeys, bbox and per band stats; RGBA preview PNG with nodata transparency renders on the map via image overlay plus a WGS84 footprint polygon; non WGS84 CRS stored honestly without reprojection"
+  },
+  "E-021": {
+   "tool": "Raster Lab: NDVI spectral index",
+   "gaps": [
+    "only NDVI direct; other indices reachable via band math",
+    "no sensor-aware mapping tables with citations"
+   ]
+  },
+  "E-025": {
+   "tool": "Raster Lab: multiband display builder",
+   "gaps": [
+    "no gamma or dithering",
+    "no saved display profiles",
+    "no std-dev stretch variant"
+   ]
+  },
+  "K-003": {
+   "tool": "Raster Lab: single-scene NDVI",
+   "gaps": [
+    "no multi-date time series",
+    "no cloud masking or smoothing",
+    "no per-field join"
+   ]
+  },
+  "H-003": {
+   "tool": "Raster Lab: hillshade ingredient for lineament work",
+   "gaps": [
+    "no curvature or directional filters",
+    "no suggestion overlay editor"
+   ]
+  },
+  "H-029": {
+   "tool": "Raster Lab: geophysical raster overlay inputs",
+   "gaps": [
+    "no pseudocolor legends",
+    "no units/acquisition metadata forms"
+   ]
+  },
+  "G-001": {
+   "tool": "3D app: local GeoTIFF terrain viewport",
+   "gaps": [
+    "no WGS84 ellipsoid globe or Cesium",
+    "no imagery basemaps",
+    "single-file 8 MB uploads"
+   ]
+  },
+  "G-008": {
+   "tool": "3D app: DEM-driven surface",
+   "gaps": [
+    "no draping of independent imagery rasters",
+    "no vector clamp modes"
+   ]
+  },
+  "D-050": {
+   "tool": "Export app: SVG vector export",
+   "gaps": [
+    "no PDF output",
+    "flat single-canvas SVG, no print layer groups"
+   ]
+  },
+  "L-055": {
+   "tool": "Export app: multi-format handover export",
+   "gaps": [
+    "no curated handover bundle with manifest/metadata files"
+   ]
+  },
+  "L-043": {
+   "tool": "Workflows: road buffer ROW band",
+   "gaps": [
+    "centroid classification, not polygon clipping",
+    "no variable station-width ROW tables"
+   ]
+  },
+  "L-045": {
+   "tool": "Workflows: property impact screening",
+   "gaps": [
+    "no acquired-vs-required tracking",
+    "classification approximated by centroid"
+   ]
+  },
+  "M-009": {
+   "tool": "Workflows: density proxy audit",
+   "gaps": [
+    "feature-count density proxy only",
+    "no dasymetric weighting or population counts"
+   ]
+  },
+  "M-010": {
+   "tool": "Workflows: density audit QC",
+   "gaps": [
+    "no dasymetric refinement QC"
+   ]
+  },
+  "V-007": {
+   "tool": "Workflows: hazard exposure census",
+   "gaps": [
+    "no exposure schema/attributes",
+    "no loss estimation"
+   ]
+  },
+  "V-019": {
+   "tool": "Workflows: hazard zone activation input",
+   "gaps": [
+    "no zone versioning",
+    "no address crosswalks"
+   ]
+  },
+  "O-011": {
+   "tool": "Workflows: field visit dispatch",
+   "gaps": [
+    "greedy single-route ordering, not crew assignment"
+   ]
+  },
+  "O-034": {
+   "tool": "Workflows: straight-line route guidance",
+   "gaps": [
+    "no road-network routing or live navigation"
+   ]
+  },
+  "K-001": {
+   "tool": "Workflows: parcel area ledger",
+   "gaps": [
+    "static geometry ledger only",
+    "no farm hierarchy or cropping history"
+   ]
+  },
+  "K-043": {
+   "tool": "Workflows: acreage ledger packages",
+   "gaps": [
+    "no claim package assembly"
+   ]
+  },
+  "T-001": {
+   "tool": "Reports: section-toggled report canvas",
+   "gaps": [
+    "fixed section order",
+    "no drag-drop page grid or undo-redo"
+   ]
+  },
+  "T-003": {
+   "tool": "Reports: dynamic attribute inventory tables",
+   "gaps": [
+    "no sort/filter expressions or footer statistics"
+   ]
+  },
+  "T-014": {
+   "tool": "Reports: automatic header and dated footer",
+   "gaps": [
+    "no per-page page numbers (browser print pipeline)"
+   ]
+  },
+  "T-039": {
+   "tool": "Reports: report definitions with timestamps",
+   "gaps": [
+    "no version history or diff view"
+   ]
+  },
+  "T-044": {
+   "tool": "Reports: lineage-aware composition",
+   "gaps": [
+    "ships as one HTML/JSON doc, no packaged manifest"
+   ]
+  },
+  "D-006": {
+   "tool": "Reports: data-bound layout elements",
+   "gaps": [
+    "no expression tokens or per-page dynamic text"
+   ]
   }
  }
 }

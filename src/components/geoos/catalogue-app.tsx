@@ -8,6 +8,8 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { cn } from "@/lib/utils";
+import { FEATURE_REGISTRY } from "@/lib/geoos/feature-registry";
 import { useGeoOs } from "./store";
 import { DEPARTMENTS, loadCatalogue, loadLiveMap, statusFor } from "./types";
 import type { CatFeature, FeatureStatus, LiveMap } from "./types";
@@ -95,15 +97,22 @@ export function CatalogueApp() {
             ))}
           </SelectContent>
         </Select>
-        <Select value={status} onValueChange={setStatus}>
-          <SelectTrigger className="h-9 w-[130px]" aria-label="status filter"><SelectValue /></SelectTrigger>
-          <SelectContent>
-            <SelectItem value="all">any status</SelectItem>
-            <SelectItem value="live">live</SelectItem>
-            <SelectItem value="partial">partial</SelectItem>
-            <SelectItem value="planned">planned</SelectItem>
-          </SelectContent>
-        </Select>
+        <div className="flex h-9 overflow-hidden rounded-md border border-zinc-800 bg-zinc-900" role="group" aria-label="status filter">
+          {(["all", "live", "partial", "planned"] as const).map((s) => (
+            <button
+              key={s}
+              type="button"
+              aria-pressed={status === s}
+              onClick={() => setStatus(s)}
+              className={cn(
+                "h-full px-3 text-xs transition-colors",
+                status === s ? "bg-zinc-800 font-semibold text-zinc-100" : "text-zinc-400 hover:bg-zinc-900 hover:text-zinc-200",
+              )}
+            >
+              {s === "all" ? "All" : s.charAt(0).toUpperCase() + s.slice(1)}
+            </button>
+          ))}
+        </div>
         <Select value={complexity} onValueChange={setComplexity}>
           <SelectTrigger className="h-9 w-[130px]" aria-label="complexity filter"><SelectValue /></SelectTrigger>
           <SelectContent>
@@ -197,6 +206,7 @@ export function CatalogueApp() {
 function FeatureDetail({ feature, liveMap }: { feature: CatFeature; liveMap: LiveMap }) {
   const status = statusFor(liveMap, feature.id);
   const entry = liveMap.live[feature.id] ?? liveMap.partial[feature.id];
+  const reg = FEATURE_REGISTRY.find((r) => r.id === feature.id);
   const dept = DEPARTMENTS.find((d) => d.code === feature.dept);
   return (
     <div className="grid gap-4 text-sm">
@@ -248,6 +258,14 @@ function FeatureDetail({ feature, liveMap }: { feature: CatFeature; liveMap: Liv
         ) : (
           <p className="mt-1 text-zinc-400">PLANNED: documented in the catalogue and scheduled through the implementation roadmap phases. No working implementation claims are made for this feature in the current build.</p>
         )}
+        {reg ? (
+          <div className="mt-2 rounded border border-zinc-800 bg-zinc-900/60 p-2">
+            <div className="text-xs uppercase tracking-wider text-zinc-500">Registry evidence</div>
+            <p className="mt-1 text-xs text-zinc-300">{reg.evidence}</p>
+            {reg.app ? <p className="mt-1 text-xs text-zinc-500">Surface: {reg.app}</p> : null}
+            {reg.gap ? <p className="mt-1 text-xs text-zinc-500">Remaining gap: {reg.gap}</p> : null}
+          </div>
+        ) : null}
       </div>
     </div>
   );

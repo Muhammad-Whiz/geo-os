@@ -1,4 +1,5 @@
 import { LIVE_MAP as liveMap } from "@/lib/geoos/live-map-data";
+import { registryCounts } from "@/lib/geoos/feature-registry";
 import { db } from "@/lib/db";
 import { jsonError } from "@/lib/geoos/http";
 
@@ -40,10 +41,18 @@ export async function GET() {
     } catch (e) {
       dbState = { ok: false, error: e instanceof Error ? e.message : String(e), projects: 0, datasets: 0 };
     }
+    const rc = registryCounts();
     return Response.json({
       version: "1.2.0",
       catalogue: { features: 1290, departments: 26, live: liveIds.length, partial: partialIds.length, planned: 1290 - liveIds.length - partialIds.length },
       coveragePct: Number(((liveIds.length / 1290) * 100).toFixed(1)),
+      registry: {
+        entries: rc.entries,
+        live: rc.live,
+        partial: rc.partial,
+        planned: rc.planned,
+        source: "src/lib/geoos/feature-registry.json (append entries there, rerun scripts/geoos-live-map.mjs and scripts/verify-registry.mjs)",
+      },
       db: dbState,
       capabilities: CAPABILITY_BOARD,
       liveFeatureIds: liveIds,
