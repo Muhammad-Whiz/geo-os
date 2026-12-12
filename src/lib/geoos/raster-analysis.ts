@@ -647,6 +647,393 @@ export function histogram(band: Float32Array, nodata: number | null, bins: numbe
   return { bins: counts, min: 0, max: 0, validCount: 0, nodataCount };
 }
 
+// ------------------------------------------------------- change detection
+
+// Two-file change detection: grid alignment (no warping, ever), per-cell
+// differencing (after minus before), union nodata masking, threshold
+// classification and diverging previews. Every failure is thrown with a
+// verbatim message; nothing is silently blanked.
+
+export const CHANGE_BBOX_EPSILON = 0.001;
+
+// class map codes (Uint8Array): 0 nodata, 1 stable, 2 gain, 3 loss
+export const CHANGE_CLASS_NODATA = 0;
+export const CHANGE_CLASS_STABLE = 1;
+export const CHANGE_CLASS_GAIN = 2;
+export const CHANGE_CLASS_LOSS = 3;
+
+// diverging palette: gain emerald-500, loss red-500, stable zinc-500
+export const CHANGE_COLORS = {
+  gain: "rgb(16,185,129)",
+  stable: "rgb(113,113,122)",
+  loss: "rgb(239,68,68)",
+} as const;
+
+export type ChangeStats = RasterStats & { stddev: number };
+
+export type ChangeClassCounts = { gain: number; loss: number; stable: number; nodata: number };
+
+export type ChangeGrid = {
+  data: Float32Array;
+  width: number;
+  height: number;
+  bbox: [number, number, number, number] | null;
+  label: string;
+};
+
+export type AlignedGrids = {
+  a: ChangeGrid;
+  b: ChangeGrid;
+  width: number;
+  height: number;
+  aligned: boolean;
+  warnings: string[];
+};
+
+export type ChangeLegendStop = { value: number; color: string; label: string };
+export type ChangeLegend = { min: number; max: number; stops: ChangeLegendStop[] };
+
+export type ChangeDetectResult = {
+  difference: Float32Array;
+  classMap: Uint8Array;
+  stats: ChangeStats;
+  classCounts: ChangeClassCounts;
+  gainThreshold: number;
+  lossThreshold: number;
+};
+
+export type NdviChangeResult = ChangeDetectResult & {
+  width: number;
+  height: number;
+  bbox: [number, number, number, number] | null;
+  aligned: boolean;
+  warnings: string[];
+  redBandA: number;
+  nirBandA: number;
+  redBandB: number;
+  nirBandB: number;
+};
+
+function nearestResampleGrid(
+  data: Float32Array,
+  srcW: number,
+  srcH: number,
+  outW: number,
+  outH: number,
+): Float32Array {
+  const out = new Float32Array(outW * outH);
+  for (let y = 0; y < outH; y++) {
+    const sy = Math.min(srcH - 1, Math.floor((y * srcH) / outH));
+    for (let x = 0; x < outW; x++) {
+      const sx = Math.min(srcW - 1, Math.floor((x * srcW) / outW));
+      out[y * outW + x] = data[sy * srcW + sx];
+    }
+  }
+  return out;
+}
+
+export function alignGrids(a: ChangeGrid, b: ChangeGrid): AlignedGrids {
+  const warnings: string[] = [];
+  if (a.bbox !== null && b.bbox !== null) {
+    let maxDiff = 0;
+    for (let i = 0; i < 4; i++) maxDiff = Math.max(maxDiff, Math.abs(a.bbox[i] - b.bbox[i]));
+    if (maxDiff > CHANGE_BBOX_EPSILON) {
+      throw new Error(
+        `grids are misaligned: bbox ${a.label} ${JSON.stringify(a.bbox)} vs bbox ${b.label} ${JSON.stringify(b.bbox)} differ by up to ${maxDiff} bbox units (tolerance ${CHANGE_BBOX_EPSILON}); change detection does not warp or reproject, align the two rasters to a common grid first`,
+      );
+    }
+  } else if (a.bbox === null && b.bbox === null) {
+    warnings.push(
+      `neither ${a.label} nor ${b.label} carries a georeferenced bbox; alignment was checked on grid dimensions only, the pixels may cover different places on earth`,
+    );
+  } else {
+    const missing = a.bbox === null ? a.label : b.label;
+    warnings.push(
+      `${missing} has no georeferenced bbox; alignment was checked on grid dimensions only, the pixels may cover different places on earth`,
+    );
+  }
+
+  if (a.width === b.width && a.height === b.height) {
+    return { a, b, width: a.width, height: a.height, aligned: true, warnings };
+  }
+
+  // dims differ: decimate the larger grid to the smaller grid's exact dims
+  // via nearest sampling. Never warp, never interpolate, say so loudly.
+  const targetIsA = a.width * a.height <= b.width * b.height;
+  const keep = targetIsA ? a : b;
+  const shrink = targetIsA ? b : a;
+  const resampled = nearestResampleGrid(shrink.data, shrink.width, shrink.height, keep.width, keep.height);
+  const shrunken: ChangeGrid = { ...shrink, data: resampled, width: keep.width, height: keep.height };
+  warnings.push(
+    `grid sizes differ: ${a.label} is ${a.width}x${a.height} (${a.width * a.height} px), ${b.label} is ${b.width}x${b.height} (${b.width * b.height} px); ${shrink.label} was nearest-sampled down to ${keep.width}x${keep.height} to match ${keep.label}; change values come from decimated pixels, not every pixel of the larger grid`,
+  );
+  return {
+    a: targetIsA ? a : shrunken,
+    b: targetIsA ? shrunken : b,
+    width: keep.width,
+    height: keep.height,
+    aligned: true,
+    warnings,
+  };
+}
+
+function validateThreshold(name: string, v: number | undefined, fallback: number): number {
+  const t = v === undefined ? fallback : v;
+  if (!Number.isFinite(t) || t < 0) {
+    throw new Error(`${name} must be a finite number >= 0, got ${v === undefined ? fallback : v}`);
+  }
+  return t;
+}
+
+export function changeDetect(
+  aBand: Float32Array,
+  bBand: Float32Array,
+  opts: {
+    nodataA?: number | null;
+    nodataB?: number | null;
+    nodata?: number | null;
+    gainThreshold?: number;
+    lossThreshold?: number;
+  } = {},
+): ChangeDetectResult {
+  if (aBand.length !== bBand.length) {
+    throw new Error(`changeDetect: the two bands differ in length (A ${aBand.length}, B ${bBand.length}); align the grids first`);
+  }
+  const gainThreshold = validateThreshold("gainThreshold", opts.gainThreshold, 0);
+  const lossThreshold = validateThreshold("lossThreshold", opts.lossThreshold, 0);
+  const nodataA = opts.nodataA !== undefined ? opts.nodataA : (opts.nodata ?? null);
+  const nodataB = opts.nodataB !== undefined ? opts.nodataB : (opts.nodata ?? null);
+  const n = aBand.length;
+  const difference = new Float32Array(n);
+  const classMap = new Uint8Array(n);
+  let gain = 0;
+  let loss = 0;
+  let stable = 0;
+  let nodataCount = 0;
+  for (let i = 0; i < n; i++) {
+    const va = aBand[i];
+    const vb = bBand[i];
+    if (
+      Number.isNaN(va) ||
+      Number.isNaN(vb) ||
+      (nodataA !== null && va === nodataA) ||
+      (nodataB !== null && vb === nodataB)
+    ) {
+      difference[i] = NaN;
+      classMap[i] = CHANGE_CLASS_NODATA;
+      nodataCount++;
+      continue;
+    }
+    const d = vb - va;
+    difference[i] = d;
+    // gain needs a strictly positive difference reaching +gainThreshold, loss a
+    // strictly negative one reaching -lossThreshold; exact zero stays stable
+    // even at threshold 0 (so identical files classify as all-stable).
+    if (d > 0 && d >= gainThreshold) {
+      classMap[i] = CHANGE_CLASS_GAIN;
+      gain++;
+    } else if (d < 0 && -d >= lossThreshold) {
+      classMap[i] = CHANGE_CLASS_LOSS;
+      loss++;
+    } else {
+      classMap[i] = CHANGE_CLASS_STABLE;
+      stable++;
+    }
+  }
+  let min = Infinity;
+  let max = -Infinity;
+  let sum = 0;
+  let valid = 0;
+  for (let i = 0; i < n; i++) {
+    if (classMap[i] === CHANGE_CLASS_NODATA) continue;
+    const d = difference[i];
+    if (d < min) min = d;
+    if (d > max) max = d;
+    sum += d;
+    valid++;
+  }
+  let mean = 0;
+  let stddev = 0;
+  if (valid > 0) {
+    mean = sum / valid;
+    let sq = 0;
+    for (let i = 0; i < n; i++) {
+      if (classMap[i] === CHANGE_CLASS_NODATA) continue;
+      const dev = difference[i] - mean;
+      sq += dev * dev;
+    }
+    stddev = Math.sqrt(sq / valid);
+  } else {
+    min = 0;
+    max = 0;
+  }
+  return {
+    difference,
+    classMap,
+    stats: { min, max, mean, stddev, validCount: valid, nodataCount },
+    classCounts: { gain, loss, stable, nodata: nodataCount },
+    gainThreshold,
+    lossThreshold,
+  };
+}
+
+export function ndviChange(
+  a: ParsedRaster,
+  b: ParsedRaster,
+  opts: { redBand?: number; nirBand?: number; gainThreshold?: number; lossThreshold?: number } = {},
+): NdviChangeResult {
+  const gainThreshold = validateThreshold("gainThreshold", opts.gainThreshold, 0.05);
+  const lossThreshold = validateThreshold("lossThreshold", opts.lossThreshold, 0.05);
+  // band selection: explicit overrides win; otherwise bands 3/4 when both
+  // rasters carry at least 4 bands (the NDVI convention); a two-band red+NIR
+  // pair is served with bands 1/2 plus a loud warning; anything else fails
+  // verbatim naming the file, nothing is guessed silently.
+  let redBand = opts.redBand;
+  let nirBand = opts.nirBand;
+  const bandWarnings: string[] = [];
+  if (redBand === undefined && nirBand === undefined) {
+    if (a.bandCount >= 4 && b.bandCount >= 4) {
+      redBand = 3;
+      nirBand = 4;
+    } else if (a.bandCount === 2 && b.bandCount === 2) {
+      redBand = 1;
+      nirBand = 2;
+      bandWarnings.push(
+        "no redBand/nirBand given and both rasters have exactly 2 bands; using band 1 as red and band 2 as NIR on both files",
+      );
+    }
+  }
+  let ndviA: NdviResult;
+  let ndviB: NdviResult;
+  try {
+    ndviA = ndvi(a.bands, { redBand, nirBand, nodata: a.nodata });
+  } catch (e) {
+    throw new Error(`file A (before): ${(e as Error).message}`);
+  }
+  try {
+    ndviB = ndvi(b.bands, { redBand, nirBand, nodata: b.nodata });
+  } catch (e) {
+    throw new Error(`file B (after): ${(e as Error).message}`);
+  }
+  const aligned = alignGrids(
+    { data: ndviA.data, width: a.width, height: a.height, bbox: a.bbox, label: "file A (before)" },
+    { data: ndviB.data, width: b.width, height: b.height, bbox: b.bbox, label: "file B (after)" },
+  );
+  const detected = changeDetect(aligned.a.data, aligned.b.data, { gainThreshold, lossThreshold });
+  return {
+    ...detected,
+    width: aligned.width,
+    height: aligned.height,
+    bbox: aligned.a.bbox ?? aligned.b.bbox,
+    aligned: aligned.aligned,
+    warnings: [...aligned.warnings, ...bandWarnings],
+    redBandA: ndviA.redBand,
+    nirBandA: ndviA.nirBand,
+    redBandB: ndviB.redBand,
+    nirBandB: ndviB.nirBand,
+  };
+}
+
+// RGBA previews for change results. The "classes" mode paints solid colors
+// (gain green, loss red, stable gray, nodata transparent); the "difference"
+// mode renders a diverging ramp from gray (no change) out to red (loss) and
+// green (gain), scaled symmetrically around zero. The long edge is capped at
+// PREVIEW_LONG_EDGE with the same nearest decimation the other previews use.
+export function changeToPng(
+  input:
+    | { kind: "classes"; classMap: Uint8Array; width: number; height: number }
+    | { kind: "difference"; difference: Float32Array; classMap: Uint8Array; width: number; height: number },
+): { dataUrl: string; width: number; height: number; legend: ChangeLegend } {
+  const width = input.width;
+  const height = input.height;
+  if (input.classMap.length !== width * height) {
+    throw new Error(`changeToPng: class map length ${input.classMap.length} does not match ${width}x${height}`);
+  }
+  if (input.kind === "difference" && input.difference.length !== width * height) {
+    throw new Error(`changeToPng: difference length ${input.difference.length} does not match ${width}x${height}`);
+  }
+  const decClass = decimate(input.classMap, null, width, height, PREVIEW_LONG_EDGE);
+  const classes = Uint8Array.from(decClass.data);
+  const w = decClass.width;
+  const h = decClass.height;
+  const rgba = new Uint8Array(w * h * 4);
+  let legend: ChangeLegend;
+  if (input.kind === "classes") {
+    for (let i = 0; i < w * h; i++) {
+      const o = i * 4;
+      const cls = classes[i];
+      if (cls === CHANGE_CLASS_NODATA) {
+        rgba[o + 3] = 0;
+        continue;
+      }
+      const rgb = cls === CHANGE_CLASS_GAIN ? [16, 185, 129] : cls === CHANGE_CLASS_LOSS ? [239, 68, 68] : [113, 113, 122];
+      rgba[o] = rgb[0];
+      rgba[o + 1] = rgb[1];
+      rgba[o + 2] = rgb[2];
+      rgba[o + 3] = 255;
+    }
+    legend = {
+      min: CHANGE_CLASS_STABLE,
+      max: CHANGE_CLASS_LOSS,
+      stops: [
+        { value: CHANGE_CLASS_GAIN, color: CHANGE_COLORS.gain, label: "gain" },
+        { value: CHANGE_CLASS_STABLE, color: CHANGE_COLORS.stable, label: "stable" },
+        { value: CHANGE_CLASS_LOSS, color: CHANGE_COLORS.loss, label: "loss" },
+      ],
+    };
+  } else {
+    const diff = decimate(input.difference, null, width, height, PREVIEW_LONG_EDGE).data;
+    let lo = Infinity;
+    let hi = -Infinity;
+    for (let i = 0; i < diff.length; i++) {
+      if (classes[i] === CHANGE_CLASS_NODATA) continue;
+      const d = diff[i];
+      if (Number.isNaN(d)) continue;
+      if (d < lo) lo = d;
+      if (d > hi) hi = d;
+    }
+    const limit = Number.isFinite(lo) && Number.isFinite(hi) ? Math.max(Math.abs(lo), Math.abs(hi)) : 1;
+    const lim = limit === 0 ? 1 : limit;
+    for (let i = 0; i < w * h; i++) {
+      const o = i * 4;
+      const cls = classes[i];
+      if (cls === CHANGE_CLASS_NODATA) {
+        rgba[o + 3] = 0;
+        continue;
+      }
+      const d = diff[i];
+      let r = 113;
+      let g = 113;
+      let b = 122;
+      if (cls === CHANGE_CLASS_GAIN) {
+        const t = Math.min(1, Math.max(0, d / lim));
+        r = Math.round(113 + (16 - 113) * t);
+        g = Math.round(113 + (185 - 113) * t);
+        b = Math.round(122 + (129 - 122) * t);
+      } else if (cls === CHANGE_CLASS_LOSS) {
+        const t = Math.min(1, Math.max(0, -d / lim));
+        r = Math.round(113 + (239 - 113) * t);
+        g = Math.round(113 + (68 - 113) * t);
+        b = Math.round(122 + (68 - 122) * t);
+      }
+      rgba[o] = r;
+      rgba[o + 1] = g;
+      rgba[o + 2] = b;
+      rgba[o + 3] = 255;
+    }
+    legend = {
+      min: -lim,
+      max: lim,
+      stops: [
+        { value: -lim, color: CHANGE_COLORS.loss, label: "strong loss" },
+        { value: 0, color: CHANGE_COLORS.stable, label: "no change" },
+        { value: lim, color: CHANGE_COLORS.gain, label: "strong gain" },
+      ],
+    };
+  }
+  return { dataUrl: toPreviewPng(rgba, w, h), width: w, height: h, legend };
+}
+
 // ---------------------------------------------------------------- previews
 
 export function decimate(

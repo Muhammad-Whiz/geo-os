@@ -109,6 +109,20 @@
    ],
    "note": "import verified end to end: GeoJSON, CSV/WKT, KML, KMZ, zipped shapefile, GeoPackage, GML and DXF with real fixtures; export: GeoJSON with precision control and CSV"
   },
+  "D-008": {
+   "tool": "Layout: scale bar and scale text",
+   "gaps": [
+    "representative fraction assumes 96 dpi CSS sheet"
+   ]
+  },
+  "D-001": {
+   "tool": "Layout studio + print sheet composer",
+   "gaps": [
+    "region presets are fixed percent tilings",
+    "no free-drag items or plotter page sizes"
+   ],
+   "note": "A4 portrait sheet from live map state: title block, map snapshot, north arrow, computed scale bar, center coordinates in DD, DMS and MGRS, layer, sketch and notes tables; printed through the browser print pipeline"
+  },
   "T-021": {
    "tool": "Export app: 8-format unified export engine",
    "gaps": [
@@ -133,6 +147,24 @@
    "gaps": [
     "scene-wide exaggeration only",
     "export watermark is a caption bar"
+   ]
+  },
+  "T-014": {
+   "tool": "Layout + Reports: headers, footers, page numbering",
+   "gaps": [
+    "fixed two-page model; overflow beyond 40 rows reported honestly"
+   ]
+  },
+  "E-035": {
+   "tool": "Raster Lab: bi-temporal change detection",
+   "gaps": [
+    "differencing only; no change vector analysis or training-based thresholds"
+   ]
+  },
+  "D-007": {
+   "tool": "Print sheet + Layout studio: legend builder",
+   "gaps": [
+    "no patch shapes or multi-column flow"
    ]
   }
  },
@@ -173,13 +205,6 @@
     "vector tile styles"
    ]
   },
-  "D-008": {
-   "tool": "Map scale control",
-   "gaps": [
-    "style variants",
-    "representative fraction and verbal scale text"
-   ]
-  },
   "D-010": {
    "tool": "Map graticule",
    "gaps": [
@@ -209,16 +234,6 @@
     "batch conversion",
     "datum transformation parameters"
    ]
-  },
-  "D-001": {
-   "tool": "Print layout sheet (Map app print action)",
-   "gaps": [
-    "arbitrary page sizes and orientation",
-    "multiple coordinated map frames",
-    "legend builder and template gallery",
-    "PDF/X and CMYK export"
-   ],
-   "note": "A4 portrait sheet from live map state: title block, map snapshot, north arrow, computed scale bar, center coordinates in DD, DMS and MGRS, layer, sketch and notes tables; printed through the browser print pipeline"
   },
   "A-014": {
    "tool": "Raster ingest and display (GeoTIFF, COG)",
@@ -375,12 +390,6 @@
     "no sort/filter expressions or footer statistics"
    ]
   },
-  "T-014": {
-   "tool": "Reports: automatic header and dated footer",
-   "gaps": [
-    "no per-page page numbers (browser print pipeline)"
-   ]
-  },
   "T-039": {
    "tool": "Reports: report definitions with timestamps",
    "gaps": [
@@ -397,6 +406,69 @@
    "tool": "Reports: data-bound layout elements",
    "gaps": [
     "no expression tokens or per-page dynamic text"
+   ]
+  },
+  "W-019": {
+   "tool": "Search app: geocoding match quality hint",
+   "gaps": [
+    "no batch record geocoding",
+    "no match-rate statistics panel"
+   ]
+  },
+  "W-033": {
+   "tool": "Search app: place verification lookup",
+   "gaps": [
+    "no media register or provenance records"
+   ]
+  },
+  "M-018": {
+   "tool": "Search app: municipal place cross-check",
+   "gaps": [
+    "no QA rules or change tracking"
+   ]
+  },
+  "A-021": {
+   "tool": "Table app: per-feature property editor",
+   "gaps": [
+    "no expression engine or virtual fields",
+    "no bulk apply"
+   ]
+  },
+  "B-001": {
+   "tool": "Console: bearing and distance",
+   "gaps": [
+    "forward solution only; no inverse COGO solve"
+   ]
+  },
+  "K-028": {
+   "tool": "Raster Lab: disturbance gain/loss primitive",
+   "gaps": [
+    "no dense time-series or attribution confidence"
+   ]
+  },
+  "D-003": {
+   "tool": "Layout studio: template composition and round trip",
+   "gaps": [
+    "no persisted gallery store or thumbnail browser"
+   ]
+  },
+  "D-009": {
+   "tool": "Layout: north arrow",
+   "gaps": [
+    "one fixed north arrow; no declination or style library"
+   ]
+  },
+  "T-012": {
+   "tool": "Layout: per-sheet legend and bound text",
+   "gaps": [
+    "not per-feature atlas pages"
+   ]
+  },
+  "U-042": {
+   "tool": "Help app: human-readable API reference",
+   "gaps": [
+    "no machine-readable OpenAPI document",
+    "no API versioning or deprecation policy"
    ]
   }
  }

@@ -1,7 +1,9 @@
 // GEO OS Raster Lab analysis API: runs NDVI, band math, stretches, hillshade,
-// histograms and truecolor composition over an uploaded GeoTIFF. Multipart
-// POST with a "file" field plus operation parameters; failures come back as
-// HTTP 400 with the verbatim failure line, never blanked.
+// histograms and truecolor composition over an uploaded GeoTIFF, plus two-file
+// change detection (raw difference and NDVI change). Multipart POST with a
+// "file" field plus operation parameters, or "fileA" + "fileB" for the change
+// operations; failures come back as HTTP 400 with the verbatim failure line,
+// never blanked.
 import { jsonError, clientIp, rateLimit } from "@/lib/geoos/http";
 import {
   parseTiffBuffer,
@@ -16,9 +18,16 @@ import {
   grayToRgba,
   bandsToRgba,
   toPreviewPng,
+  alignGrids,
+  changeDetect,
+  ndviChange,
+  changeToPng,
   PREVIEW_LONG_EDGE,
   type RasterStats,
   type ParsedRaster,
+  type ChangeStats,
+  type ChangeClassCounts,
+  type ChangeLegend,
 } from "@/lib/geoos/raster-analysis";
 
 type BandStats = RasterStats & { band: number };
@@ -26,7 +35,11 @@ type BandStats = RasterStats & { band: number };
 export const dynamic = "force-dynamic";
 
 const MAX_FILE_BYTES = 8 * 1024 * 1024; // same 8 MB cap as dataset ingest
-const OPERATIONS = ["ndvi", "bandmath", "stretch", "hillshade", "histogram", "truecolor"] as const;
+const OPERATIONS = ["ndvi", "bandmath", "stretch", "hillshade", "histogram", "truecolor", "change", "ndvi-change"] as const;
+// the six single-file operations keep their exact historical response shapes;
+// "change" and "ndvi-change" are the two-file operations and are dispatched on
+// fileA + fileB instead of file.
+const SINGLE_FILE_OPERATIONS = ["ndvi", "bandmath", "stretch", "hillshade", "histogram", "truecolor"] as const;
 type Operation = (typeof OPERATIONS)[number];
 
 const STRETCH_MODES = ["none", "minmax", "percentile", "equalize"] as const;
@@ -34,6 +47,14 @@ type StretchMode = (typeof STRETCH_MODES)[number];
 
 function isOperation(v: string): v is Operation {
   return (OPERATIONS as readonly string[]).includes(v);
+}
+
+function isSingleFileOperation(v: string): boolean {
+  return (SINGLE_FILE_OPERATIONS as readonly string[]).includes(v);
+}
+
+function isTwoFileOperation(v: string): v is "change" | "ndvi-change" {
+  return v === "change" || v === "ndvi-change";
 }
 
 function isStretchMode(v: string): v is StretchMode {
@@ -105,7 +126,7 @@ export async function GET() {
   return Response.json({
     app: "raster-lab",
     endpoint: "/api/geoos/raster/analysis",
-    method: "POST multipart/form-data with fields: file (GeoTIFF bytes) + operation + params",
+    method: "POST multipart/form-data with fields: file (GeoTIFF bytes) + operation + params, or fileA + fileB for change operations",
     operations: [
       { id: "ndvi", params: { redBand: "1-based, default 3", nirBand: "1-based, default 4" }, description: "normalized difference vegetation index (nir-red)/(nir+red); requires 4 bands unless redBand/nirBand overrides are given" },
       { id: "bandmath", params: { expression: "e.g. (b4-b3)/(b4+b3); supports + - * / ( ) numbers b1..bN min max clamp" }, description: "per-cell band arithmetic evaluated by a tokenizer and recursive descent parser, no eval; division by zero yields NaN" },
@@ -113,6 +134,18 @@ export async function GET() {
       { id: "hillshade", params: { bandIndex: "1-based, default 1", azimuth: "0..360 degrees, default 315", altitude: "0..90 degrees, default 45", cellSize: "positive number, default 1" }, description: "Lambertian hillshade with Horn 3x3 gradient, output 0..255" },
       { id: "histogram", params: { bandIndex: "1-based, default 1", bins: "1..1024, default 64" }, description: "bin counts over valid pixels with the value range" },
       { id: "truecolor", params: { rgbBands: "comma list of three 1-based band indices, default 1,2,3" }, description: "RGB composite with per-band minmax normalization; nodata cells transparent" },
+    ],
+    twoFileOperations: [
+      {
+        id: "change",
+        params: { fileA: "before-date GeoTIFF bytes", fileB: "after-date GeoTIFF bytes", bandA: "1-based band in fileA, default 1", bandB: "1-based band in fileB, default 1", gainThreshold: "absolute, >= 0, default 0", lossThreshold: "absolute, >= 0, default 0" },
+        description: "bi-temporal difference (after minus before) on one band per file; nodata from either side is masked (union); cells classify gain/loss/stable at the thresholds; grids must align (equal dims, or the larger grid is nearest-sampled down with a warning; bboxes must match within 0.001, no warping)",
+      },
+      {
+        id: "ndvi-change",
+        params: { fileA: "before-date GeoTIFF bytes", fileB: "after-date GeoTIFF bytes", redBand: "1-based, default 3, applies to both files", nirBand: "1-based, default 4, applies to both files", gainThreshold: "default 0.05", lossThreshold: "default 0.05" },
+        description: "NDVI change: NDVI is computed on both files with the same band overrides, the grids are aligned, the NDVI difference (after minus before) is classified gain/loss/stable; a verbatim error names the file if either raster lacks the band",
+      },
     ],
     limits: {
       maxFileBytes: MAX_FILE_BYTES,
@@ -134,13 +167,140 @@ export async function POST(req: Request) {
     return jsonError(400, `multipart form parse failed: ${(e as Error).message}`);
   }
   try {
+    const opRaw = strParam(form, "operation");
+
+    // Two-file change detection ("change", "ndvi-change"): dispatched on
+    // fileA + fileB and returned early with its own response shape. Every
+    // single-file operation below keeps its exact historical order of checks
+    // (file field first, then operation) and response shape.
+    if (opRaw !== null && isTwoFileOperation(opRaw)) {
+      const fileA = form.get("fileA");
+      if (!(fileA instanceof File)) {
+        return jsonError(400, `two-file change operations need two rasters: multipart field "fileA" (the before date) is required and must be the GeoTIFF bytes; got ${fileA === null ? "nothing" : "a non-file field"}`);
+      }
+      const fileB = form.get("fileB");
+      if (!(fileB instanceof File)) {
+        return jsonError(400, `two-file change operations need two rasters: multipart field "fileB" (the after date) is required and must be the GeoTIFF bytes; got ${fileB === null ? "nothing" : "a non-file field"}`);
+      }
+      const bufA = Buffer.from(await fileA.arrayBuffer());
+      const bufB = Buffer.from(await fileB.arrayBuffer());
+      if (bufA.length > MAX_FILE_BYTES) {
+        return jsonError(413, `fileA is ${(bufA.length / 1048576).toFixed(2)} MB; the limit is 8.00 MB`);
+      }
+      if (bufB.length > MAX_FILE_BYTES) {
+        return jsonError(413, `fileB is ${(bufB.length / 1048576).toFixed(2)} MB; the limit is 8.00 MB`);
+      }
+      if (bufA.length === 0) return jsonError(400, "uploaded fileA is empty (0 bytes); geotiff analysis needs real pixels");
+      if (bufB.length === 0) return jsonError(400, "uploaded fileB is empty (0 bytes); geotiff analysis needs real pixels");
+      const parsedA = await parseTiffBuffer(bufA);
+      const parsedB = await parseTiffBuffer(bufB);
+      const warnings: string[] = [...parsedA.warnings, ...parsedB.warnings];
+      const gainThreshold = numParam(form, "gainThreshold") ?? (opRaw === "ndvi-change" ? 0.05 : 0);
+      const lossThreshold = numParam(form, "lossThreshold") ?? (opRaw === "ndvi-change" ? 0.05 : 0);
+
+      let difference: Float32Array;
+      let classMap: Uint8Array;
+      let stats: ChangeStats;
+      let classCounts: ChangeClassCounts;
+      let mapping: Record<string, unknown>;
+      let width: number;
+      let height: number;
+      let bbox: [number, number, number, number] | null;
+      let aligned: boolean;
+
+      if (opRaw === "change") {
+        const bandAIdx = intParam(form, "bandA") ?? 1;
+        if (bandAIdx < 1 || bandAIdx > parsedA.bandCount) {
+          throw new Error(`file A (before): band ${bandAIdx} is out of range; this raster has ${parsedA.bandCount} band${parsedA.bandCount === 1 ? "" : "s"} (bands are 1..${parsedA.bandCount})`);
+        }
+        const bandBIdx = intParam(form, "bandB") ?? 1;
+        if (bandBIdx < 1 || bandBIdx > parsedB.bandCount) {
+          throw new Error(`file B (after): band ${bandBIdx} is out of range; this raster has ${parsedB.bandCount} band${parsedB.bandCount === 1 ? "" : "s"} (bands are 1..${parsedB.bandCount})`);
+        }
+        const alignResult = alignGrids(
+          { data: parsedA.bands[bandAIdx - 1], width: parsedA.width, height: parsedA.height, bbox: parsedA.bbox, label: "file A (before)" },
+          { data: parsedB.bands[bandBIdx - 1], width: parsedB.width, height: parsedB.height, bbox: parsedB.bbox, label: "file B (after)" },
+        );
+        const det = changeDetect(alignResult.a.data, alignResult.b.data, {
+          nodataA: parsedA.nodata,
+          nodataB: parsedB.nodata,
+          gainThreshold,
+          lossThreshold,
+        });
+        difference = det.difference;
+        classMap = det.classMap;
+        stats = det.stats;
+        classCounts = det.classCounts;
+        mapping = {
+          formula: "difference = after - before (file B minus file A)",
+          bandA: bandAIdx,
+          bandB: bandBIdx,
+          gainThreshold: det.gainThreshold,
+          lossThreshold: det.lossThreshold,
+          nodataA: parsedA.nodata,
+          nodataB: parsedB.nodata,
+          fileA: fileA.name,
+          fileB: fileB.name,
+        };
+        width = alignResult.width;
+        height = alignResult.height;
+        bbox = alignResult.a.bbox ?? alignResult.b.bbox;
+        aligned = alignResult.aligned;
+        warnings.push(...alignResult.warnings);
+      } else {
+        // ndvi-change
+        const redBand = intParam(form, "redBand") ?? undefined;
+        const nirBand = intParam(form, "nirBand") ?? undefined;
+        const result = ndviChange(parsedA, parsedB, { redBand, nirBand, gainThreshold, lossThreshold });
+        difference = result.difference;
+        classMap = result.classMap;
+        stats = result.stats;
+        classCounts = result.classCounts;
+        mapping = {
+          formula: "NDVI = (nir - red) / (nir + red) per file; difference = after NDVI - before NDVI",
+          redBand: result.redBandA,
+          nirBand: result.nirBandA,
+          redBandB: result.redBandB,
+          nirBandB: result.nirBandB,
+          gainThreshold: result.gainThreshold,
+          lossThreshold: result.lossThreshold,
+          fileA: fileA.name,
+          fileB: fileB.name,
+        };
+        width = result.width;
+        height = result.height;
+        bbox = result.bbox;
+        aligned = result.aligned;
+        warnings.push(...result.warnings);
+      }
+
+      const diffPng = changeToPng({ kind: "difference", difference, classMap, width, height });
+      const classPng = changeToPng({ kind: "classes", classMap, width, height });
+      return Response.json({
+        operation: opRaw,
+        aligned,
+        width,
+        height,
+        bbox,
+        crsNote: `${parsedA.crsNote} | ${parsedB.crsNote}`,
+        fileA: { name: fileA.name, bytes: bufA.length },
+        fileB: { name: fileB.name, bytes: bufB.length },
+        stats,
+        classCounts,
+        mapping,
+        previewDataUrl: diffPng.dataUrl,
+        classMapDataUrl: classPng.dataUrl,
+        legend: diffPng.legend,
+        warnings,
+      });
+    }
+
     const file = form.get("file");
     if (!(file instanceof File)) {
       return jsonError(400, `multipart field "file" is required and must be the GeoTIFF bytes; got ${file === null ? "nothing" : "a non-file field"}`);
     }
-    const opRaw = strParam(form, "operation");
-    if (opRaw === null) return jsonError(400, "operation is required; one of ndvi, bandmath, stretch, hillshade, histogram, truecolor");
-    if (!isOperation(opRaw)) {
+    if (opRaw === null) return jsonError(400, "operation is required; one of ndvi, bandmath, stretch, hillshade, histogram, truecolor, change, ndvi-change (change operations need fileA and fileB)");
+    if (!isOperation(opRaw) || !isSingleFileOperation(opRaw)) {
       return jsonError(400, `operation "${opRaw}" is not one of: ${OPERATIONS.join(", ")}`);
     }
     const bytes = Buffer.from(await file.arrayBuffer());

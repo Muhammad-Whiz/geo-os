@@ -140,7 +140,7 @@
         "conditional formatting",
         "incremental serving beyond ~50k rows"
       ],
-      "evidence": "v1.0.0 build ledger: Data app attribute table shipped with search, sortable columns, numeric summary stats and row click jumping the map; identify popup browser verified (survey point station A1, reading 102.5) at 1440 and 390 px.",
+      "evidence": "v1.0.0 attribute table browser plus Wave 2 paginated table editor: server-side paging, case-insensitive property filter, live recomputed counters with consistency badge, edit/delete/duplicate/inspect per row (verify-attr-table 46/46).",
       "app": "Data app",
       "gap": "conditional formatting and incremental serving beyond ~50k rows"
     },
@@ -167,7 +167,7 @@
         "dissolve by attribute"
       ],
       "note": "fixed-distance buffers with recorded parameters; geodesic approximation disclosed in the tool",
-      "evidence": "v1.0.0 build ledger: Analysis buffer with parameters recorded in output properties and an honest sphere-approximation note; browser verified with 3 zones at 5 km.",
+      "evidence": "v1.0.0 buffer zones plus Console buffer command returning an addable result layer (verify-console 39/39: 500 m buffer ring area identical to independent turf).",
       "app": "Analysis app",
       "gap": "field-driven distances, cap/join/side options, dissolve by attribute"
     },
@@ -204,7 +204,7 @@
         "planar mode (geodesic only)",
         "angle measurement limited to segment bearings"
       ],
-      "evidence": "v1.0.0 build ledger: geodesic measure with unit switching (m/km/ft/mi), segment bearings and area readout; browser verified at 23.716 km across 3 vertices.",
+      "evidence": "unit-aware measurement shipped earlier plus Console units command flipping the session measure unit live (verify-console 39/39).",
       "app": "Map app",
       "gap": "planar mode and angle measurement beyond segment bearings"
     },
@@ -379,15 +379,14 @@
     },
     {
       "id": "D-008",
-      "status": "partial",
-      "tool": "Map scale control",
+      "status": "live",
+      "tool": "Layout: scale bar and scale text",
       "gaps": [
-        "style variants",
-        "representative fraction and verbal scale text"
+        "representative fraction assumes 96 dpi CSS sheet"
       ],
-      "evidence": "v1.0.0 build ledger: Map app scale control shipped; style variants and representative fraction and verbal scale text remain open.",
+      "evidence": "Representative fraction and scale bar computed from real bbox ground width with verified known answers (verify-layout 113/113: RF at equator zoom 0 exact, 1000 m over 500 mm = 1:2000).",
       "app": "Map app",
-      "gap": "style variants, representative fraction and verbal scale text"
+      "gap": "representative fraction assumes 96 dpi CSS sheet"
     },
     {
       "id": "D-010",
@@ -435,24 +434,22 @@
         "batch conversion",
         "datum transformation parameters"
       ],
-      "evidence": "v1.0.0 ledger: converter ships DD, DMS, Web Mercator and UTM all 60 zones N/S via proj4 with known-answer fixtures reproduced exactly (round-trip 3.55e-15 degrees); v1.1.0 ledger: MGRS forward and inverse at 3/4/5 digit precision with round-trip 0.7 to 1.2 m at 5 digits; USNG and national grids, batch conversion and datum parameters remain open.",
+      "evidence": "converter DD/DMS/MGRS (v1.1.0) plus Console dms2dd/mgrs/mgrsfwd/dist/area/crs commands verified against independent math (verify-console 39/39: MGRS 42R TN 98038 51004 -> 67.00110418, 24.86069641, 0.581 m from documented reference; dms2dd S 24 51 00 E 67 00 30 exact).",
       "app": "Converter app",
       "gap": "USNG and national grids, batch conversion, datum transformation parameters"
     },
     {
       "id": "D-001",
-      "status": "partial",
-      "tool": "Print layout sheet (Map app print action)",
+      "status": "live",
+      "tool": "Layout studio + print sheet composer",
       "gaps": [
-        "arbitrary page sizes and orientation",
-        "multiple coordinated map frames",
-        "legend builder and template gallery",
-        "PDF/X and CMYK export"
+        "region presets are fixed percent tilings",
+        "no free-drag items or plotter page sizes"
       ],
       "note": "A4 portrait sheet from live map state: title block, map snapshot, north arrow, computed scale bar, center coordinates in DD, DMS and MGRS, layer, sketch and notes tables; printed through the browser print pipeline",
-      "evidence": "v1.1.0 ledger: print layout sheet shipped as the first PARTIAL slice of D-001: A4 portrait sheet from live map state with title block, html2canvas-pro snapshot, north arrow, computed scale bar, DD/DMS/MGRS center coordinates and layer/sketch/notes tables, printed through the browser print pipeline; browser verified at 1440 and 390 px.",
+      "evidence": "Layout composer upgraded: template picker with live composition preview, title block editor, legend builder, multi-page continuation, Copy layout JSON, html2canvas-pro capture preserved; map-app call site unchanged (verify-layout 113/113).",
       "app": "Map app print action",
-      "gap": "page sizes, multi-frame layouts, legend builder, PDF/X and CMYK export"
+      "gap": "region presets are fixed percent tilings; no free-drag items or plotter page sizes"
     },
     {
       "id": "A-014",
@@ -750,7 +747,7 @@
         "fixed section order",
         "no drag-drop page grid or undo-redo"
       ],
-      "evidence": "Report builder composes header/project/inventory/analysis/notes sections with A4 print CSS and iframe preview (verify-reports 56/56).",
+      "evidence": "Reports section canvas (Wave 1) plus Layout studio preset composition with live preview (verify-layout 113/113).",
       "app": "Reports",
       "gap": "fixed section order; no drag-drop page grid or undo-redo"
     },
@@ -767,14 +764,14 @@
     },
     {
       "id": "T-014",
-      "status": "partial",
-      "tool": "Reports: automatic header and dated footer",
+      "status": "live",
+      "tool": "Layout + Reports: headers, footers, page numbering",
       "gaps": [
-        "no per-page page numbers (browser print pipeline)"
+        "fixed two-page model; overflow beyond 40 rows reported honestly"
       ],
-      "evidence": "Title header and dated footer render automatically in the standalone HTML (verify-reports 56/56).",
+      "evidence": "Multi-page print with Page 1 of 2 / Page 2 of 2 footers and continuation tables (verify-layout 113/113: 50 rows -> 6+40+4 overflow plan).",
       "app": "Reports",
-      "gap": "no per-page page numbers (browser print pipeline)"
+      "gap": "fixed two-page model; overflow beyond 40 rows reported honestly"
     },
     {
       "id": "T-039",
@@ -805,9 +802,144 @@
       "gaps": [
         "no expression tokens or per-page dynamic text"
       ],
-      "evidence": "Header, meta line and tables are data-bound to live DB rows (verify-reports 56/56).",
+      "evidence": "Reports data-bound tables (Wave 1) plus Layout title block bound to project name, today date, computed CRS and scale text (verify-layout 113/113).",
       "app": "Reports",
       "gap": "no expression tokens or per-page dynamic text"
+    },
+    {
+      "id": "E-035",
+      "status": "live",
+      "tool": "Raster Lab: bi-temporal change detection",
+      "gaps": [
+        "differencing only; no change vector analysis or training-based thresholds"
+      ],
+      "evidence": "NDVI change and raw band difference shipped with alignment guard (bbox tolerance 0.001, verbatim misalignment naming both bboxes), threshold classification, classCounts verified exactly gain 2048 / loss 2048 on generated fixture pairs, diverging preview with legend (verify-raster-change 48/48 + regression verify-raster-lab 51/51).",
+      "app": "Raster Lab",
+      "gap": "differencing only; no change vector analysis or training-based thresholds"
+    },
+    {
+      "id": "D-007",
+      "status": "live",
+      "tool": "Print sheet + Layout studio: legend builder",
+      "gaps": [
+        "no patch shapes or multi-column flow"
+      ],
+      "evidence": "Legend derived from real layer/dataset kinds with color chips, feature counts and per-entry toggles (verify-layout 113/113: legend entries 3/2/1 matching dataset kinds).",
+      "app": "Layout",
+      "gap": "no patch shapes or multi-column flow"
+    },
+    {
+      "id": "W-019",
+      "status": "partial",
+      "tool": "Search app: geocoding match quality hint",
+      "gaps": [
+        "no batch record geocoding",
+        "no match-rate statistics panel"
+      ],
+      "evidence": "Forward and reverse geocoding over Nominatim with importance score surfaced (verify-geocode 37/37: Karachi 24.8546842/67.0207055, reverse Brandenburg Gate resolved).",
+      "app": "Search",
+      "gap": "no batch record geocoding; no match-rate statistics panel"
+    },
+    {
+      "id": "W-033",
+      "status": "partial",
+      "tool": "Search app: place verification lookup",
+      "gaps": [
+        "no media register or provenance records"
+      ],
+      "evidence": "Live landmark/place lookup feeding map verification context with OSM attribution (verify-geocode 37/37).",
+      "app": "Search",
+      "gap": "no media register or provenance records"
+    },
+    {
+      "id": "M-018",
+      "status": "partial",
+      "tool": "Search app: municipal place cross-check",
+      "gaps": [
+        "no QA rules or change tracking"
+      ],
+      "evidence": "OSM address/place cross-check lookup with required attribution (verify-geocode 37/37).",
+      "app": "Search",
+      "gap": "no QA rules or change tracking"
+    },
+    {
+      "id": "A-021",
+      "status": "partial",
+      "tool": "Table app: per-feature property editor",
+      "gaps": [
+        "no expression engine or virtual fields",
+        "no bulk apply"
+      ],
+      "evidence": "Type-aware property editing with optimistic concurrency guard (409 on sizeBytes mismatch), verbatim nested-object rejection, counters recomputed on every write (verify-attr-table 46/46).",
+      "app": "Table",
+      "gap": "no expression engine or virtual fields; no bulk apply"
+    },
+    {
+      "id": "B-001",
+      "status": "partial",
+      "tool": "Console: bearing and distance",
+      "gaps": [
+        "forward solution only; no inverse COGO solve"
+      ],
+      "evidence": "dist command computes haversine distance and initial bearing with 16-point compass label (verify-console 39/39: Berlin-Paris 877,464.54 m, bearing 246.74 deg).",
+      "app": "Console",
+      "gap": "forward solution only; no inverse COGO solve"
+    },
+    {
+      "id": "K-028",
+      "status": "partial",
+      "tool": "Raster Lab: disturbance gain/loss primitive",
+      "gaps": [
+        "no dense time-series or attribution confidence"
+      ],
+      "evidence": "Bi-temporal NDVI gain/loss classification verified exactly on fixtures (verify-raster-change 48/48).",
+      "app": "Raster Lab",
+      "gap": "no dense time-series or attribution confidence"
+    },
+    {
+      "id": "D-003",
+      "status": "partial",
+      "tool": "Layout studio: template composition and round trip",
+      "gaps": [
+        "no persisted gallery store or thumbnail browser"
+      ],
+      "evidence": "Four paper templates and four presets compose live and round trip as layout JSON (verify-layout 113/113: deep-equal round trip).",
+      "app": "Layout",
+      "gap": "no persisted gallery store or thumbnail browser"
+    },
+    {
+      "id": "D-009",
+      "status": "partial",
+      "tool": "Layout: north arrow",
+      "gaps": [
+        "one fixed north arrow; no declination or style library"
+      ],
+      "evidence": "North arrow rendered on the print sheet (upgraded composer).",
+      "app": "Layout",
+      "gap": "one fixed north arrow; no declination or style library"
+    },
+    {
+      "id": "T-012",
+      "status": "partial",
+      "tool": "Layout: per-sheet legend and bound text",
+      "gaps": [
+        "not per-feature atlas pages"
+      ],
+      "evidence": "Legend and bound text are per-sheet with real counts and computed scale (verify-layout 113/113).",
+      "app": "Layout",
+      "gap": "not per-feature atlas pages"
+    },
+    {
+      "id": "U-042",
+      "status": "partial",
+      "tool": "Help app: human-readable API reference",
+      "gaps": [
+        "no machine-readable OpenAPI document",
+        "no API versioning or deprecation policy"
+      ],
+      "evidence": "30 documented methods over 19 paths with real curl examples; verifier hit every documented path with zero 404s (verify-help 79/79).",
+      "app": "Help",
+      "gap": "no machine-readable OpenAPI document; no API versioning or deprecation policy"
     }
   ]
 }

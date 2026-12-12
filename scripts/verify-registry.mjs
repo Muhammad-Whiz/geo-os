@@ -20,8 +20,8 @@ const DEPTS_PATH = "agent-ctx/geo-os/depts.json";
 const LIVE_MAP_PATH = "public/geoos/live-map.json";
 
 // Baseline from the v1.2.0 ledger (15 live / 12 partial / 1,263 planned).
-const EXPECTED_LIVE = 19;
-const EXPECTED_PARTIAL = 37;
+const EXPECTED_LIVE = 24;
+const EXPECTED_PARTIAL = 44;
 const EXPECTED_CATALOGUE = 1290;
 const EXPECTED_DEPTS = 26;
 
