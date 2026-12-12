@@ -83,7 +83,6 @@ function CameraRig({ spanX, spanZ, yMax }: { spanX: number; spanZ: number; yMax:
     // rule targets component state, not external scene graph instances.
     /* eslint-disable-next-line react-hooks/immutability */
     camera.near = Math.max(0.1, dist / 2000);
-    /* eslint-disable-next-line react-hooks/immutability */
     camera.far = dist * 40;
     camera.updateProjectionMatrix();
     if (controls) {
