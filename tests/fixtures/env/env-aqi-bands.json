@@ -1,0 +1,50 @@
+{
+  "note": "AQI band expectations. US AQI bands per US EPA 40 CFR Part 58 App. G: band boundary values (aqi <= max is the lower band). EEA sub-indices per the European Environment Agency European Air Quality Index band ranges; band is half-open [previous max, max), so a value exactly on a bound falls in the higher band; the reported sub-index is the upper bound of the matched band (101 minimum in the open Extremely poor band). Values pinned here are recomputed independently by scripts/verify-env.mjs.",
+  "usAqi": [
+    { "aqi": 50, "band": "good", "label": "Good" },
+    { "aqi": 51, "band": "moderate", "label": "Moderate" },
+    { "aqi": 100, "band": "moderate", "label": "Moderate" },
+    { "aqi": 101, "band": "usg", "label": "Unhealthy for Sensitive Groups" },
+    { "aqi": 150, "band": "usg", "label": "Unhealthy for Sensitive Groups" },
+    { "aqi": 151, "band": "unhealthy", "label": "Unhealthy" },
+    { "aqi": 200, "band": "unhealthy", "label": "Unhealthy" },
+    { "aqi": 201, "band": "very-unhealthy", "label": "Very Unhealthy" },
+    { "aqi": 300, "band": "very-unhealthy", "label": "Very Unhealthy" },
+    { "aqi": 301, "band": "hazardous", "label": "Hazardous" },
+    { "aqi": 500, "band": "hazardous", "label": "Hazardous" }
+  ],
+  "usAqiNull": [null, -1],
+  "eea": [
+    { "pollutant": "pm2_5", "value": 9.9, "band": "Good", "index": 10 },
+    { "pollutant": "pm2_5", "value": 10, "band": "Fair", "index": 20 },
+    { "pollutant": "pm2_5", "value": 20, "band": "Moderate", "index": 25 },
+    { "pollutant": "pm2_5", "value": 25, "band": "Poor", "index": 50 },
+    { "pollutant": "pm2_5", "value": 75, "band": "Extremely poor", "index": 101 },
+    { "pollutant": "pm10", "value": 45, "band": "Moderate", "index": 50 },
+    { "pollutant": "pm10", "value": 150, "band": "Extremely poor", "index": 150 },
+    { "pollutant": "no2", "value": 39.9, "band": "Good", "index": 40 },
+    { "pollutant": "no2", "value": 40, "band": "Fair", "index": 90 },
+    { "pollutant": "no2", "value": 90, "band": "Moderate", "index": 120 },
+    { "pollutant": "o3", "value": 130, "band": "Poor", "index": 240 },
+    { "pollutant": "o3", "value": 380, "band": "Extremely poor", "index": 380 },
+    { "pollutant": "so2", "value": 90, "band": "Moderate", "index": 120 }
+  ],
+  "eeaNulls": [null, -3],
+  "eeaOverall": {
+    "input": { "pm2_5": 12, "pm10": 55, "no2": 25, "o3": 90, "so2": 5 },
+    "index": 100,
+    "band": "Poor",
+    "worst": "pm10",
+    "detail": "pm2_5 12 -> Fair 20; pm10 55 -> Poor 100; no2 25 -> Good 40; o3 90 -> Fair 100; so2 5 -> Good 40; overall = max = 100 Poor"
+  },
+  "eeaIndexBands": [
+    { "index": 19, "band": "Good" },
+    { "index": 20, "band": "Fair" },
+    { "index": 39, "band": "Fair" },
+    { "index": 40, "band": "Moderate" },
+    { "index": 60, "band": "Poor" },
+    { "index": 80, "band": "Very poor" },
+    { "index": 100, "band": "Extremely poor" },
+    { "index": 130, "band": "Extremely poor" }
+  ]
+}

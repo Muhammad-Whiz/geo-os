@@ -1,0 +1,40 @@
+{
+  "meta": {
+    "purpose": "patrol bend honesty: at the elbow the per-segment rectangles overlap, so the reported area overestimates the true Minkowski buffer and the result note must say so",
+    "corridorHalfWidthM": 120,
+    "waypointSpacingM": 250,
+    "designLocalM": {
+      "route": [
+        [
+          0,
+          0
+        ],
+        [
+          2000,
+          0
+        ],
+        [
+          2000,
+          2000
+        ]
+      ]
+    }
+  },
+  "route": [
+    [
+      67.0011,
+      24.8607
+    ],
+    [
+      67.02092338931196,
+      24.8607
+    ],
+    [
+      67.02092338931196,
+      24.878686407274493
+    ]
+  ],
+  "corridorHalfWidthM": 120,
+  "waypointSpacingM": 250,
+  "pois": []
+}

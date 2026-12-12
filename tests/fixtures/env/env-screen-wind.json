@@ -1,0 +1,40 @@
+{
+  "note": "Deterministic site screening fixture. Site Karachi 24.86, 67.01; wind rows: 48 forecast hours all from the north (dirDeg 0, meteorological from-convention of Open-Meteo wind_direction_10m) at 3 m/s. The north industry lies due south of the site so the bearing activity->site is 180 degrees and nothing blows toward the site (downwindFraction 0); the south landfill lies due south so emissions travel due north toward the site (downwindFraction 1). Distances, decay and contributions are recomputed independently in scripts/verify-env.mjs with the haversine mean radius 6371008.8 m.",
+  "site": { "lat": 24.86, "lon": 67.01 },
+  "activities": [
+    { "id": "north industry", "kind": "industry", "lat": 24.8789, "lon": 67.01, "severity": 6, "bufferKm": 5 },
+    { "id": "south landfill", "kind": "waste", "lat": 24.842, "lon": 67.01, "severity": 4, "bufferKm": 3 }
+  ],
+  "windAllFromNorth": { "speedMs": 3, "dirDeg": 0, "hours": 48 },
+  "expected": {
+    "north industry": {
+      "distanceMWithin": [2100, 2103],
+      "bearingDeg": 180,
+      "downwindFraction": 0,
+      "decayWeight": 0.5796825967171981,
+      "windMixFactor": 0.3,
+      "contribution": 1.0434286740909566
+    },
+    "south landfill": {
+      "distanceMWithin": [2000, 2003],
+      "bearingDeg": 0,
+      "downwindFraction": 1,
+      "decayWeight": 0.3328295185987772,
+      "windMixFactor": 1.0,
+      "contribution": 1.3313180743951087
+    },
+    "compositeScore": 23.747467484860653,
+    "band": "low"
+  },
+  "noWindRows": {
+    "note": "with no usable wind rows the wind mix factor falls back to the honest 0.5 neutral value and downwindFraction is null",
+    "windMixFactor": 0.5,
+    "downwindFraction": null
+  },
+  "decayOutsideBuffer": {
+    "note": "an activity 9.5 km away with a 5 km buffer has decayWeight 0 and zero contribution",
+    "activity": { "id": "far plant", "kind": "industry", "lat": 24.9455, "lon": 67.01, "severity": 10, "bufferKm": 5 },
+    "decayWeight": 0,
+    "contribution": 0
+  }
+}

@@ -1,0 +1,93 @@
+{
+  "label": "SAMPLE inventory: Karachi coastal buildings (synthetic values, not real parcels)",
+  "inventory": [
+    {
+      "id": "KHI-001",
+      "structureType": "resOneStory",
+      "structureValue": 6000000,
+      "contentValue": 2000000,
+      "firstFloorElevM": 3.2
+    },
+    {
+      "id": "KHI-002",
+      "structureType": "resOneStory",
+      "structureValue": 7500000,
+      "contentValue": 2500000,
+      "firstFloorElevM": 2.8
+    },
+    {
+      "id": "KHI-003",
+      "structureType": "resMultiStory",
+      "structureValue": 22000000,
+      "contentValue": 7000000,
+      "firstFloorElevM": 4.5
+    },
+    {
+      "id": "KHI-004",
+      "structureType": "resMultiStory",
+      "structureValue": 18000000,
+      "contentValue": 6000000,
+      "firstFloorElevM": 3.9
+    },
+    {
+      "id": "KHI-005",
+      "structureType": "commercial",
+      "structureValue": 35000000,
+      "contentValue": 18000000,
+      "firstFloorElevM": 2.5
+    },
+    {
+      "id": "KHI-006",
+      "structureType": "commercial",
+      "structureValue": 26000000,
+      "contentValue": 12000000,
+      "firstFloorElevM": 3
+    },
+    {
+      "id": "KHI-007",
+      "structureType": "resOneStory",
+      "structureValue": 5000000,
+      "contentValue": 1500000,
+      "firstFloorElevM": 5.5
+    },
+    {
+      "id": "KHI-008",
+      "structureType": "resMultiStory",
+      "structureValue": 20000000,
+      "contentValue": 6500000,
+      "firstFloorElevM": 4.1
+    }
+  ],
+  "depthsById": {
+    "KHI-001": 2,
+    "KHI-002": 0.762,
+    "KHI-003": 1.5,
+    "KHI-004": 2.5,
+    "KHI-005": 3.048,
+    "KHI-006": 0.5,
+    "KHI-007": 0,
+    "KHI-008": 4
+  },
+  "uniformDepthM": 2,
+  "sensitivityBand": 0.25,
+  "curveOverride": {
+    "commercial": [
+      0,
+      5,
+      10,
+      15,
+      20,
+      25,
+      30,
+      35,
+      40,
+      45,
+      50,
+      55,
+      60,
+      65,
+      70,
+      75
+    ]
+  }
+}

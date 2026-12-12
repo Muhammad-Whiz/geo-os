@@ -1,0 +1,85 @@
+{
+  "meta": {
+    "purpose": "patrol single straight segment: corridor area 2*w*L + pi*w^2 exact; 2 covered POIs and 3 gaps sorted by distance 180, 250, 400 m",
+    "corridorHalfWidthM": 150,
+    "waypointSpacingM": 250,
+    "designLocalM": {
+      "route": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          3000
+        ]
+      ],
+      "pois": [
+        [
+          100,
+          1500
+        ],
+        [
+          125,
+          800
+        ],
+        [
+          250,
+          1000
+        ],
+        [
+          400,
+          2200
+        ],
+        [
+          180,
+          2500
+        ]
+      ]
+    }
+  },
+  "route": [
+    [
+      67.0011,
+      24.8607
+    ],
+    [
+      67.0011,
+      24.887679610911736
+    ]
+  ],
+  "corridorHalfWidthM": 150,
+  "waypointSpacingM": 250,
+  "pois": [
+    {
+      "id": "POI-IN-1",
+      "label": "covered school",
+      "lat": 24.87418980545587,
+      "lon": 67.00209116946559
+    },
+    {
+      "id": "POI-IN-2",
+      "label": "covered clinic",
+      "lat": 24.867894562909797,
+      "lon": 67.002338961832
+    },
+    {
+      "id": "POI-GAP-1",
+      "label": "gap market",
+      "lat": 24.869693203637247,
+      "lon": 67.003577923664
+    },
+    {
+      "id": "POI-GAP-2",
+      "label": "gap depot",
+      "lat": 24.88048504800194,
+      "lon": 67.00506467786239
+    },
+    {
+      "id": "POI-GAP-3",
+      "label": "gap shelter",
+      "lat": 24.883183009093116,
+      "lon": 67.00288410503808
+    }
+  ]
+}

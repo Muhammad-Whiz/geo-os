@@ -1,0 +1,166 @@
+{
+ "note": "deterministic FeatureCollection for weightedSuitability; attribute values are editable samples, not survey data",
+ "criteria": [
+  {
+   "attribute": "transit",
+   "weight": 0.6,
+   "scoring": {
+    "type": "minmax",
+    "direction": "higher"
+   }
+  },
+  {
+   "attribute": "cost",
+   "weight": 0.4,
+   "scoring": {
+    "type": "minmax",
+    "direction": "lower"
+   }
+  }
+ ],
+ "geojson": {
+  "type": "FeatureCollection",
+  "features": [
+   {
+    "type": "Feature",
+    "properties": {
+     "name": "P1",
+     "transit": 30,
+     "cost": 19
+    },
+    "geometry": {
+     "type": "Polygon",
+     "coordinates": [
+      [
+       [
+        67.00801767229042,
+        24.858381223345294
+       ],
+       [
+        67.00900883614521,
+        24.858381223345294
+       ],
+       [
+        67.00900883614521,
+        24.85928054370902
+       ],
+       [
+        67.00801767229042,
+        24.85928054370902
+       ],
+       [
+        67.00801767229042,
+        24.858381223345294
+       ]
+      ]
+     ]
+    }
+   },
+   {
+    "type": "Feature",
+    "properties": {
+     "name": "P2",
+     "transit": 25,
+     "cost": 10
+    },
+    "geometry": {
+     "type": "Polygon",
+     "coordinates": [
+      [
+       [
+        67.01,
+        24.858381223345294
+       ],
+       [
+        67.0109911638548,
+        24.858381223345294
+       ],
+       [
+        67.0109911638548,
+        24.85928054370902
+       ],
+       [
+        67.01,
+        24.85928054370902
+       ],
+       [
+        67.01,
+        24.858381223345294
+       ]
+      ]
+     ]
+    }
+   },
+   {
+    "type": "Feature",
+    "properties": {
+     "name": "P3",
+     "transit": 10,
+     "cost": 25
+    },
+    "geometry": {
+     "type": "Polygon",
+     "coordinates": [
+      [
+       [
+        67.01198232770959,
+        24.858381223345294
+       ],
+       [
+        67.01297349156438,
+        24.858381223345294
+       ],
+       [
+        67.01297349156438,
+        24.85928054370902
+       ],
+       [
+        67.01198232770959,
+        24.85928054370902
+       ],
+       [
+        67.01198232770959,
+        24.858381223345294
+       ]
+      ]
+     ]
+    }
+   },
+   {
+    "type": "Feature",
+    "properties": {
+     "name": "P4",
+     "transit": 20,
+     "cost": 40
+    },
+    "geometry": {
+     "type": "Polygon",
+     "coordinates": [
+      [
+       [
+        67.00801767229042,
+        24.86
+       ],
+       [
+        67.00900883614521,
+        24.86
+       ],
+       [
+        67.00900883614521,
+        24.860899320363725
+       ],
+       [
+        67.00801767229042,
+        24.860899320363725
+       ],
+       [
+        67.00801767229042,
+        24.86
+       ]
+      ]
+     ]
+    }
+   }
+  ]
+ }
+}

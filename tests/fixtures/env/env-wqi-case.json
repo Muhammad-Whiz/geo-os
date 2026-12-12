@@ -1,0 +1,63 @@
+{
+  "note": "Hand-computed water quality cases. NSF-style rating curves are the documented piecewise-linear knots in src/lib/geoos/env.ts (NSF WQI concept, Brown et al. 1970, weights per McClelland 1974 revision renormalized over present parameters; DO saturation via Benson and Krause 1984, the APHA 4500-O equation: DOsat(20 C) = 9.09 mg/L, DOsat(25 C) = 8.26 mg/L). CCME WQI 1.0 per CCME 2001 user's manual.",
+  "nsf": {
+    "readings": { "ph": 7.2, "doMgL": 8.0, "doTempC": 20, "bod": 2, "nitrate": 3, "phosphate": 0.4, "turbidity": 4 },
+    "expected": {
+      "doSaturationMgL": 9.092426042885567,
+      "doPercentSat": 87.9853183547163,
+      "qPh": 94.0,
+      "qDo": 88.38825468377304,
+      "qBod": 75.0,
+      "qNitrate": 82.5,
+      "qPhosphate": 66.66666666666666,
+      "qTurbidity": 80.0,
+      "wqi": 81.98905964613148,
+      "wqiClass": "Good"
+    },
+    "curveSpots": [
+      { "param": "ph", "value": 7.0, "q": 100.0 },
+      { "param": "ph", "value": 6.5, "q": 75.0 },
+      { "param": "bod", "value": 0, "q": 100.0 },
+      { "param": "nitrate", "value": 10, "q": 40.0 },
+      { "param": "phosphate", "value": 0.1, "q": 90.0 },
+      { "param": "turbidity", "value": 100, "q": 10.0 }
+    ],
+    "doSaturationSpots": [
+      { "tempC": 0, "minMgL": 14.0, "maxMgL": 14.7 },
+      { "tempC": 20, "minMgL": 9.0, "maxMgL": 9.2 },
+      { "tempC": 25, "minMgL": 8.2, "maxMgL": 8.35 },
+      { "tempC": 30, "minMgL": 7.4, "maxMgL": 7.7 }
+    ]
+  },
+  "ccme": {
+    "note": "Three parameters, one failing (nitrate 12 mg/L N against a 10 mg/L N max objective): F1 = 1/3, F2 = 1/3, nse = 0.2, F3 = 0.2/(0.2+3)x100 = 6.25, WQI = 100 - sqrt(F1^2+F2^2+F3^2)/1.732.",
+    "readings": { "ph": 7.9, "nitrate": 12, "turbidity": 3 },
+    "expected": {
+      "totalParams": 3,
+      "failedParams": 1,
+      "failedTests": 1,
+      "f1": 33.333333333333336,
+      "f2": 33.333333333333336,
+      "f3": 6.25,
+      "wqi": 72.54447601396909,
+      "category": "Fair",
+      "harmonicVariantWqi": 73.77049180327869
+    }
+  },
+  "ccmeRange": {
+    "note": "pH range objective: 9.2 against [6.5, 8.5] gives nse = (9.2-8.5)/8.5; combined with nitrate 12 and turbidity 3.",
+    "readings": { "ph": 9.2, "nitrate": 12, "turbidity": 3 },
+    "expected": {
+      "failedParams": 2,
+      "f1": 66.66666666666666,
+      "categoryMin": "Marginal"
+    }
+  },
+  "ccmeCategories": [
+    { "wqi": 96, "category": "Excellent" },
+    { "wqi": 94, "category": "Good" },
+    { "wqi": 79, "category": "Fair" },
+    { "wqi": 64, "category": "Marginal" },
+    { "wqi": 44, "category": "Poor" }
+  ]
+}

@@ -1,0 +1,38 @@
+{
+ "type": "FeatureCollection",
+ "features": [
+  {
+   "type": "Feature",
+   "properties": {
+    "name": "200 x 150 m rectangle sample AOI"
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       67,
+       24.85
+      ],
+      [
+       67.00197995398035,
+       24.85
+      ],
+      [
+       67.00197995398035,
+       24.851356974850734
+      ],
+      [
+       67,
+       24.851356974850734
+      ],
+      [
+       67,
+       24.85
+      ]
+     ]
+    ]
+   }
+  }
+ ]
+}

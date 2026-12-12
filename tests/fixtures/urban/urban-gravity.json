@@ -1,0 +1,37 @@
+{
+ "note": "deterministic point set for gravityPotential; masses are editable sample activity counts, not survey data",
+ "alpha": 2,
+ "alphaVariant": 1,
+ "destinations": [
+  {
+   "name": "D1 north",
+   "lat": 24.87,
+   "lon": 67,
+   "mass": 1000
+  },
+  {
+   "name": "D2 east",
+   "lat": 24.86,
+   "lon": 67.01,
+   "mass": 2000
+  },
+  {
+   "name": "D3 northeast",
+   "lat": 24.865,
+   "lon": 67.005,
+   "mass": 500
+  }
+ ],
+ "sites": [
+  {
+   "name": "S1",
+   "lat": 24.86,
+   "lon": 67
+  },
+  {
+   "name": "S2",
+   "lat": 24.852,
+   "lon": 67.008
+  }
+ ]
+}

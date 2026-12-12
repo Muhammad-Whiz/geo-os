@@ -1,0 +1,43 @@
+{
+  "label": "SAMPLE Arabian Sea cyclone screening case near Karachi (parametric storm, not a real event)",
+  "params": {
+    "centerLat": 24.4,
+    "centerLon": 66.9,
+    "centralPressureHpa": 950,
+    "ambientPressureHpa": 1010,
+    "radiusMaxWindKm": 25,
+    "forwardSpeedKmh": 15,
+    "headingDeg": 45,
+    "shapeB": 1.3,
+    "rhoAirKgM3": 1,
+    "gridSizeN": 41,
+    "gridSpacingKm": 5
+  },
+  "inventory": [
+    {
+      "id": "KHI-CITY",
+      "lat": 24.86,
+      "lon": 67
+    },
+    {
+      "id": "KHI-CLIFTON",
+      "lat": 24.8,
+      "lon": 67.05
+    },
+    {
+      "id": "KHI-KEAMARI",
+      "lat": 24.87,
+      "lon": 66.98
+    },
+    {
+      "id": "KHI-PORT-QASIM",
+      "lat": 24.77,
+      "lon": 67.33
+    },
+    {
+      "id": "SEA-SW",
+      "lat": 23.95,
+      "lon": 66.2
+    }
+  ]
+}

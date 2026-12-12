@@ -1,0 +1,34 @@
+{
+ "note": "deterministic parcel construction for subdivideParcel",
+ "bearingDeg": 90,
+ "bearingVariantDeg": 0,
+ "requestedFrontageVariantM": 34,
+ "count": 2,
+ "minFrontageM": 20,
+ "minLotAreaM2": 1000,
+ "optimizer": {
+  "targetLotAreaM2": 2500,
+  "minFrontageM": 30
+ },
+ "parcel": {
+  "name": "square block 100x100",
+  "ring": [
+   {
+    "lat": 24.85955033981814,
+    "lon": 67.00950441807261
+   },
+   {
+    "lat": 24.85955033981814,
+    "lon": 67.0104955819274
+   },
+   {
+    "lat": 24.86044966018186,
+    "lon": 67.0104955819274
+   },
+   {
+    "lat": 24.86044966018186,
+    "lon": 67.00950441807261
+   }
+  ]
+ }
+}

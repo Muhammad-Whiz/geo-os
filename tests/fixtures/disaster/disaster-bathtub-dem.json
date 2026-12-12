@@ -1,0 +1,137 @@
+{
+  "label": "SAMPLE hand-drawn coastal DEM (synthetic elevations)",
+  "grid": {
+    "rows": 6,
+    "cols": 6,
+    "cellSizeM": 10,
+    "originLat": 24.8,
+    "originLon": 67.05,
+    "waterLevelM": 3.5,
+    "dem": [
+      [
+        3,
+        3,
+        4,
+        5,
+        5,
+        5
+      ],
+      [
+        5,
+        3,
+        3,
+        3,
+        4,
+        5
+      ],
+      [
+        5,
+        2.5,
+        3,
+        3,
+        4,
+        5
+      ],
+      [
+        5,
+        4,
+        3,
+        4,
+        4,
+        5
+      ],
+      [
+        5,
+        5,
+        4,
+        5,
+        2,
+        5
+      ],
+      [
+        5,
+        5,
+        5,
+        5,
+        5,
+        5
+      ]
+    ],
+    "spillAtPool": {
+      "row": 0,
+      "col": 0
+    },
+    "spillAtPond": {
+      "row": 4,
+      "col": 4
+    }
+  },
+  "nodataGrid": {
+    "rows": 4,
+    "cols": 4,
+    "cellSizeM": 10,
+    "originLat": 24.9,
+    "originLon": 67.2,
+    "waterLevelM": 3.5,
+    "dem": [
+      [
+        null,
+        5,
+        5,
+        5
+      ],
+      [
+        5,
+        3,
+        3,
+        5
+      ],
+      [
+        5,
+        3,
+        3,
+        5
+      ],
+      [
+        5,
+        5,
+        5,
+        5
+      ]
+    ],
+    "spillInside": {
+      "row": 1,
+      "col": 1
+    }
+  },
+  "inventory": [
+    {
+      "id": "INV-POOL",
+      "lat": 24.799909535009952,
+      "lon": 67.0501979144,
+      "row": 1,
+      "col": 2
+    },
+    {
+      "id": "INV-POND",
+      "lat": 24.799638140039804,
+      "lon": 67.05039582879999,
+      "row": 4,
+      "col": 4
+    },
+    {
+      "id": "INV-DRY",
+      "lat": 24.799547675049755,
+      "lon": 67.050494786,
+      "row": 5,
+      "col": 5
+    },
+    {
+      "id": "INV-EDGE",
+      "lat": 24.8,
+      "lon": 67.05039582879999,
+      "row": 0,
+      "col": 4
+    }
+  ]
+}

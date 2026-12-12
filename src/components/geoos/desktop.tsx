@@ -3,7 +3,7 @@
 // GEO OS desktop shell: top bar, app dock, active app surface, sticky status
 // bar with the Built by MuhammadWhiz attribution. Single page operating shell.
 import { useEffect, useState, useSyncExternalStore } from "react";
-import { Activity, BookOpen, Compass, Database, FolderOpen, Grid2X2, Map as MapIcon, MapPinned, Calculator, Layers, FileOutput, Box, Workflow, FileText, Search, Table2, TerminalSquare, CircleHelp, LayoutTemplate, Waves, Ship, Route, LandPlot, Sigma, Plug, Sprout, Anchor, Zap, FlaskConical, Mountain, Building2 } from "lucide-react";
+import { Activity, BookOpen, Compass, Database, FolderOpen, Grid2X2, Map as MapIcon, MapPinned, Calculator, Layers, FileOutput, Box, Workflow, FileText, Search, Table2, TerminalSquare, CircleHelp, LayoutTemplate, Waves, Ship, Route, LandPlot, Sigma, Plug, Sprout, Anchor, Zap, FlaskConical, Mountain, Building2, Plane, Leaf, MapPinned as UrbanIcon, Siren, Radar, BrainCircuit } from "lucide-react";
 import { useGeoOs } from "./store";
 import type { AppId } from "./store";
 import { LIVE_MAP } from "@/lib/geoos/live-map-data";
@@ -37,6 +37,12 @@ import { EnergyApp } from "./energy-app";
 import { ResearchApp } from "./research-app";
 import { GeohazApp } from "./geohaz-app";
 import { BuiltApp } from "./built-app";
+import { DroneApp } from "./drone-app";
+import { EnvApp } from "./env-app";
+import { UrbanApp } from "./urban-app";
+import { DisasterApp } from "./disaster-app";
+import { IntelApp } from "./intel-app";
+import { GeoaiApp } from "./geoai-app";
 import { PlaygroundApp } from "./playground-app";
 
 const APPS: { id: AppId; label: string; icon: React.ReactNode }[] = [
@@ -70,6 +76,12 @@ const APPS: { id: AppId; label: string; icon: React.ReactNode }[] = [
   { id: "research", label: "Research", icon: <FlaskConical className="h-4 w-4" /> },
   { id: "geohaz", label: "Geohaz", icon: <Mountain className="h-4 w-4" /> },
   { id: "built", label: "Built Env", icon: <Building2 className="h-4 w-4" /> },
+  { id: "drone", label: "Drone", icon: <Plane className="h-4 w-4" /> },
+  { id: "env", label: "Environment", icon: <Leaf className="h-4 w-4" /> },
+  { id: "urban", label: "Urban", icon: <UrbanIcon className="h-4 w-4" /> },
+  { id: "disaster", label: "Disaster", icon: <Siren className="h-4 w-4" /> },
+  { id: "intel", label: "Intel", icon: <Radar className="h-4 w-4" /> },
+  { id: "geoai", label: "Geo AI", icon: <BrainCircuit className="h-4 w-4" /> },
   { id: "playground", label: "API", icon: <Plug className="h-4 w-4" /> },
 ];
 
@@ -114,7 +126,7 @@ export function GeoOsDesktop() {
         <div className="mx-auto flex max-w-[1600px] items-center gap-3 px-4 py-2.5">
           <div className="flex items-baseline gap-2">
             <span className="text-lg font-bold tracking-tight">GEO-OS</span>
-            <span className="text-xs text-zinc-500">v1.4.0</span>
+            <span className="text-xs text-zinc-500">v1.5.0</span>
           </div>
           <span className="hidden text-xs text-zinc-500 sm:inline">professional geospatial operating system</span>
           <div className="ml-auto flex items-center gap-3 text-xs">
@@ -203,6 +215,12 @@ export function GeoOsDesktop() {
             {app === "research" ? <ResearchApp /> : null}
             {app === "geohaz" ? <GeohazApp /> : null}
             {app === "built" ? <BuiltApp /> : null}
+            {app === "drone" ? <DroneApp /> : null}
+            {app === "env" ? <EnvApp /> : null}
+            {app === "urban" ? <UrbanApp /> : null}
+            {app === "disaster" ? <DisasterApp /> : null}
+            {app === "intel" ? <IntelApp /> : null}
+            {app === "geoai" ? <GeoaiApp /> : null}
             {app === "playground" ? <PlaygroundApp /> : null}
           </main>
         </div>

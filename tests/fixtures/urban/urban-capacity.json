@@ -1,0 +1,52 @@
+{
+ "note": "deterministic parcel construction for zoningCapacity; zoning values are editable presets, not an ordinance lookup",
+ "areaMethod": "planar",
+ "parcel": {
+  "name": "hand-worked block 100x60",
+  "ring": [
+   {
+    "lat": 24.859730203890884,
+    "lon": 67.00950441807261
+   },
+   {
+    "lat": 24.859730203890884,
+    "lon": 67.0104955819274
+   },
+   {
+    "lat": 24.860269796109115,
+    "lon": 67.0104955819274
+   },
+   {
+    "lat": 24.860269796109115,
+    "lon": 67.00950441807261
+   }
+  ]
+ },
+ "zoning": {
+  "farMax": 2,
+  "coveragePctMax": 40,
+  "maxHeightM": 15,
+  "floorHeightM": 3,
+  "minUnitAreaM2": 80,
+  "parkingPerUnit": 1.5,
+  "openSpacePct": 20
+ },
+ "farBindVariant": {
+  "farMax": 1.5,
+  "coveragePctMax": 40,
+  "maxHeightM": 15,
+  "floorHeightM": 3,
+  "minUnitAreaM2": 80,
+  "parkingPerUnit": 1,
+  "openSpacePct": 0
+ },
+ "envelopeBindVariant": {
+  "farMax": 2,
+  "coveragePctMax": 40,
+  "maxHeightM": 12,
+  "floorHeightM": 3,
+  "minUnitAreaM2": 80,
+  "parkingPerUnit": 1,
+  "openSpacePct": 0
+ }
+}

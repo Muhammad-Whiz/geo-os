@@ -1,0 +1,79 @@
+{
+  "meta": {
+    "purpose": "watchlist verdicts and recency decay: SUB-1 exactly on SITE-A (inside), SUB-2 at 750 m of SITE-A radius 500 (near), SUB-3 at 900 m of SITE-B radius 300 (clear), SUB-4 at 250 m of SITE-B (inside)",
+    "referenceNow": "2025-06-01T12:00:00.000Z",
+    "halfLifeMinutes": 60,
+    "designLocalM": {
+      "SUB1": [
+        0,
+        0
+      ],
+      "SUB2": [
+        750,
+        0
+      ],
+      "SUB3": [
+        3900,
+        1000
+      ],
+      "SUB4": [
+        3250,
+        1000
+      ],
+      "SITE_A": [
+        0,
+        0
+      ],
+      "SITE_B": [
+        3000,
+        1000
+      ]
+    }
+  },
+  "subjects": [
+    {
+      "id": "SUB-1",
+      "label": "subject one",
+      "lat": 24.8607,
+      "lon": 67.0011,
+      "lastSeenIso": "2025-06-01T11:45:00.000Z"
+    },
+    {
+      "id": "SUB-2",
+      "label": "subject two",
+      "lat": 24.8607,
+      "lon": 67.00853377099199,
+      "lastSeenIso": "2025-06-01T11:15:00.000Z"
+    },
+    {
+      "id": "SUB-3",
+      "label": "subject three",
+      "lat": 24.869693203637247,
+      "lon": 67.03975560915833,
+      "lastSeenIso": "2025-06-01T10:30:00.000Z"
+    },
+    {
+      "id": "SUB-4",
+      "label": "subject four",
+      "lat": 24.869693203637247,
+      "lon": 67.03331300763195,
+      "lastSeenIso": "2025-06-01T10:00:00.000Z"
+    }
+  ],
+  "sites": [
+    {
+      "id": "SITE-A",
+      "label": "protected site A",
+      "lat": 24.8607,
+      "lon": 67.0011,
+      "alertRadiusM": 500
+    },
+    {
+      "id": "SITE-B",
+      "label": "protected site B",
+      "lat": 24.869693203637247,
+      "lon": 67.03083508396794,
+      "alertRadiusM": 300
+    }
+  ]
+}

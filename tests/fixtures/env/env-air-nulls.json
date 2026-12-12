@@ -1,0 +1,60 @@
+{
+  "note": "Synthetic raw Open-Meteo air-quality shaped payload used to verify null preservation and normalization offline (no network). The real API returns exactly this shape; null here means the CAMS grid cell has no value for that variable and must never become a zero.",
+  "raw": {
+    "latitude": 24.86,
+    "longitude": 67.01,
+    "timezone": "Asia/Karachi",
+    "utc_offset_seconds": 18000,
+    "current": {
+      "time": "2025-01-01T12:00",
+      "pm2_5": null,
+      "pm10": 55.5,
+      "ozone": null,
+      "nitrogen_dioxide": 21.2,
+      "sulphur_dioxide": null,
+      "carbon_monoxide": null,
+      "us_aqi": 152,
+      "european_aqi": null
+    },
+    "current_units": { "pm2_5": "ug/m³", "pm10": "ug/m³", "us_aqi": "0-500" },
+    "hourly": {
+      "time": ["2025-01-01T11:00", "2025-01-01T12:00"],
+      "pm2_5": [null, 42.1],
+      "pm10": [88, null],
+      "ozone": [null, null],
+      "nitrogen_dioxide": [11.5, null],
+      "sulphur_dioxide": [null, null],
+      "carbon_monoxide": [210, 220],
+      "us_aqi": [null, 120],
+      "european_aqi": [30, null]
+    }
+  },
+  "expectedCurrent": {
+    "time": "2025-01-01T12:00",
+    "pm25": null,
+    "pm10": 55.5,
+    "ozone": null,
+    "no2": 21.2,
+    "so2": null,
+    "co": null,
+    "usAqi": 152,
+    "eaqi": null
+  },
+  "expectedHourlyRow0": { "time": "2025-01-01T11:00", "pm25": null, "pm10": 88, "co": 210, "usAqi": null, "eaqi": 30 },
+  "expectedHourlyRow1": { "time": "2025-01-01T12:00", "pm25": 42.1, "pm10": null, "co": 220, "usAqi": 120, "eaqi": null },
+  "expectedSummary": {
+    "maxPm25Ugm3": 42.1,
+    "maxPm25Time": "2025-01-01T12:00",
+    "maxUsAqi": 120,
+    "maxEaqi": 30,
+    "hourlyRows": 2,
+    "nullCounts": { "pm25": 1, "pm10": 1, "usAqi": 1, "eaqi": 1 }
+  },
+  "expectedComputed": {
+    "usAqiBandKey": "unhealthy",
+    "usAqiBandLabel": "Unhealthy",
+    "eeaIsNull": false,
+    "eea": { "index": 100, "band": "Poor", "worst": "pm10" },
+    "note": "current has no full CAMS pollutant set (pm2_5 and ozone null) so the European AQI is computed from the pollutants that do have values (pm10 55.5 -> Poor 100, no2 21.2 -> Fair 90), exactly the EEA worst-sub-index method; the upstream european_aqi null is preserved"
+  }
+}

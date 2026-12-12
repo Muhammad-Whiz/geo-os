@@ -1,0 +1,46 @@
+{
+ "type": "FeatureCollection",
+ "features": [
+  {
+   "type": "Feature",
+   "properties": {
+    "name": "Karachi Port sample AOI (approximate, not an official boundary)"
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       66.985,
+       24.838
+      ],
+      [
+       67.012,
+       24.83
+      ],
+      [
+       67.028,
+       24.849
+      ],
+      [
+       67.014,
+       24.844
+      ],
+      [
+       67.006,
+       24.86
+      ],
+      [
+       66.988,
+       24.855
+      ],
+      [
+       66.985,
+       24.838
+      ]
+     ]
+    ]
+   }
+  }
+ ]
+}

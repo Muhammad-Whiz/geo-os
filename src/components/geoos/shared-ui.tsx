@@ -101,8 +101,8 @@ export function downloadText(filename: string, text: string, mime = "application
 export function Panel({ title, children, actions, className }: { title: string; children: React.ReactNode; actions?: React.ReactNode; className?: string }) {
   return (
     <section className={cn("rounded-lg border border-zinc-800 bg-zinc-900/60", className)} aria-label={title}>
-      <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1.5 border-b border-zinc-800 px-3 py-2.5 sm:px-4">
-        <h2 className="text-sm font-semibold tracking-wide text-zinc-200">{title}</h2>
+      <div className="flex min-w-0 flex-wrap items-center justify-between gap-x-2 gap-y-1.5 border-b border-zinc-800 px-3 py-2.5 sm:px-4">
+        <h2 className="min-w-0 text-sm font-semibold tracking-wide text-zinc-200 break-words">{title}</h2>
         {actions ? <div className="flex min-w-0 flex-wrap items-center gap-2">{actions}</div> : null}
       </div>
       <div className="p-3 sm:p-4">{children}</div>

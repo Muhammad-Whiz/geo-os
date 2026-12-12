@@ -1,0 +1,13 @@
+{
+ "camera": "m3e",
+ "gsdCm": 2.5,
+ "forwardOverlap": 80,
+ "sideOverlap": 70,
+ "speed": 5,
+ "windSpeed": 0,
+ "maxAltitudeM": 120,
+ "batteryEnduranceMin": 20,
+ "batterySwapMin": 3,
+ "turnTimeS": 4,
+ "reservePercent": 25
+}

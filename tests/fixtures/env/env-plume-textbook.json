@@ -1,0 +1,40 @@
+{
+  "note": "Textbook Gaussian plume case: Q=100 g/s, physical stack 100 m, wind 5 m/s, Pasquill-Gifford class D, rural (Briggs 1973 sigma curves as tabulated in Turner AP-26 1970 and Hanna, Briggs, Hosker DOE/TIC-11223 1982). No plume rise inputs, so the effective height equals the physical stack height. sigmaY/sigmaZ values at 1000 m match the published coefficient tables (rural D: sigmaY about 76 m, sigmaZ about 38 m at 1 km). Every numeric expectation is recomputed independently in scripts/verify-env.mjs.",
+  "inputs": {
+    "emissionRateGps": 100,
+    "stackHeightM": 100,
+    "windSpeedMps": 5,
+    "stabilityClass": "D",
+    "terrain": "rural",
+    "thresholdsUgm3": [150, 5000]
+  },
+  "sigmaAt1000m": {
+    "formula": "rural sigmaY = a x (1 + 0.0001x)^-0.5; rural sigmaZ: B 0.12x, D 0.06x(1+0.0015x)^-0.5, F 0.016x(1+0.0003x)^-0.5",
+    "B": { "sigmaYM": 152.55401427929476, "sigmaZM": 120.0 },
+    "D": { "sigmaYM": 76.27700713964738, "sigmaZM": 37.94733192202055 },
+    "F": { "sigmaYM": 38.13850356982369, "sigmaZM": 14.032928308912467 }
+  },
+  "urbanSigmaAt1000m": {
+    "class": "D",
+    "formula": "urban sigmaY D = 0.16 x (1+0.0004x)^-0.5; urban sigmaZ D = 0.14 x (1+0.0003x)^-0.5",
+    "sigmaYM": 135.22468075656266,
+    "sigmaZM": 122.78812270298408
+  },
+  "centerline": {
+    "formula": "C(x,0,0) = Q / (pi sigmaY sigmaZ U) exp(-H^2/(2 sigmaZ^2)) in g/m3, x1e6 for ug/m3",
+    "at1000mUgm3": 68.28703896997673
+  },
+  "peak": {
+    "xWithinM": [2000, 2500],
+    "cUgm3Within": [100, 200]
+  },
+  "contours": [
+    { "thresholdUgm3": 150, "contourXMWithin": [3000, 4000] },
+    { "thresholdUgm3": 5000, "isNull": true }
+  ],
+  "monotonicAfterPeak": [
+    [2200, 2300],
+    [3000, 4000],
+    [4000, 5000]
+  ]
+}

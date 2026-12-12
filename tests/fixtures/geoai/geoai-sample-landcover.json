@@ -1,0 +1,413 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -1.3,
+          50.6
+        ]
+      },
+      "properties": {
+        "landcover": "water",
+        "ndvi": -0.18,
+        "elevM": 1,
+        "distWaterM": 0,
+        "sample": "SAMPLE synthetic land-cover-style values"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -1.29,
+          50.6
+        ]
+      },
+      "properties": {
+        "landcover": "water",
+        "ndvi": -0.12,
+        "elevM": 3,
+        "distWaterM": 4,
+        "sample": "SAMPLE synthetic land-cover-style values"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -1.28,
+          50.61
+        ]
+      },
+      "properties": {
+        "landcover": "water",
+        "ndvi": -0.05,
+        "elevM": 5,
+        "distWaterM": 12,
+        "sample": "SAMPLE synthetic land-cover-style values"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -1.27,
+          50.61
+        ]
+      },
+      "properties": {
+        "landcover": "water",
+        "ndvi": 0.02,
+        "elevM": 2,
+        "distWaterM": 8,
+        "sample": "SAMPLE synthetic land-cover-style values"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -1.26,
+          50.620000000000005
+        ]
+      },
+      "properties": {
+        "landcover": "water",
+        "ndvi": -0.09,
+        "elevM": 6,
+        "distWaterM": 2,
+        "sample": "SAMPLE synthetic land-cover-style values"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -1.25,
+          50.620000000000005
+        ]
+      },
+      "properties": {
+        "landcover": "water",
+        "ndvi": 0,
+        "elevM": 4,
+        "distWaterM": 15,
+        "sample": "SAMPLE synthetic land-cover-style values"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -1.24,
+          50.63
+        ]
+      },
+      "properties": {
+        "landcover": "water",
+        "ndvi": -0.15,
+        "elevM": 0,
+        "distWaterM": 6,
+        "sample": "SAMPLE synthetic land-cover-style values"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -1.23,
+          50.63
+        ]
+      },
+      "properties": {
+        "landcover": "water",
+        "ndvi": 0.04,
+        "elevM": 7,
+        "distWaterM": 10,
+        "sample": "SAMPLE synthetic land-cover-style values"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -1.1,
+          50.620000000000005
+        ]
+      },
+      "properties": {
+        "landcover": "vegetation",
+        "ndvi": 0.52,
+        "elevM": 180,
+        "distWaterM": 90,
+        "sample": "SAMPLE synthetic land-cover-style values"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -1.09,
+          50.620000000000005
+        ]
+      },
+      "properties": {
+        "landcover": "vegetation",
+        "ndvi": 0.61,
+        "elevM": 140,
+        "distWaterM": 140,
+        "sample": "SAMPLE synthetic land-cover-style values"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -1.08,
+          50.63
+        ]
+      },
+      "properties": {
+        "landcover": "vegetation",
+        "ndvi": 0.74,
+        "elevM": 220,
+        "distWaterM": 60,
+        "sample": "SAMPLE synthetic land-cover-style values"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -1.07,
+          50.63
+        ]
+      },
+      "properties": {
+        "landcover": "vegetation",
+        "ndvi": 0.58,
+        "elevM": 130,
+        "distWaterM": 180,
+        "sample": "SAMPLE synthetic land-cover-style values"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -1.06,
+          50.64000000000001
+        ]
+      },
+      "properties": {
+        "landcover": "vegetation",
+        "ndvi": 0.8,
+        "elevM": 250,
+        "distWaterM": 120,
+        "sample": "SAMPLE synthetic land-cover-style values"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -1.05,
+          50.64000000000001
+        ]
+      },
+      "properties": {
+        "landcover": "vegetation",
+        "ndvi": 0.47,
+        "elevM": 160,
+        "distWaterM": 200,
+        "sample": "SAMPLE synthetic land-cover-style values"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -1.04,
+          50.650000000000006
+        ]
+      },
+      "properties": {
+        "landcover": "vegetation",
+        "ndvi": 0.66,
+        "elevM": 200,
+        "distWaterM": 75,
+        "sample": "SAMPLE synthetic land-cover-style values"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -1.03,
+          50.650000000000006
+        ]
+      },
+      "properties": {
+        "landcover": "vegetation",
+        "ndvi": 0.71,
+        "elevM": 115,
+        "distWaterM": 160,
+        "sample": "SAMPLE synthetic land-cover-style values"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -0.9,
+          50.64
+        ]
+      },
+      "properties": {
+        "landcover": "urban",
+        "ndvi": 0.12,
+        "elevM": 24,
+        "distWaterM": 120,
+        "sample": "SAMPLE synthetic land-cover-style values"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -0.89,
+          50.64
+        ]
+      },
+      "properties": {
+        "landcover": "urban",
+        "ndvi": 0.2,
+        "elevM": 40,
+        "distWaterM": 340,
+        "sample": "SAMPLE synthetic land-cover-style values"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -0.88,
+          50.65
+        ]
+      },
+      "properties": {
+        "landcover": "urban",
+        "ndvi": 0.09,
+        "elevM": 18,
+        "distWaterM": 90,
+        "sample": "SAMPLE synthetic land-cover-style values"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -0.87,
+          50.65
+        ]
+      },
+      "properties": {
+        "landcover": "urban",
+        "ndvi": 0.24,
+        "elevM": 55,
+        "distWaterM": 260,
+        "sample": "SAMPLE synthetic land-cover-style values"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -0.86,
+          50.660000000000004
+        ]
+      },
+      "properties": {
+        "landcover": "urban",
+        "ndvi": 0.16,
+        "elevM": 32,
+        "distWaterM": 400,
+        "sample": "SAMPLE synthetic land-cover-style values"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -0.85,
+          50.660000000000004
+        ]
+      },
+      "properties": {
+        "landcover": "urban",
+        "ndvi": 0.05,
+        "elevM": 12,
+        "distWaterM": 150,
+        "sample": "SAMPLE synthetic land-cover-style values"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -0.84,
+          50.67
+        ]
+      },
+      "properties": {
+        "landcover": "urban",
+        "ndvi": 0.22,
+        "elevM": 48,
+        "distWaterM": 220,
+        "sample": "SAMPLE synthetic land-cover-style values"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -0.83,
+          50.67
+        ]
+      },
+      "properties": {
+        "landcover": "urban",
+        "ndvi": 0.18,
+        "elevM": 28,
+        "distWaterM": 300,
+        "sample": "SAMPLE synthetic land-cover-style values"
+      }
+    }
+  ]
+}

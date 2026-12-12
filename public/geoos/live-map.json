@@ -167,6 +167,14 @@
     "no patch shapes or multi-column flow"
    ]
   },
+  "W-019": {
+   "tool": "Intel app hotspot KDE and DBSCAN; Search app geocoding quality hint",
+   "gaps": [
+    "user-supplied incidents only, no call feed integration",
+    "no batch record geocoding",
+    "no match-rate statistics panel"
+   ]
+  },
   "I-001": {
    "tool": "Hydrology: DEM hydrologic conditioning (fill sinks)",
    "gaps": [
@@ -271,6 +279,62 @@
    "gaps": [
     "TIN-based volumes",
     "mass haul diagram"
+   ]
+  },
+  "F-001": {
+   "tool": "Drone app lawn-mower mission planner",
+   "gaps": [
+    "terrain-following altitude",
+    "double grid",
+    "corridor and orbit missions"
+   ]
+  },
+  "F-006": {
+   "tool": "Drone app altitude and GSD calculator",
+   "gaps": [
+    "lens distortion model"
+   ]
+  },
+  "F-008": {
+   "tool": "Drone app battery-aware mission budgeting",
+   "gaps": [
+    "no real flight-controller uplink",
+    "wind drift modeled as speed penalty only"
+   ]
+  },
+  "J-014": {
+   "tool": "Environment app Gaussian plume dispersion",
+   "gaps": [
+    "steady-state only",
+    "no time-varying or CFD dispersion",
+    "single source"
+   ]
+  },
+  "M-005": {
+   "tool": "Urban app zoning capacity calculator",
+   "gaps": [
+    "no ordinance database",
+    "no buildout phasing"
+   ]
+  },
+  "M-026": {
+   "tool": "Urban app parcel subdivision",
+   "gaps": [
+    "no consolidation geometry",
+    "concave parcels use strip slicing only"
+   ]
+  },
+  "P-020": {
+   "tool": "Geo AI app robust anomaly detection",
+   "gaps": [
+    "no streaming detection"
+   ]
+  },
+  "V-009": {
+   "tool": "Disaster app flood loss estimation",
+   "gaps": [
+    "flood curves only",
+    "no aggregate portfolio modules"
    ]
   }
  },
@@ -512,13 +576,6 @@
    "tool": "Reports: data-bound layout elements",
    "gaps": [
     "no expression tokens or per-page dynamic text"
-   ]
-  },
-  "W-019": {
-   "tool": "Search app: geocoding match quality hint",
-   "gaps": [
-    "no batch record geocoding",
-    "no match-rate statistics panel"
    ]
   },
   "W-033": {
@@ -804,10 +861,10 @@
    ]
   },
   "V-018": {
-   "tool": "Geohaz app capacity-aware shelter assignment with haversine distances",
+   "tool": "Disaster app evacuation accessibility; Geohaz capacity-aware shelter assignment",
    "gaps": [
     "network-based routing",
-    "road capacity modeling"
+    "great-circle plus detour factor, not graph routing"
    ]
   },
   "V-004": {
@@ -851,6 +908,93 @@
    "gaps": [
     "3D envelope and FAR",
     "buildout capacity"
+   ]
+  },
+  "F-018": {
+   "tool": "Drone app GCP plan recommendations",
+   "gaps": [
+    "no persistent GCP database",
+    "no checkpoint residual analysis"
+   ]
+  },
+  "J-013": {
+   "tool": "Environment app live air quality panel",
+   "gaps": [
+    "CAMS model fields, not satellite column retrievals",
+    "point locations only"
+   ]
+  },
+  "J-015": {
+   "tool": "Environment app water quality index calculator",
+   "gaps": [
+    "manual readings only",
+    "no sampling program management or sensor ingestion"
+   ]
+  },
+  "J-049": {
+   "tool": "Environment app noise attenuation calculator",
+   "gaps": [
+    "point source propagation only",
+    "no gridded noise map"
+   ]
+  },
+  "M-012": {
+   "tool": "Urban app transit catchment",
+   "gaps": [
+    "circular-equivalent catchment, not true network isochrones"
+   ]
+  },
+  "M-044": {
+   "tool": "Urban app weighted overlay suitability",
+   "gaps": [
+    "generic parcel scoring, not assembly-specific feasibility"
+   ]
+  },
+  "P-021": {
+   "tool": "Geo AI app attribute anomaly scoring",
+   "gaps": [
+    "attribute anomalies, not time-series sensor streams",
+    "batch only"
+   ]
+  },
+  "V-001": {
+   "tool": "Disaster app bathtub inundation screening",
+   "gaps": [
+    "screening only, no hydrodynamic routing",
+    "requires user DEM grid"
+   ]
+  },
+  "V-005": {
+   "tool": "Disaster app cyclone wind footprint",
+   "gaps": [
+    "steady-state symmetric vortex",
+    "no track history or surge overlay"
+   ]
+  },
+  "V-023": {
+   "tool": "Disaster app shelter capacity allocation",
+   "gaps": [
+    "allocation only, no persistent shelter registry"
+   ]
+  },
+  "V-029": {
+   "tool": "Disaster app readiness audit",
+   "gaps": [
+    "self-assessment checklist, not an exercise simulator"
+   ]
+  },
+  "W-018": {
+   "tool": "Intel app patrol corridor coverage",
+   "gaps": [
+    "corridor is a segment-rectangle approximation",
+    "static route input"
+   ]
+  },
+  "W-011": {
+   "tool": "Intel app watchlist proximity monitor",
+   "gaps": [
+    "static positions only",
+    "no automated tracking or feeds"
    ]
   }
  }

@@ -1,0 +1,37 @@
+{
+  "meta": {
+    "purpose": "KDE exact density check: single point, fixed isotropic bandwidth 250 m, explicit 10x10 grid of 100 m cells",
+    "origin": {
+      "lat": 24.8607,
+      "lon": 67.0011
+    },
+    "designLocalM": [
+      0,
+      -50
+    ],
+    "fixedHM": 250,
+    "grid": {
+      "xMinM": -500,
+      "xMaxM": 500,
+      "yMinM": -500,
+      "yMaxM": 500,
+      "cols": 10,
+      "rows": 10
+    },
+    "expectCell": {
+      "row": 6,
+      "col": 6,
+      "centerLocalM": [
+        150,
+        150
+      ],
+      "distanceToPointM": 250
+    }
+  },
+  "points": [
+    {
+      "lat": 24.86025033981814,
+      "lon": 67.0011
+    }
+  ]
+}

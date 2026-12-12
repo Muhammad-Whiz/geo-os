@@ -1,0 +1,219 @@
+{
+  "label": "SAMPLE evacuation scenario: Karachi coastal population points and shelters (synthetic)",
+  "points": [
+    {
+      "id": "P1",
+      "lat": 24.865,
+      "lon": 67.033,
+      "persons": 800
+    },
+    {
+      "id": "P2",
+      "lat": 24.87,
+      "lon": 67.05,
+      "persons": 800
+    },
+    {
+      "id": "P3",
+      "lat": 24.845,
+      "lon": 67.075,
+      "persons": 800
+    },
+    {
+      "id": "P4",
+      "lat": 24.878,
+      "lon": 67.062,
+      "persons": 800
+    },
+    {
+      "id": "P5",
+      "lat": 24.9,
+      "lon": 67.15,
+      "persons": 800
+    },
+    {
+      "id": "P6",
+      "lat": 24.78,
+      "lon": 67.01,
+      "persons": 800
+    }
+  ],
+  "shelters": [
+    {
+      "id": "SH-A",
+      "lat": 24.86,
+      "lon": 67.03,
+      "capacity": 4000
+    },
+    {
+      "id": "SH-B",
+      "lat": 24.88,
+      "lon": 67.06,
+      "capacity": 3000
+    },
+    {
+      "id": "SH-C",
+      "lat": 24.84,
+      "lon": 67.08,
+      "capacity": 2000
+    }
+  ],
+  "options": {
+    "walkSpeedKmh": 5,
+    "detourRatio": 1.3,
+    "thresholdMin": 30,
+    "lanes": 2,
+    "personsPerVehicle": 3,
+    "roadCapacityVehPerLaneHour": 800
+  },
+  "supplies": [
+    {
+      "id": "W1",
+      "lat": 24.85,
+      "lon": 66.95,
+      "tons": 30
+    },
+    {
+      "id": "W2",
+      "lat": 24.9,
+      "lon": 67.1,
+      "tons": 20
+    }
+  ],
+  "demands": [
+    {
+      "id": "D-KORANGI",
+      "lat": 24.82,
+      "lon": 67.09,
+      "tons": 12
+    },
+    {
+      "id": "D-LYARI",
+      "lat": 24.865,
+      "lon": 67,
+      "tons": 10
+    },
+    {
+      "id": "D-KEAMARI",
+      "lat": 24.875,
+      "lon": 66.98,
+      "tons": 8
+    },
+    {
+      "id": "D-IBRAHIM",
+      "lat": 24.835,
+      "lon": 67.07,
+      "tons": 14
+    }
+  ],
+  "greedyCaseA": {
+    "label": "greedy equals brute-force optimum (each demand's nearest supply is strictly unique)",
+    "supplies": [
+      {
+        "id": "S1",
+        "lat": 24,
+        "lon": 66,
+        "tons": 1
+      },
+      {
+        "id": "S2",
+        "lat": 24,
+        "lon": 66.025,
+        "tons": 1
+      },
+      {
+        "id": "S3",
+        "lat": 25,
+        "lon": 66,
+        "tons": 1
+      },
+      {
+        "id": "S4",
+        "lat": 25,
+        "lon": 66.025,
+        "tons": 1
+      }
+    ],
+    "demands": [
+      {
+        "id": "D1",
+        "lat": 24,
+        "lon": 66.01,
+        "tons": 1
+      },
+      {
+        "id": "D2",
+        "lat": 24,
+        "lon": 66.035,
+        "tons": 1
+      },
+      {
+        "id": "D3",
+        "lat": 25,
+        "lon": 66.01,
+        "tons": 1
+      },
+      {
+        "id": "D4",
+        "lat": 25,
+        "lon": 66.035,
+        "tons": 1
+      }
+    ]
+  },
+  "greedyCaseB": {
+    "label": "greedy strictly worse than optimum (closest pair steals the supply D2 needs)",
+    "supplies": [
+      {
+        "id": "S1",
+        "lat": 24,
+        "lon": 66,
+        "tons": 1
+      },
+      {
+        "id": "S2",
+        "lat": 24,
+        "lon": 66.0148,
+        "tons": 1
+      },
+      {
+        "id": "S3",
+        "lat": 25,
+        "lon": 66,
+        "tons": 1
+      },
+      {
+        "id": "S4",
+        "lat": 25,
+        "lon": 66.025,
+        "tons": 1
+      }
+    ],
+    "demands": [
+      {
+        "id": "D1",
+        "lat": 24,
+        "lon": 66.0098,
+        "tons": 1
+      },
+      {
+        "id": "D2",
+        "lat": 24,
+        "lon": 66.0256,
+        "tons": 1
+      },
+      {
+        "id": "D3",
+        "lat": 25,
+        "lon": 66.01,
+        "tons": 1
+      },
+      {
+        "id": "D4",
+        "lat": 25,
+        "lon": 66.035,
+        "tons": 1
+      }
+    ]
+  }
+}

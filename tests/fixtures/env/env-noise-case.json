@@ -1,0 +1,36 @@
+{
+  "note": "ISO 9613-2 simplified noise case: Lw 100/98/95 dB re 1 pW at 500 Hz / 1 kHz / 2 kHz, receiver at 100 m, 20 C, 70 percent RH, no barrier. Atmospheric absorption is the ISO 9613-1:1993 eq. (3) pure-air absorption with O2/N2 relaxation frequencies; alpha values here are the standard-condition textbook magnitudes (about 0.28 / 0.50 / 0.90 dB per 100 m at 20 C and 70 percent RH). WHO 1999 Guidelines for Community Noise Table 4.1: 55 dB LAeq,16h day and 45 dB LAeq,8h night outdoors at dwelling facades.",
+  "inputs": {
+    "octaveLw500Db": 100,
+    "octaveLw1000Db": 98,
+    "octaveLw2000Db": 95,
+    "receiverDistanceM": 100,
+    "tempC": 20,
+    "rhPercent": 70,
+    "barrier": "none"
+  },
+  "alphaDbPer100m": {
+    "500": 0.2791089762049648,
+    "1000": 0.4977810847208093,
+    "2000": 0.9039435920190544
+  },
+  "geometricDropPerDoublingDb": 6.020599913279624,
+  "expectedBands": {
+    "500": { "adivDb": 51.0, "aatmDb": 0.2791089762049648, "lpDb": 48.72089102379503, "lpADb": 45.52089102379503 },
+    "1000": { "adivDb": 51.0, "aatmDb": 0.4977810847208093, "lpDb": 46.502218915279194, "lpADb": 46.502218915279194 },
+    "2000": { "adivDb": 51.0, "aatmDb": 0.9039435920190544, "lpDb": 43.096056407980946, "lpADb": 44.29605640798095 }
+  },
+  "expected": {
+    "totalLpADb": 50.303346656440354,
+    "doublingDropDbMin": 6.020599913279624,
+    "doublingDropDbMax": 7.0,
+    "whoDay": "complies",
+    "whoNight": "exceeds",
+    "whoNightExceedDb": 5.303346656440354
+  },
+  "airAbsorptionMonotonic": {
+    "at20c70rh": "alpha(2000) > alpha(1000) > alpha(500)",
+    "humidityAt1kHz": "alpha(20C, 20%RH) > alpha(20C, 80%RH)",
+    "alpha1000DbPer100mRange": [0.35, 0.65]
+  }
+}
