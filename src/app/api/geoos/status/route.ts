@@ -43,7 +43,7 @@ export async function GET() {
     }
     const rc = registryCounts();
     return Response.json({
-      version: "1.2.0",
+      version: "1.3.0",
       catalogue: { features: 1290, departments: 26, live: liveIds.length, partial: partialIds.length, planned: 1290 - liveIds.length - partialIds.length },
       coveragePct: Number(((liveIds.length / 1290) * 100).toFixed(1)),
       registry: {
