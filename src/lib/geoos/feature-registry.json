@@ -940,6 +940,321 @@
       "evidence": "30 documented methods over 19 paths with real curl examples; verifier hit every documented path with zero 404s (verify-help 79/79).",
       "app": "Help",
       "gap": "no machine-readable OpenAPI document; no API versioning or deprecation policy"
+    },
+    {
+      "id": "I-001",
+      "status": "live",
+      "tool": "Hydrology: DEM hydrologic conditioning (fill sinks)",
+      "gaps": [
+        "breach variant not implemented",
+        "no preserve-depressions flag"
+      ],
+      "evidence": "Priority-flood sink filling with epsilon staircase on parsed DEMs; pit fixture raised exactly 9 cells with a 6.5 m spill (verify-hydro 106/106).",
+      "app": "Hydrology",
+      "gap": "breach variant not implemented; no preserve-depressions flag"
+    },
+    {
+      "id": "I-002",
+      "status": "live",
+      "tool": "Hydrology: D8 flow directions",
+      "gaps": [
+        "D-infinity and MFD methods not offered"
+      ],
+      "evidence": "Steepest-descent D8 with documented tie rules, flat routing and terminal census; valley fixture directions asserted cell-exact (verify-hydro 106/106).",
+      "app": "Hydrology",
+      "gap": "D-infinity and MFD methods not offered"
+    },
+    {
+      "id": "I-003",
+      "status": "live",
+      "tool": "Hydrology: flow accumulation",
+      "gaps": [
+        "full accumulation raster not downloadable (summary + preview only)",
+        "no area-weighted variant"
+      ],
+      "evidence": "Descending-elevation accumulation; outlet accumulation 2928 exactly on the analytic valley fixture (verify-hydro 106/106).",
+      "app": "Hydrology",
+      "gap": "full accumulation raster not downloadable (summary + preview only); no area-weighted variant"
+    },
+    {
+      "id": "I-005",
+      "status": "live",
+      "tool": "Hydrology: drainage network extraction",
+      "gaps": [
+        "no vector export of the network as GeoJSON lines",
+        "cell-count threshold only"
+      ],
+      "evidence": "extractStreams with length along flow verified 4399.999999999841 m vs analytic 4400 m (rel err 3.6e-14) and a streams-over-DEM preview PNG (verify-hydro 106/106).",
+      "app": "Hydrology",
+      "gap": "no vector export of the network as GeoJSON lines; cell-count threshold only"
+    },
+    {
+      "id": "I-006",
+      "status": "live",
+      "tool": "Hydrology: Strahler stream ordering",
+      "gaps": [
+        "per-cell ordering, not per-branch segments"
+      ],
+      "evidence": "Per-cell Strahler order with per-order counts (verify-hydro 106/106).",
+      "app": "Hydrology",
+      "gap": "per-cell ordering, not per-branch segments"
+    },
+    {
+      "id": "I-007",
+      "status": "live",
+      "tool": "Hydrology: watershed delineation",
+      "gaps": [
+        "one outlet per call",
+        "no pour-point snapping"
+      ],
+      "evidence": "Reverse-flow upstream area with exact cell counts and rectilinear RFC 7946 boundary; areas 29280000.000000045 m2 vs exact 29280000 (verify-hydro 106/106).",
+      "app": "Hydrology",
+      "gap": "one outlet per call; no pour-point snapping"
+    },
+    {
+      "id": "I-010",
+      "status": "partial",
+      "tool": "Hydrology: drainage density inputs",
+      "gaps": [
+        "no drainage-density metric exposed",
+        "no per-subbasin breakdown"
+      ],
+      "evidence": "Stream length and catchment area both computed and verified; the division is left to the caller (verify-hydro 106/106).",
+      "app": "Hydrology",
+      "gap": "no drainage-density metric exposed; no per-subbasin breakdown"
+    },
+    {
+      "id": "N-021",
+      "status": "partial",
+      "tool": "Marine: sea surface temperature readouts",
+      "gaps": [
+        "no map-registered SST imagery or animation frames"
+      ],
+      "evidence": "Live grid SST with 3-day hourly mean over 72 samples (Gwadar mean 25.6569 C verified) and div sparkline (verify-marine 52/52).",
+      "app": "Marine",
+      "gap": "no map-registered SST imagery or animation frames"
+    },
+    {
+      "id": "N-023",
+      "status": "partial",
+      "tool": "Marine: ocean current readouts",
+      "gaps": [
+        "no particle-advection renderer"
+      ],
+      "evidence": "Current velocity and direction with compass labels from the marine grid (Gwadar 0.4 km/h at 207 deg verified) (verify-marine 52/52).",
+      "app": "Marine",
+      "gap": "no particle-advection renderer"
+    },
+    {
+      "id": "Y-001",
+      "status": "partial",
+      "tool": "Network: transport graph construction",
+      "gaps": [
+        "no versioned snapshots or source conflation"
+      ],
+      "evidence": "Graph build from line features with junction merge tolerance, components and sizes verified on a 3x3 street grid (verify-network 62/62: 9 nodes, 12 edges, 1 component).",
+      "app": "Network",
+      "gap": "no versioned snapshots or source conflation"
+    },
+    {
+      "id": "Y-006",
+      "status": "live",
+      "tool": "Network: distance service areas",
+      "gaps": [
+        "no time isochrones",
+        "edge-based approximation, no polygon boundary output"
+      ],
+      "evidence": "Dijkstra reach over the edge graph with reachable stats and GeoJSON overlay verified exact vs analytic grid reach (verify-network 62/62: 250 m reaches all 1202.882 m).",
+      "app": "Network",
+      "gap": "no time isochrones; edge-based approximation, no polygon boundary output"
+    },
+    {
+      "id": "Y-021",
+      "status": "live",
+      "tool": "Network: linear referencing",
+      "gaps": [
+        "no asset attribute event editing against measures"
+      ],
+      "evidence": "Chainage stations, point-at-measure with bearing and snap-to-route with station capture verified exact (verify-network 62/62: pointAt 150 m offset 0.0000 m from analytic).",
+      "app": "Network",
+      "gap": "no asset attribute event editing against measures"
+    },
+    {
+      "id": "Y-022",
+      "status": "partial",
+      "tool": "Network: interval segmentation primitive",
+      "gaps": [
+        "no condition data model or ratings"
+      ],
+      "evidence": "Chainage interval segmentation (verify-network 62/62: 33 stations on the grid).",
+      "app": "Network",
+      "gap": "no condition data model or ratings"
+    },
+    {
+      "id": "Y-030",
+      "status": "partial",
+      "tool": "Network: disruption stress analysis inputs",
+      "gaps": [
+        "no scenario simulation or rerouting"
+      ],
+      "evidence": "Cut-node and component analysis with brute-force articulation detection (verify-network 62/62: pendant line yields exactly 1 cut node).",
+      "app": "Network",
+      "gap": "no scenario simulation or rerouting"
+    },
+    {
+      "id": "Z-003",
+      "status": "partial",
+      "tool": "Network: connectivity tracing",
+      "gaps": [
+        "no directed or switch-aware tracing"
+      ],
+      "evidence": "Component tracing plus critical-node detection on line datasets (verify-network 62/62).",
+      "app": "Network",
+      "gap": "no directed or switch-aware tracing"
+    },
+    {
+      "id": "Z-011",
+      "status": "partial",
+      "tool": "Network: pipe network connectivity",
+      "gaps": [
+        "no pressure zones or hydraulics"
+      ],
+      "evidence": "Connectivity components and cut nodes over pipe-like line datasets (verify-network 62/62).",
+      "app": "Network",
+      "gap": "no pressure zones or hydraulics"
+    },
+    {
+      "id": "Z-012",
+      "status": "partial",
+      "tool": "Network: network mapping and lengths",
+      "gaps": [
+        "no hydraulics or facilities schema"
+      ],
+      "evidence": "Network build with measured lengths over imported line datasets (verify-network 62/62: total length 1202.882 m exact).",
+      "app": "Network",
+      "gap": "no hydraulics or facilities schema"
+    },
+    {
+      "id": "X-016",
+      "status": "live",
+      "tool": "Cadastre: parcel fabric conformance audit",
+      "gaps": [
+        "tolerances fixed, not per-fabric policy"
+      ],
+      "evidence": "Register with area/perimeter/validity/holes/vertex counts plus exact duplicate detection; 5 designed parcels at 10000.00 m2 verified rel err 0.000% (verify-cadastre 60/60).",
+      "app": "Cadastre",
+      "gap": "tolerances fixed, not per-fabric policy"
+    },
+    {
+      "id": "X-001",
+      "status": "partial",
+      "tool": "Cadastre: fabric analysis (read-only)",
+      "gaps": [
+        "no shared-boundary editing or COGO entry"
+      ],
+      "evidence": "Read-only analysis over imported polygon fabrics with adjacency and conformance facts (verify-cadastre 60/60).",
+      "app": "Cadastre",
+      "gap": "no shared-boundary editing or COGO entry"
+    },
+    {
+      "id": "X-013",
+      "status": "partial",
+      "tool": "Cadastre: subdivision review facts",
+      "gaps": [
+        "no subdivision rules (lot size, frontage)"
+      ],
+      "evidence": "Area/adjacency/gap/overlap facts for review (verify-cadastre 60/60).",
+      "app": "Cadastre",
+      "gap": "no subdivision rules (lot size, frontage)"
+    },
+    {
+      "id": "X-021",
+      "status": "partial",
+      "tool": "Cadastre: overlap suspect review",
+      "gaps": [
+        "centroid approximation, no polygon clipping",
+        "no map overlay of overlap geometry"
+      ],
+      "evidence": "Exact duplicate detection plus bbox+centroid suspect pairs honestly labeled (verify-cadastre 60/60).",
+      "app": "Cadastre",
+      "gap": "centroid approximation, no polygon clipping; no map overlay of overlap geometry"
+    },
+    {
+      "id": "X-019",
+      "status": "partial",
+      "tool": "Cadastre: parcel inquiry lookup",
+      "gaps": [
+        "no public-facing viewer or disclosure controls"
+      ],
+      "evidence": "Id-substring lookup over the register (verify-cadastre 60/60: FARM finds FARM-77).",
+      "app": "Cadastre",
+      "gap": "no public-facing viewer or disclosure controls"
+    },
+    {
+      "id": "R-021",
+      "status": "partial",
+      "tool": "Stats: correlation significance machinery",
+      "gaps": [
+        "no permutation engine or spatial weights"
+      ],
+      "evidence": "t-based correlation significance with hardcoded df table + normal approximation, Spearman with tie ranks (verify-stats 150/150: r exactly 1.0 and -1.0 on constructed data).",
+      "app": "Stats",
+      "gap": "no permutation engine or spatial weights"
+    },
+    {
+      "id": "R-041",
+      "status": "partial",
+      "tool": "Stats: attribute descriptive engine",
+      "gaps": [
+        "no polygon-over-raster zonal extraction"
+      ],
+      "evidence": "Population/sample stddev, percentiles (R type 7), skewness/kurtosis with independence-verified exactness (verify-stats 150/150: mean 50.5, stddev to 1e-9).",
+      "app": "Stats",
+      "gap": "no polygon-over-raster zonal extraction"
+    },
+    {
+      "id": "R-019",
+      "status": "partial",
+      "tool": "Stats: linked distribution graphics",
+      "gaps": [
+        "no box/violin/ECDF or brush-to-map link"
+      ],
+      "evidence": "Exact-edge histograms with Freedman-Diaconis default (verify-stats 150/150: 5 bins matched independent recomputation).",
+      "app": "Stats",
+      "gap": "no box/violin/ECDF or brush-to-map link"
+    },
+    {
+      "id": "U-022",
+      "status": "live",
+      "tool": "API Playground: live endpoint console",
+      "gaps": [
+        "terminal UI remains the Console app"
+      ],
+      "evidence": "38 endpoint methods over 22 paths live-testable with generated param forms, curl preview, latency and history; verifier walked all endpoints 31x200 + 5x201, zero 404s (verify-playground 358/358).",
+      "app": "API Playground",
+      "gap": "terminal UI remains the Console app"
+    },
+    {
+      "id": "U-045",
+      "status": "partial",
+      "tool": "API Playground: in-app developer sandbox",
+      "gaps": [
+        "not an isolated per-developer environment"
+      ],
+      "evidence": "In-app live sandbox with history, replay and curl export against the real server (verify-playground 358/358).",
+      "app": "API Playground",
+      "gap": "not an isolated per-developer environment"
+    },
+    {
+      "id": "S-038",
+      "status": "partial",
+      "tool": "API Playground: per-request latency capture",
+      "gaps": [
+        "no aggregate SLO views or alerting"
+      ],
+      "evidence": "Per-request latency and status captured in request history (verify-playground 358/358).",
+      "app": "API Playground",
+      "gap": "no aggregate SLO views or alerting"
     }
   ]
 }

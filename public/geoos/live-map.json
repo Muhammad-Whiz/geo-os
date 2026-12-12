@@ -166,6 +166,71 @@
    "gaps": [
     "no patch shapes or multi-column flow"
    ]
+  },
+  "I-001": {
+   "tool": "Hydrology: DEM hydrologic conditioning (fill sinks)",
+   "gaps": [
+    "breach variant not implemented",
+    "no preserve-depressions flag"
+   ]
+  },
+  "I-002": {
+   "tool": "Hydrology: D8 flow directions",
+   "gaps": [
+    "D-infinity and MFD methods not offered"
+   ]
+  },
+  "I-003": {
+   "tool": "Hydrology: flow accumulation",
+   "gaps": [
+    "full accumulation raster not downloadable (summary + preview only)",
+    "no area-weighted variant"
+   ]
+  },
+  "I-005": {
+   "tool": "Hydrology: drainage network extraction",
+   "gaps": [
+    "no vector export of the network as GeoJSON lines",
+    "cell-count threshold only"
+   ]
+  },
+  "I-006": {
+   "tool": "Hydrology: Strahler stream ordering",
+   "gaps": [
+    "per-cell ordering, not per-branch segments"
+   ]
+  },
+  "I-007": {
+   "tool": "Hydrology: watershed delineation",
+   "gaps": [
+    "one outlet per call",
+    "no pour-point snapping"
+   ]
+  },
+  "Y-006": {
+   "tool": "Network: distance service areas",
+   "gaps": [
+    "no time isochrones",
+    "edge-based approximation, no polygon boundary output"
+   ]
+  },
+  "Y-021": {
+   "tool": "Network: linear referencing",
+   "gaps": [
+    "no asset attribute event editing against measures"
+   ]
+  },
+  "X-016": {
+   "tool": "Cadastre: parcel fabric conformance audit",
+   "gaps": [
+    "tolerances fixed, not per-fabric policy"
+   ]
+  },
+  "U-022": {
+   "tool": "API Playground: live endpoint console",
+   "gaps": [
+    "terminal UI remains the Console app"
+   ]
   }
  },
  "partial": {
@@ -469,6 +534,116 @@
    "gaps": [
     "no machine-readable OpenAPI document",
     "no API versioning or deprecation policy"
+   ]
+  },
+  "I-010": {
+   "tool": "Hydrology: drainage density inputs",
+   "gaps": [
+    "no drainage-density metric exposed",
+    "no per-subbasin breakdown"
+   ]
+  },
+  "N-021": {
+   "tool": "Marine: sea surface temperature readouts",
+   "gaps": [
+    "no map-registered SST imagery or animation frames"
+   ]
+  },
+  "N-023": {
+   "tool": "Marine: ocean current readouts",
+   "gaps": [
+    "no particle-advection renderer"
+   ]
+  },
+  "Y-001": {
+   "tool": "Network: transport graph construction",
+   "gaps": [
+    "no versioned snapshots or source conflation"
+   ]
+  },
+  "Y-022": {
+   "tool": "Network: interval segmentation primitive",
+   "gaps": [
+    "no condition data model or ratings"
+   ]
+  },
+  "Y-030": {
+   "tool": "Network: disruption stress analysis inputs",
+   "gaps": [
+    "no scenario simulation or rerouting"
+   ]
+  },
+  "Z-003": {
+   "tool": "Network: connectivity tracing",
+   "gaps": [
+    "no directed or switch-aware tracing"
+   ]
+  },
+  "Z-011": {
+   "tool": "Network: pipe network connectivity",
+   "gaps": [
+    "no pressure zones or hydraulics"
+   ]
+  },
+  "Z-012": {
+   "tool": "Network: network mapping and lengths",
+   "gaps": [
+    "no hydraulics or facilities schema"
+   ]
+  },
+  "X-001": {
+   "tool": "Cadastre: fabric analysis (read-only)",
+   "gaps": [
+    "no shared-boundary editing or COGO entry"
+   ]
+  },
+  "X-013": {
+   "tool": "Cadastre: subdivision review facts",
+   "gaps": [
+    "no subdivision rules (lot size, frontage)"
+   ]
+  },
+  "X-021": {
+   "tool": "Cadastre: overlap suspect review",
+   "gaps": [
+    "centroid approximation, no polygon clipping",
+    "no map overlay of overlap geometry"
+   ]
+  },
+  "X-019": {
+   "tool": "Cadastre: parcel inquiry lookup",
+   "gaps": [
+    "no public-facing viewer or disclosure controls"
+   ]
+  },
+  "R-021": {
+   "tool": "Stats: correlation significance machinery",
+   "gaps": [
+    "no permutation engine or spatial weights"
+   ]
+  },
+  "R-041": {
+   "tool": "Stats: attribute descriptive engine",
+   "gaps": [
+    "no polygon-over-raster zonal extraction"
+   ]
+  },
+  "R-019": {
+   "tool": "Stats: linked distribution graphics",
+   "gaps": [
+    "no box/violin/ECDF or brush-to-map link"
+   ]
+  },
+  "U-045": {
+   "tool": "API Playground: in-app developer sandbox",
+   "gaps": [
+    "not an isolated per-developer environment"
+   ]
+  },
+  "S-038": {
+   "tool": "API Playground: per-request latency capture",
+   "gaps": [
+    "no aggregate SLO views or alerting"
    ]
   }
  }

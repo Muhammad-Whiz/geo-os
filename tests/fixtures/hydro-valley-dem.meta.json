@@ -1,0 +1,114 @@
+{
+  "file": "hydro-valley-dem.tif",
+  "generatedBy": "tests/fixtures/make-stream-fixture.mjs (geotiff.js writeArrayBuffer)",
+  "construction": {
+    "cols": 61,
+    "rows": 48,
+    "channelCol": 30,
+    "h0Meters": 500,
+    "southDropPerRowMeters": 0.5,
+    "wallRisePerCellMeters": 2,
+    "formula": "elevation(r, c) = 500 - 0.5*r + 2.0*|c - 30|; r grows southward, c grows eastward",
+    "steepestDescentNote": "wall slope toward channel X/cell = 2.0 beats diagonal (RY+X)/sqrt2 = 1.76777, so walls flow due E/W into the channel and the channel flows due S"
+  },
+  "bbox": [
+    66.98,
+    24.8,
+    67.04037446756213,
+    24.843423195223448
+  ],
+  "minElev": 476.5,
+  "maxElev": 560,
+  "expectedCellSizeM": 100.00000000000007,
+  "expected": {
+    "filledCellCount": 0,
+    "terminalCellCount": 1,
+    "terminalCell": {
+      "col": 30,
+      "row": 47
+    },
+    "directionHistogram": {
+      "code0": 1,
+      "code1E": 1440,
+      "code3S": 47,
+      "code5W": 1440
+    },
+    "flowCodes": [
+      {
+        "col": 30,
+        "row": 10,
+        "code": 3,
+        "note": "channel cell flows due south"
+      },
+      {
+        "col": 20,
+        "row": 10,
+        "code": 1,
+        "note": "west wall flows due east"
+      },
+      {
+        "col": 40,
+        "row": 10,
+        "code": 5,
+        "note": "east wall flows due west"
+      }
+    ],
+    "outletAccumulation": 2928,
+    "accumulation": {
+      "outletCol": 30,
+      "outletRow": 47,
+      "value": 2928,
+      "midChannelCol": 30,
+      "midChannelRow": 20,
+      "midChannelValue": 1281,
+      "sideCellCol": 40,
+      "sideCellRow": 10,
+      "sideCellValue": 21
+    },
+    "accMax": 2928,
+    "streams": {
+      "threshold": 200,
+      "cellCount": 45,
+      "firstCell": {
+        "col": 30,
+        "row": 3
+      },
+      "lastCell": {
+        "col": 30,
+        "row": 47
+      },
+      "totalLengthM": 4400,
+      "note": "channel rows where (r+1)*61 >= 200, i.e. r >= 3; 45 cells in one chain with 44 cardinal edges"
+    },
+    "strahler": {
+      "maxOrder": 1,
+      "perOrderCounts": {
+        "1": 45
+      },
+      "note": "single chain: lateral cells top out at accumulation 30, below the 200 threshold"
+    },
+    "watersheds": [
+      {
+        "outletCol": 30,
+        "outletRow": 47,
+        "cells": 2928,
+        "areaM2": 29280000.000000045,
+        "note": "outlet: the whole grid drains to it"
+      },
+      {
+        "outletCol": 30,
+        "outletRow": 20,
+        "cells": 1281,
+        "areaM2": 12810000.000000019,
+        "note": "mid-channel: rows 0..20"
+      },
+      {
+        "outletCol": 40,
+        "outletRow": 10,
+        "cells": 21,
+        "areaM2": 210000.0000000003,
+        "note": "east wall cell: only row 10 columns 40..60 flow through it"
+      }
+    ]
+  }
+}
