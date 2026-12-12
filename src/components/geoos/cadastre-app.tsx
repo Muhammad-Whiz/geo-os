@@ -64,7 +64,7 @@ function typeChip(kind: "edge" | "vertex" | "coincident") {
   return <Badge variant="outline" className="border-sky-800 bg-sky-950/50 text-sky-300 hover:bg-sky-950/60">vertex only</Badge>;
 }
 
-function ParcelTable({ rows, totals, resetKey }: { rows: ParcelRow[]; totals?: { totalAreaM2: number; totalPerimeterM: number }; resetKey: string }) {
+function ParcelTable({ rows, totals }: { rows: ParcelRow[]; totals?: { totalAreaM2: number; totalPerimeterM: number } }) {
   const [page, setPage] = useState(1);
   const pageSize = 25;
   const cap = 100;
@@ -72,10 +72,6 @@ function ParcelTable({ rows, totals, resetKey }: { rows: ParcelRow[]; totals?: {
   const totalPages = Math.max(1, Math.ceil(shown.length / pageSize));
   const cur = Math.min(page, totalPages);
   const slice = shown.slice((cur - 1) * pageSize, cur * pageSize);
-
-  useEffect(() => {
-    setPage(1);
-  }, [resetKey]);
 
   const start = (cur - 1) * pageSize;
 
@@ -387,7 +383,7 @@ export function CadastreApp() {
               <Stat label="duplicate rows" value={fmtNumber(resp.result.totals.duplicateParcels, 0)} sub={`${resp.result.totals.totalHoles} holes total`} />
             </div>
             {notesBlock(resp.result.notes, "register method notes")}
-            <ParcelTable rows={resp.result.parcels} totals={{ totalAreaM2: resp.result.totals.totalAreaM2, totalPerimeterM: resp.result.totals.totalPerimeterM }} resetKey={resetKey} />
+            <ParcelTable key={resetKey} rows={resp.result.parcels} totals={{ totalAreaM2: resp.result.totals.totalAreaM2, totalPerimeterM: resp.result.totals.totalPerimeterM }} />
           </div>
         </Panel>
       ) : null}
@@ -575,7 +571,7 @@ export function CadastreApp() {
       {resp?.operation === "lookup" ? (
         <Panel title={`Lookup "${resp.result.query}": ${resp.result.matches.length} of ${resp.result.totalParcels} parcels`}>
           <div className="grid gap-3">
-            <ParcelTable rows={resp.result.matches} resetKey={`${resetKey}|${resp.result.query}`} />
+            <ParcelTable key={`${resetKey}|${resp.result.query}`} rows={resp.result.matches} />
           </div>
         </Panel>
       ) : null}
