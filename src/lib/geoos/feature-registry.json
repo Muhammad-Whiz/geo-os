@@ -1,1861 +1,2123 @@
 {
- "depts": [
-  {
-   "code": "A",
-   "name": "Geographic Information Systems (GIS)",
-   "target": 80
-  },
-  {
-   "code": "B",
-   "name": "Land Surveying",
-   "target": 60
-  },
-  {
-   "code": "C",
-   "name": "Topographic Surveying",
-   "target": 55
-  },
-  {
-   "code": "D",
-   "name": "Cartography",
-   "target": 60
-  },
-  {
-   "code": "E",
-   "name": "Remote Sensing",
-   "target": 70
-  },
-  {
-   "code": "F",
-   "name": "Drone Mapping and Photogrammetry",
-   "target": 55
-  },
-  {
-   "code": "G",
-   "name": "3D Geospatial Computing",
-   "target": 60
-  },
-  {
-   "code": "H",
-   "name": "Geology and Earth Sciences",
-   "target": 45
-  },
-  {
-   "code": "I",
-   "name": "Hydrology and Water Resources",
-   "target": 50
-  },
-  {
-   "code": "J",
-   "name": "Environmental Intelligence",
-   "target": 50
-  },
-  {
-   "code": "K",
-   "name": "Agriculture and Forestry",
-   "target": 50
-  },
-  {
-   "code": "L",
-   "name": "Civil Engineering and Infrastructure",
-   "target": 55
-  },
-  {
-   "code": "M",
-   "name": "Urban and Regional Planning",
-   "target": 45
-  },
-  {
-   "code": "N",
-   "name": "Oceanography and Coastal Geography",
-   "target": 40
-  },
-  {
-   "code": "O",
-   "name": "GIS Field Operations",
-   "target": 45
-  },
-  {
-   "code": "P",
-   "name": "Geospatial AI",
-   "target": 60
-  },
-  {
-   "code": "Q",
-   "name": "Geospatial Data Infrastructure",
-   "target": 60
-  },
-  {
-   "code": "R",
-   "name": "Research and Scientific Analysis",
-   "target": 45
-  },
-  {
-   "code": "S",
-   "name": "Enterprise Management",
-   "target": 45
-  },
-  {
-   "code": "T",
-   "name": "Reporting and Automation",
-   "target": 45
-  },
-  {
-   "code": "U",
-   "name": "Platform and Extensibility",
-   "target": 50
-  },
-  {
-   "code": "V",
-   "name": "Disaster Management and Emergency Response",
-   "target": 35
-  },
-  {
-   "code": "W",
-   "name": "Geospatial Intelligence and Public Safety",
-   "target": 35
-  },
-  {
-   "code": "X",
-   "name": "Land Administration and Real Estate",
-   "target": 30
-  },
-  {
-   "code": "Y",
-   "name": "Transportation and Logistics",
-   "target": 30
-  },
-  {
-   "code": "Z",
-   "name": "Energy and Utilities",
-   "target": 35
-  }
- ],
- "entries": [
-  {
-   "id": "A-020",
-   "status": "live",
-   "tool": "Data app attribute table + map identify",
-   "gaps": [
-    "conditional formatting",
-    "incremental serving beyond ~50k rows"
-   ],
-   "evidence": "v1.0.0 attribute table browser plus Wave 2 paginated table editor: server-side paging, case-insensitive property filter, live recomputed counters with consistency badge, edit/delete/duplicate/inspect per row (verify-attr-table 46/46).",
-   "app": "Data app",
-   "gap": "conditional formatting and incremental serving beyond ~50k rows"
-  },
-  {
-   "id": "A-029",
-   "status": "live",
-   "tool": "Map app layer tree",
-   "gaps": [
-    "nested groups",
-    "drag reorganization (buttons provided instead)",
-    "undo of visibility"
-   ],
-   "evidence": "v1.0.0 build ledger: Map app layer tree with visibility, color, draw order up/down and zoom-to shipped and browser verified during the v1.0.0 pass.",
-   "app": "Map app",
-   "gap": "nested groups and drag reorganization (up/down buttons provided instead)"
-  },
-  {
-   "id": "A-038",
-   "status": "live",
-   "tool": "Analysis buffer",
-   "gaps": [
-    "field-driven distances",
-    "cap/join/side options",
-    "dissolve by attribute"
-   ],
-   "note": "fixed-distance buffers with recorded parameters; geodesic approximation disclosed in the tool",
-   "evidence": "v1.0.0 buffer zones plus Console buffer command returning an addable result layer (verify-console 39/39: 500 m buffer ring area identical to independent turf).",
-   "app": "Analysis app",
-   "gap": "field-driven distances, cap/join/side options, dissolve by attribute"
-  },
-  {
-   "id": "A-054",
-   "status": "live",
-   "tool": "Analysis summarize by area",
-   "gaps": [
-    "weighted statistics",
-    "min/max beyond count/sum/mean are included",
-    "unmatched handling reports outside-count"
-   ],
-   "evidence": "v1.0.0 build ledger: summarize by area shipped with count/sum/mean/min/max per polygon plus outside count; results exportable as CSV/JSON and saveable as map layers.",
-   "app": "Analysis app",
-   "gap": "weighted statistics and richer unmatched handling"
-  },
-  {
-   "id": "A-062",
-   "status": "live",
-   "tool": "Analysis select by location",
-   "gaps": [
-    "predicate set limited to within-distance and inside-polygon",
-    "selection composition with interactive selection"
-   ],
-   "evidence": "v1.0.0 build ledger: select by location shipped with within-radius and inside-polygon predicates; results saveable as map layers.",
-   "app": "Analysis app",
-   "gap": "wider predicate set and composition with the interactive selection"
-  },
-  {
-   "id": "A-066",
-   "status": "live",
-   "tool": "Map measure tool",
-   "gaps": [
-    "planar mode (geodesic only)",
-    "angle measurement limited to segment bearings"
-   ],
-   "evidence": "unit-aware measurement shipped earlier plus Console units command flipping the session measure unit live (verify-console 39/39).",
-   "app": "Map app",
-   "gap": "planar mode and angle measurement beyond segment bearings"
-  },
-  {
-   "id": "A-070",
-   "status": "live",
-   "tool": "Map notes (location-anchored markup)",
-   "gaps": [
-    "assignee tracking",
-    "reply threads",
-    "thread import/export"
-   ],
-   "evidence": "v1.0.0 build ledger: location-anchored review notes with open/resolved status shipped in the Map app.",
-   "app": "Map app",
-   "gap": "assignee tracking, reply threads and thread import/export"
-  },
-  {
-   "id": "A-053",
-   "status": "live",
-   "tool": "Analysis nearest feature",
-   "gaps": [
-    "batch k-nearest capped at 2000 features per run",
-    "planar mode"
-   ],
-   "evidence": "v1.0.0 build ledger: nearest feature shipped with k-nearest geodesic distance and bearing, capped at 2000 features per run.",
-   "app": "Analysis app",
-   "gap": "batch k-nearest beyond the 2000 feature cap and planar mode"
-  },
-  {
-   "id": "B-003",
-   "status": "live",
-   "tool": "Analysis missing line",
-   "gaps": [
-    "multi-setup session storage"
-   ],
-   "evidence": "v1.0.0 build ledger: missing line shipped with distance plus forward/back bearings; browser verified at 731,237.5 m, forward 72.1 deg, back 255.9 deg.",
-   "app": "Analysis app",
-   "gap": "multi-setup session storage"
-  },
-  {
-   "id": "B-008",
-   "status": "live",
-   "tool": "Analysis area and perimeter",
-   "gaps": [
-    "arc/curve segments",
-    "traverse closure editing"
-   ],
-   "evidence": "v1.0.0 build ledger: area and perimeter shipped with hectares/acres; browser verified against an independent hand calculation of the fixture polygon (22.4355 km2, 18.984 km perimeter).",
-   "app": "Analysis app",
-   "gap": "arc/curve segments and traverse closure editing"
-  },
-  {
-   "id": "C-018",
-   "status": "live",
-   "tool": "Analysis spot elevation (Open-Meteo Copernicus DEM GLO-90)",
-   "gaps": [
-    "TIN/grid/point surface sources",
-    "snap to survey points"
-   ],
-   "note": "batch sampling along drawn lines included; slope is an approximate estimate from offset samples",
-   "evidence": "v1.0.0 build ledger: spot elevation via Open-Meteo Copernicus DEM GLO-90 with approximate slope from offset samples and batch sampling along lines; browser verified at Lahore 220 m.",
-   "app": "Analysis app",
-   "gap": "TIN/grid/point surface sources and snap to survey points"
-  },
-  {
-   "id": "O-025",
-   "status": "live",
-   "tool": "Map measure + save observation + GPS position button",
-   "gaps": [
-    "native field app packaging"
-   ],
-   "evidence": "v1.0.0 build ledger: Map app ships geodesic measure, location-anchored observation notes and the GPS position button; native field app packaging remains open.",
-   "app": "Map app",
-   "gap": "native field app packaging"
-  },
-  {
-   "id": "T-022",
-   "status": "live",
-   "tool": "Data app GeoJSON export",
-   "gaps": [
-    "property type coercion",
-    "non-WGS84 CRS declaration (export is RFC 7946 WGS84)"
-   ],
-   "evidence": "v1.0.0 build ledger: Data app GeoJSON export shipped; v1.1.0 ledger added precision control to the GeoJSON export path.",
-   "app": "Data app",
-   "gap": "property type coercion and non-WGS84 CRS declaration (export is RFC 7946 WGS84)"
-  },
-  {
-   "id": "T-027",
-   "status": "live",
-   "tool": "Data app CSV export",
-   "gaps": [
-    "CSVW schema metadata",
-    "styled Excel workbooks"
-   ],
-   "evidence": "Data app CSV export (v1.0.0) plus Export app RFC 4180 CSV with real WKT geometry column incl holes (verify-exporters 143/143); CSVW and XLSX remain gaps.",
-   "app": "Data app",
-   "gap": "CSVW schema metadata, styled Excel workbooks"
-  },
-  {
-   "id": "A-006",
-   "status": "live",
-   "tool": "Data app import/export",
-   "gaps": [
-    "export to shapefile and KML (export is GeoJSON and CSV today)"
-   ],
-   "note": "import verified end to end: GeoJSON, CSV/WKT, KML, KMZ, zipped shapefile, GeoPackage, GML and DXF with real fixtures; export: GeoJSON with precision control and CSV",
-   "evidence": "v1.1.0 ledger: shapefile, KML and KMZ drivers shipped with 12/12 driver checks on sandbox and prod; v1.1.1 ledger: GeoPackage, GML and DXF drivers shipped with verify-drivers2 30/30; import verified end to end with real fixtures; export today is GeoJSON with precision control and CSV.",
-   "app": "Data app",
-   "gap": "export to shapefile and KML"
-  },
-  {
-   "id": "A-001",
-   "status": "partial",
-   "tool": "Projects app",
-   "gaps": [
-    "query definitions",
-    "tool settings persistence",
-    "bookmarks beyond saved view"
-   ],
-   "evidence": "v1.0.0 build ledger: Projects app partial with create/open/delete, dataset layers, saved view and persisted sketch layer; browser verified: create, add layer, save view, reload, reopen restored the layer and the view.",
-   "app": "Projects app",
-   "gap": "query definitions, tool settings persistence, bookmarks beyond saved view"
-  },
-  {
-   "id": "A-048",
-   "status": "partial",
-   "tool": "Converter + single canvas CRS",
-   "gaps": [
-    "true on-the-fly multi-CRS layer rendering"
-   ],
-   "evidence": "v1.0.0 build ledger: Converter covers WGS84 DD, DMS, Web Mercator and UTM via proj4 and the map canvas renders a single CRS; true on-the-fly multi-CRS layer rendering remains open.",
-   "app": "Converter app",
-   "gap": "true on-the-fly multi-CRS layer rendering"
-  },
-  {
-   "id": "A-052",
-   "status": "partial",
-   "tool": "Analysis classify + attribute read",
-   "gaps": [
-    "match policies (all matches, largest overlap)",
-    "line/polygon predicates",
-    "cardinality reporting"
-   ],
-   "evidence": "v1.0.0 build ledger: the shipped point-in-polygon slice (select by location, inside-polygon) plus the Data app attribute read back the classify flow; match policies, line/polygon predicates and cardinality reporting remain open.",
-   "app": "Analysis app",
-   "gap": "match policies, line/polygon predicates, cardinality reporting"
-  },
-  {
-   "id": "A-067",
-   "status": "partial",
-   "tool": "Map coordinate readout (DD, DMS, UTM)",
-   "gaps": [
-    "live raster/DEM value under cursor",
-    "user-chosen alternate CRS beyond UTM"
-   ],
-   "evidence": "v1.0.0 build ledger: live cursor readout in DD and DMS shipped and browser verified; UTM available through the converter; live raster/DEM value under cursor and user-chosen alternate CRS remain open.",
-   "app": "Map app",
-   "gap": "live raster/DEM value under cursor, alternate CRS beyond UTM"
-  },
-  {
-   "id": "A-073",
-   "status": "partial",
-   "tool": "Map custom XYZ basemap",
-   "gaps": [
-    "MBTiles/PMTiles archives",
-    "vector tile styles"
-   ],
-   "evidence": "v1.0.0 build ledger: operator-supplied XYZ basemaps shipped with CSP updated for tile hosts in next.config.ts; MBTiles/PMTiles archives and vector tile styles remain open.",
-   "app": "Map app",
-   "gap": "MBTiles/PMTiles archives and vector tile styles"
-  },
-  {
-   "id": "D-008",
-   "status": "live",
-   "tool": "Layout: scale bar and scale text",
-   "gaps": [
-    "representative fraction assumes 96 dpi CSS sheet"
-   ],
-   "evidence": "Representative fraction and scale bar computed from real bbox ground width with verified known answers (verify-layout 113/113: RF at equator zoom 0 exact, 1000 m over 500 mm = 1:2000).",
-   "app": "Map app",
-   "gap": "representative fraction assumes 96 dpi CSS sheet"
-  },
-  {
-   "id": "D-010",
-   "status": "partial",
-   "tool": "Map graticule",
-   "gaps": [
-    "projected coordinate grids",
-    "frame ticks",
-    "label format beyond DD and DMS"
-   ],
-   "evidence": "v1.0.0 build ledger: graticule with DD and DMS labels shipped; projected coordinate grids, frame ticks and further label formats remain open.",
-   "app": "Map app",
-   "gap": "projected coordinate grids, frame ticks, label formats beyond DD and DMS"
-  },
-  {
-   "id": "P-049",
-   "status": "partial",
-   "tool": "Place app geocode result signals",
-   "gaps": [
-    "composite confidence scoring",
-    "spatial implausibility engine",
-    "batch reports"
-   ],
-   "evidence": "v1.0.0 build ledger: Nominatim search results expose class, type and importance as basic confidence hints; composite scoring, spatial implausibility and batch reports remain open.",
-   "app": "Place app",
-   "gap": "composite confidence scoring, spatial implausibility engine, batch reports"
-  },
-  {
-   "id": "Q-026",
-   "status": "partial",
-   "tool": "Data app guided import with preview and validation",
-   "gaps": [
-    "guided import wizard UI (preview-before-commit flow)"
-   ],
-   "evidence": "v1.1.0 to v1.2.0 ledgers: GeoJSON, CSV/WKT, shapefile, KML, KMZ, GeoPackage, GML, DXF and GeoTIFF/COG drivers shipped with real fixtures and server-side validation; the guided import wizard UI (preview-before-commit flow) remains open.",
-   "app": "Data app",
-   "gap": "guided import wizard UI (preview-before-commit flow)"
-  },
-  {
-   "id": "W-031",
-   "status": "partial",
-   "tool": "Converter + measure",
-   "gaps": [
-    "USNG and national grid reference systems (MGRS shipped v1.1.0)",
-    "batch conversion",
-    "datum transformation parameters"
-   ],
-   "evidence": "converter DD/DMS/MGRS (v1.1.0) plus Console dms2dd/mgrs/mgrsfwd/dist/area/crs commands verified against independent math (verify-console 39/39: MGRS 42R TN 98038 51004 -> 67.00110418, 24.86069641, 0.581 m from documented reference; dms2dd S 24 51 00 E 67 00 30 exact).",
-   "app": "Converter app",
-   "gap": "USNG and national grids, batch conversion, datum transformation parameters"
-  },
-  {
-   "id": "D-001",
-   "status": "live",
-   "tool": "Layout studio + print sheet composer",
-   "gaps": [
-    "region presets are fixed percent tilings",
-    "no free-drag items or plotter page sizes"
-   ],
-   "note": "A4 portrait sheet from live map state: title block, map snapshot, north arrow, computed scale bar, center coordinates in DD, DMS and MGRS, layer, sketch and notes tables; printed through the browser print pipeline",
-   "evidence": "Layout composer upgraded: template picker with live composition preview, title block editor, legend builder, multi-page continuation, Copy layout JSON, html2canvas-pro capture preserved; map-app call site unchanged (verify-layout 113/113).",
-   "app": "Map app print action",
-   "gap": "region presets are fixed percent tilings; no free-drag items or plotter page sizes"
-  },
-  {
-   "id": "A-014",
-   "status": "partial",
-   "tool": "Raster ingest and display (GeoTIFF, COG)",
-   "gaps": [
-    "stretch modes beyond per band min/max (percentage, standard deviation)",
-    "palette and multi-band combination UI",
-    "reprojection of non WGS84 rasters",
-    "IMG and NetCDF formats",
-    "overview and pyramid management"
-   ],
-   "note": "GeoTIFF/COG drivers parse real files (geotiff.js): width, height, bands, bits, nodata, tiling, EPSG geokeys, bbox and per band stats; RGBA preview PNG with nodata transparency renders on the map via image overlay plus a WGS84 footprint polygon; non WGS84 CRS stored honestly without reprojection",
-   "evidence": "v1.2.0 ledger: GeoTIFF/COG raster ingest shipped with geotiff.js parsing of dims, bands, bits, nodata, tiling and EPSG geokeys, per band stats matching gdalinfo, nodata-transparent RGBA preview via pngjs as a Leaflet image overlay plus WGS84 footprint polygon, real GDAL fixtures, verify-drivers3 25/25, browser verified at 1440 and 390 px.",
-   "app": "Data app + Map",
-   "gap": "stretch modes beyond min/max, palette and multi-band UI, reprojection, IMG/NetCDF, overviews"
-  },
-  {
-   "id": "T-021",
-   "status": "live",
-   "tool": "Export app: 8-format unified export engine",
-   "gaps": [
-    "no third-party driver plugin registry"
-   ],
-   "evidence": "Export suite shipped: GeoJSON (RFC 7946 winding fix), KML, KMZ, CSV, GPX, WKT, shapefile zip, SVG via POST /api/geoos/export; verify-exporters.mjs 143/143 including KML round trip through togeojson and shpjs independent parse of the in-house shapefile zip.",
-   "app": "Export app",
-   "gap": "no third-party driver plugin registry"
-  },
-  {
-   "id": "T-024",
-   "status": "live",
-   "tool": "Export app: shapefile (.shp .shx .dbf .prj) writer",
-   "gaps": [
-    "Z/M shape types not written",
-    "2D only"
-   ],
-   "evidence": "In-house ESRI shapefile writer (100-byte header, BE record headers, types 1/8/3/5, dBASE III fields with turf-computed AREA_M2/LENGTH_M, WGS84 .prj); shpjs parses the produced zip back with matching feature counts and ring starts (verify-exporters 143/143).",
-   "app": "Export app",
-   "gap": "Z/M shape types not written; 2D only"
-  },
-  {
-   "id": "T-025",
-   "status": "live",
-   "tool": "Export app: KML/KMZ export with ExtendedData",
-   "gaps": [
-    "styles fixed per geometry kind, not per-feature symbology"
-   ],
-   "evidence": "KML 2.2 serializer with holes (innerBoundaryIs), MultiGeometry wrappers, ExtendedData from properties; KMZ real ZIP (STORE + CRC-32 table) validated byte-level and round-tripped through togeojson (verify-exporters 143/143).",
-   "app": "Export app",
-   "gap": "styles fixed per geometry kind, not per-feature symbology"
-  },
-  {
-   "id": "G-011",
-   "status": "live",
-   "tool": "3D app: terrain vertical exaggeration control",
-   "gaps": [
-    "scene-wide exaggeration only",
-    "export watermark is a caption bar"
-   ],
-   "evidence": "3D terrain viewer shipped on @react-three/fiber: exaggeration slider 1-10, hypsometric vertex colors, OrbitControls, screenshot PNG with xN caption; verify-terrain3d.mjs 31/31 with metersPerLon cross-checked to 111320*cos(latMid).",
-   "app": "3D app",
-   "gap": "scene-wide exaggeration only; export watermark is a caption bar"
-  },
-  {
-   "id": "E-021",
-   "status": "partial",
-   "tool": "Raster Lab: NDVI spectral index",
-   "gaps": [
-    "only NDVI direct; other indices reachable via band math",
-    "no sensor-aware mapping tables with citations"
-   ],
-   "evidence": "NDVI (nir-red)/(nir+red) with 1-based band overrides, nodata passthrough and stats verified cell-exact on a generated 4-band fixture (verify-raster-lab 51/51, mean 0.303364 matched).",
-   "app": "Raster Lab",
-   "gap": "only NDVI direct; other indices reachable via band math; no sensor-aware mapping tables with citations"
-  },
-  {
-   "id": "E-025",
-   "status": "partial",
-   "tool": "Raster Lab: multiband display builder",
-   "gaps": [
-    "no gamma or dithering",
-    "no saved display profiles",
-    "no std-dev stretch variant"
-   ],
-   "evidence": "Truecolor composite from rgbBands with per-band minmax, four stretch engines (none/minmax/percentile 2% clip/equalize 256-bin CDF) and 64-bin histogram verified on real fixtures (verify-raster-lab 51/51).",
-   "app": "Raster Lab",
-   "gap": "no gamma or dithering; no saved display profiles; no std-dev stretch variant"
-  },
-  {
-   "id": "K-003",
-   "status": "partial",
-   "tool": "Raster Lab: single-scene NDVI + Ag app canopy cover fraction on 4-band rasters",
-   "gaps": [
-    "no multi-date time series",
-    "no cloud masking or smoothing",
-    "no per-field statistics rollup"
-   ],
-   "evidence": "Raster Lab NDVI plus the Ag app 4-band canopy cover fraction and valid-count audit (agri harness); time series still open",
-   "app": "Raster Lab + Agriculture app",
-   "gap": "no multi-date time series"
-  },
-  {
-   "id": "H-003",
-   "status": "partial",
-   "tool": "Raster Lab: hillshade ingredient for lineament work",
-   "gaps": [
-    "no curvature or directional filters",
-    "no suggestion overlay editor"
-   ],
-   "evidence": "Lambertian hillshade with Horn 3x3 gradient, arbitrary azimuth/altitude, edge replication and nodata masking (verify-raster-lab 51/51: 315/45 vs 135 differ).",
-   "app": "Raster Lab",
-   "gap": "no curvature or directional filters; no suggestion overlay editor"
-  },
-  {
-   "id": "H-029",
-   "status": "partial",
-   "tool": "Raster Lab: geophysical raster overlay inputs",
-   "gaps": [
-    "no pseudocolor legends",
-    "no units/acquisition metadata forms"
-   ],
-   "evidence": "Per-band stats, hillshade blending input and honest georeferencing notes (crsNote) on bare GeoTIFF grids (verify-raster-lab 51/51).",
-   "app": "Raster Lab",
-   "gap": "no pseudocolor legends; no units/acquisition metadata forms"
-  },
-  {
-   "id": "G-001",
-   "status": "partial",
-   "tool": "3D app: local GeoTIFF terrain viewport",
-   "gaps": [
-    "no WGS84 ellipsoid globe or Cesium",
-    "no imagery basemaps",
-    "single-file 8 MB uploads"
-   ],
-   "evidence": "Interactive 3D terrain viewport with orbit navigation and hypsometric colors (verify-terrain3d 31/31); not a global 3D entry surface.",
-   "app": "3D app",
-   "gap": "no WGS84 ellipsoid globe or Cesium; no imagery basemaps; single-file 8 MB uploads"
-  },
-  {
-   "id": "G-008",
-   "status": "partial",
-   "tool": "3D app: DEM-driven surface",
-   "gaps": [
-    "no draping of independent imagery rasters",
-    "no vector clamp modes"
-   ],
-   "evidence": "The DEM band drives the 3D surface itself with vertex colors (verify-terrain3d 31/31); independent imagery draping not built.",
-   "app": "3D app",
-   "gap": "no draping of independent imagery rasters; no vector clamp modes"
-  },
-  {
-   "id": "D-050",
-   "status": "partial",
-   "tool": "Export app: SVG vector export",
-   "gaps": [
-    "no PDF output",
-    "flat single-canvas SVG, no print layer groups"
-   ],
-   "evidence": "In-house Web Mercator SVG export with per-kind colors and evenodd hole fills, viewBox from bbox (verify-exporters 143/143).",
-   "app": "Export app",
-   "gap": "no PDF output; flat single-canvas SVG, no print layer groups"
-  },
-  {
-   "id": "L-055",
-   "status": "partial",
-   "tool": "Export app: multi-format handover export",
-   "gaps": [
-    "no curated handover bundle with manifest/metadata files"
-   ],
-   "evidence": "Any dataset exports to 8 formats end to end (verify-exporters 143/143); curated handover bundle not built.",
-   "app": "Export app",
-   "gap": "no curated handover bundle with manifest/metadata files"
-  },
-  {
-   "id": "L-043",
-   "status": "partial",
-   "tool": "Workflows: road buffer ROW band",
-   "gaps": [
-    "centroid classification, not polygon clipping",
-    "no variable station-width ROW tables"
-   ],
-   "evidence": "L-road-buffer-impact workflow: turf buffer of road lines by N m with parcel centroid classification and area sums verified exact vs independent turf computation (verify-workflows 70/70: affectedAreaM2 179,485.5 exact).",
-   "app": "Workflows",
-   "gap": "centroid classification, not polygon clipping; no variable station-width ROW tables"
-  },
-  {
-   "id": "L-045",
-   "status": "partial",
-   "tool": "Workflows: property impact screening",
-   "gaps": [
-    "no acquired-vs-required tracking",
-    "classification approximated by centroid"
-   ],
-   "evidence": "Same verified road-buffer workflow reports affectedCount/pctAffected for acquisition screening (verify-workflows 70/70, pctAffected 66.6681%).",
-   "app": "Workflows",
-   "gap": "no acquired-vs-required tracking; classification approximated by centroid"
-  },
-  {
-   "id": "M-009",
-   "status": "partial",
-   "tool": "Workflows: density proxy audit",
-   "gaps": [
-    "feature-count density proxy only",
-    "no dasymetric weighting or population counts"
-   ],
-   "evidence": "M-density-proxy-audit workflow: points-in-poly census, audit area, density per km2 and convex hull area verified exact (verify-workflows 70/70: densityPerKm2 8.9173, hull 27,972,743.37 m2).",
-   "app": "Workflows",
-   "gap": "feature-count density proxy only; no dasymetric weighting or population counts"
-  },
-  {
-   "id": "M-010",
-   "status": "partial",
-   "tool": "Workflows: density audit QC",
-   "gaps": [
-    "no dasymetric refinement QC"
-   ],
-   "evidence": "Same workflow surfaces step notes and hull fallback diagnostics (turf convex RBush interop measured broken in Next server bundle; monotone-chain fallback records the verbatim error).",
-   "app": "Workflows",
-   "gap": "no dasymetric refinement QC"
-  },
-  {
-   "id": "V-007",
-   "status": "partial",
-   "tool": "Workflows: hazard exposure census + Geohaz app buffer and earthquake exposure lists",
-   "gaps": [
-    "no exposure schema editor",
-    "no loss estimation"
-   ],
-   "evidence": "census plus asset exposure counts with per-asset distances from the trace buffer and earthquake tools (geohaz harness)",
-   "app": "Workflows + Geohaz app",
-   "gap": "no loss estimation"
-  },
-  {
-   "id": "V-019",
-   "status": "partial",
-   "tool": "Workflows: hazard zone activation input",
-   "gaps": [
-    "no zone versioning",
-    "no address crosswalks"
-   ],
-   "evidence": "Same verified workflow classifies assets inside/outside buffered hazard zones (verify-workflows 70/70: inside 4/4 exact).",
-   "app": "Workflows",
-   "gap": "no zone versioning; no address crosswalks"
-  },
-  {
-   "id": "O-011",
-   "status": "partial",
-   "tool": "Workflows: field visit dispatch",
-   "gaps": [
-    "greedy single-route ordering, not crew assignment"
-   ],
-   "evidence": "O-field-visit-route workflow: greedy nearest-neighbor ordering from a start with per-leg lengths verified exact (verify-workflows 70/70: total 5654.65 m).",
-   "app": "Workflows",
-   "gap": "greedy single-route ordering, not crew assignment"
-  },
-  {
-   "id": "O-034",
-   "status": "partial",
-   "tool": "Workflows: straight-line route guidance",
-   "gaps": [
-    "no road-network routing or live navigation"
-   ],
-   "evidence": "Same workflow produces ordered visit legs with bearings (verify-workflows 70/70: legs 551.3/834.6/687.0/1215.7/900.9/1465.2 m).",
-   "app": "Workflows",
-   "gap": "no road-network routing or live navigation"
-  },
-  {
-   "id": "K-001",
-   "status": "partial",
-   "tool": "Workflows: parcel area ledger + Ag app parcel geometry audit",
-   "gaps": [
-    "no farm hierarchy or cropping history",
-    "no tenant or ownership links"
-   ],
-   "evidence": "static geometry ledger plus the new geodesic area/perimeter, closure-gap and ring-winding audit (agri harness); Workflows acreage flows unchanged",
-   "app": "Workflows + Agriculture app",
-   "gap": "no farm hierarchy or cropping history"
-  },
-  {
-   "id": "K-043",
-   "status": "partial",
-   "tool": "Workflows: acreage ledger packages",
-   "gaps": [
-    "no claim package assembly"
-   ],
-   "evidence": "Same verified ledger provides per-parcel areas suitable for acreage documentation (verify-workflows 70/70).",
-   "app": "Workflows",
-   "gap": "no claim package assembly"
-  },
-  {
-   "id": "T-001",
-   "status": "partial",
-   "tool": "Reports: section-toggled report canvas",
-   "gaps": [
-    "fixed section order",
-    "no drag-drop page grid or undo-redo"
-   ],
-   "evidence": "Reports section canvas (Wave 1) plus Layout studio preset composition with live preview (verify-layout 113/113).",
-   "app": "Reports",
-   "gap": "fixed section order; no drag-drop page grid or undo-redo"
-  },
-  {
-   "id": "T-003",
-   "status": "partial",
-   "tool": "Reports: dynamic attribute inventory tables",
-   "gaps": [
-    "no sort/filter expressions or footer statistics"
-   ],
-   "evidence": "Dataset inventory tables bind to live DB rows with server-recomputed counts shown against stored counts with a match flag (verify-reports 56/56: tuples 3/3/0/0 and 4/0/2/2 identical).",
-   "app": "Reports",
-   "gap": "no sort/filter expressions or footer statistics"
-  },
-  {
-   "id": "T-014",
-   "status": "live",
-   "tool": "Layout + Reports: headers, footers, page numbering",
-   "gaps": [
-    "fixed two-page model; overflow beyond 40 rows reported honestly"
-   ],
-   "evidence": "Multi-page print with Page 1 of 2 / Page 2 of 2 footers and continuation tables (verify-layout 113/113: 50 rows -> 6+40+4 overflow plan).",
-   "app": "Reports",
-   "gap": "fixed two-page model; overflow beyond 40 rows reported honestly"
-  },
-  {
-   "id": "T-039",
-   "status": "partial",
-   "tool": "Reports: report definitions with timestamps",
-   "gaps": [
-    "no version history or diff view"
-   ],
-   "evidence": "Definitions persist under geoos-report:<id> SystemSetting keys and reload identically (verify-reports 56/56: byte-identical fetch-back).",
-   "app": "Reports",
-   "gap": "no version history or diff view"
-  },
-  {
-   "id": "T-044",
-   "status": "partial",
-   "tool": "Reports: lineage-aware composition",
-   "gaps": [
-    "ships as one HTML/JSON doc, no packaged manifest"
-   ],
-   "evidence": "Composed doc carries per-dataset lineage (stored vs recomputed counts, verbatim warnings) (verify-reports 56/56).",
-   "app": "Reports",
-   "gap": "ships as one HTML/JSON doc, no packaged manifest"
-  },
-  {
-   "id": "D-006",
-   "status": "partial",
-   "tool": "Reports: data-bound layout elements",
-   "gaps": [
-    "no expression tokens or per-page dynamic text"
-   ],
-   "evidence": "Reports data-bound tables (Wave 1) plus Layout title block bound to project name, today date, computed CRS and scale text (verify-layout 113/113).",
-   "app": "Reports",
-   "gap": "no expression tokens or per-page dynamic text"
-  },
-  {
-   "id": "E-035",
-   "status": "live",
-   "tool": "Raster Lab: bi-temporal change detection",
-   "gaps": [
-    "differencing only; no change vector analysis or training-based thresholds"
-   ],
-   "evidence": "NDVI change and raw band difference shipped with alignment guard (bbox tolerance 0.001, verbatim misalignment naming both bboxes), threshold classification, classCounts verified exactly gain 2048 / loss 2048 on generated fixture pairs, diverging preview with legend (verify-raster-change 48/48 + regression verify-raster-lab 51/51).",
-   "app": "Raster Lab",
-   "gap": "differencing only; no change vector analysis or training-based thresholds"
-  },
-  {
-   "id": "D-007",
-   "status": "live",
-   "tool": "Print sheet + Layout studio: legend builder",
-   "gaps": [
-    "no patch shapes or multi-column flow"
-   ],
-   "evidence": "Legend derived from real layer/dataset kinds with color chips, feature counts and per-entry toggles (verify-layout 113/113: legend entries 3/2/1 matching dataset kinds).",
-   "app": "Layout",
-   "gap": "no patch shapes or multi-column flow"
-  },
-  {
-   "id": "W-019",
-   "status": "live",
-   "tool": "Intel app hotspot KDE and DBSCAN; Search app geocoding quality hint",
-   "gaps": [
-    "user-supplied incidents only, no call feed integration",
-    "no batch record geocoding",
-    "no match-rate statistics panel"
-   ],
-   "evidence": "Forward and reverse geocoding over Nominatim with importance score surfaced (verify-geocode 37/37: Karachi 24.8546842/67.0207055, reverse Brandenburg Gate resolved). Wave 5 upgrade: intel.ts kde + dbscan deliver Gaussian KDE with Silverman and Scott rules and leave-one-out likelihood comparison plus real DBSCAN with core and border classification, cluster stats and convex hull area, harness recomputes single-Gaussian densities and hand-built cluster labels exactly (verify-intel 110/110).",
-   "app": "Intel",
-   "gap": "user-supplied incidents only, no call feed integration; no batch geocoding"
-  },
-  {
-   "id": "W-033",
-   "status": "partial",
-   "tool": "Search app: place verification lookup",
-   "gaps": [
-    "no media register or provenance records"
-   ],
-   "evidence": "Live landmark/place lookup feeding map verification context with OSM attribution (verify-geocode 37/37).",
-   "app": "Search",
-   "gap": "no media register or provenance records"
-  },
-  {
-   "id": "M-018",
-   "status": "partial",
-   "tool": "Search app: municipal place cross-check",
-   "gaps": [
-    "no QA rules or change tracking"
-   ],
-   "evidence": "OSM address/place cross-check lookup with required attribution (verify-geocode 37/37).",
-   "app": "Search",
-   "gap": "no QA rules or change tracking"
-  },
-  {
-   "id": "A-021",
-   "status": "partial",
-   "tool": "Table app: per-feature property editor",
-   "gaps": [
-    "no expression engine or virtual fields",
-    "no bulk apply"
-   ],
-   "evidence": "Type-aware property editing with optimistic concurrency guard (409 on sizeBytes mismatch), verbatim nested-object rejection, counters recomputed on every write (verify-attr-table 46/46).",
-   "app": "Table",
-   "gap": "no expression engine or virtual fields; no bulk apply"
-  },
-  {
-   "id": "B-001",
-   "status": "partial",
-   "tool": "Console: bearing and distance",
-   "gaps": [
-    "forward solution only; no inverse COGO solve"
-   ],
-   "evidence": "dist command computes haversine distance and initial bearing with 16-point compass label (verify-console 39/39: Berlin-Paris 877,464.54 m, bearing 246.74 deg).",
-   "app": "Console",
-   "gap": "forward solution only; no inverse COGO solve"
-  },
-  {
-   "id": "K-028",
-   "status": "partial",
-   "tool": "Raster Lab: disturbance gain/loss primitive",
-   "gaps": [
-    "no dense time-series or attribution confidence"
-   ],
-   "evidence": "Bi-temporal NDVI gain/loss classification verified exactly on fixtures (verify-raster-change 48/48).",
-   "app": "Raster Lab",
-   "gap": "no dense time-series or attribution confidence"
-  },
-  {
-   "id": "D-003",
-   "status": "partial",
-   "tool": "Layout studio: template composition and round trip",
-   "gaps": [
-    "no persisted gallery store or thumbnail browser"
-   ],
-   "evidence": "Four paper templates and four presets compose live and round trip as layout JSON (verify-layout 113/113: deep-equal round trip).",
-   "app": "Layout",
-   "gap": "no persisted gallery store or thumbnail browser"
-  },
-  {
-   "id": "D-009",
-   "status": "partial",
-   "tool": "Layout: north arrow",
-   "gaps": [
-    "one fixed north arrow; no declination or style library"
-   ],
-   "evidence": "North arrow rendered on the print sheet (upgraded composer).",
-   "app": "Layout",
-   "gap": "one fixed north arrow; no declination or style library"
-  },
-  {
-   "id": "T-012",
-   "status": "partial",
-   "tool": "Layout: per-sheet legend and bound text",
-   "gaps": [
-    "not per-feature atlas pages"
-   ],
-   "evidence": "Legend and bound text are per-sheet with real counts and computed scale (verify-layout 113/113).",
-   "app": "Layout",
-   "gap": "not per-feature atlas pages"
-  },
-  {
-   "id": "U-042",
-   "status": "partial",
-   "tool": "Help app: human-readable API reference",
-   "gaps": [
-    "no machine-readable OpenAPI document",
-    "no API versioning or deprecation policy"
-   ],
-   "evidence": "30 documented methods over 19 paths with real curl examples; verifier hit every documented path with zero 404s (verify-help 79/79).",
-   "app": "Help",
-   "gap": "no machine-readable OpenAPI document; no API versioning or deprecation policy"
-  },
-  {
-   "id": "I-001",
-   "status": "live",
-   "tool": "Hydrology: DEM hydrologic conditioning (fill sinks)",
-   "gaps": [
-    "breach variant not implemented",
-    "no preserve-depressions flag"
-   ],
-   "evidence": "Priority-flood sink filling with epsilon staircase on parsed DEMs; pit fixture raised exactly 9 cells with a 6.5 m spill (verify-hydro 106/106).",
-   "app": "Hydrology",
-   "gap": "breach variant not implemented; no preserve-depressions flag"
-  },
-  {
-   "id": "I-002",
-   "status": "live",
-   "tool": "Hydrology: D8 flow directions",
-   "gaps": [
-    "D-infinity and MFD methods not offered"
-   ],
-   "evidence": "Steepest-descent D8 with documented tie rules, flat routing and terminal census; valley fixture directions asserted cell-exact (verify-hydro 106/106).",
-   "app": "Hydrology",
-   "gap": "D-infinity and MFD methods not offered"
-  },
-  {
-   "id": "I-003",
-   "status": "live",
-   "tool": "Hydrology: flow accumulation",
-   "gaps": [
-    "full accumulation raster not downloadable (summary + preview only)",
-    "no area-weighted variant"
-   ],
-   "evidence": "Descending-elevation accumulation; outlet accumulation 2928 exactly on the analytic valley fixture (verify-hydro 106/106).",
-   "app": "Hydrology",
-   "gap": "full accumulation raster not downloadable (summary + preview only); no area-weighted variant"
-  },
-  {
-   "id": "I-005",
-   "status": "live",
-   "tool": "Hydrology: drainage network extraction",
-   "gaps": [
-    "no vector export of the network as GeoJSON lines",
-    "cell-count threshold only"
-   ],
-   "evidence": "extractStreams with length along flow verified 4399.999999999841 m vs analytic 4400 m (rel err 3.6e-14) and a streams-over-DEM preview PNG (verify-hydro 106/106).",
-   "app": "Hydrology",
-   "gap": "no vector export of the network as GeoJSON lines; cell-count threshold only"
-  },
-  {
-   "id": "I-006",
-   "status": "live",
-   "tool": "Hydrology: Strahler stream ordering",
-   "gaps": [
-    "per-cell ordering, not per-branch segments"
-   ],
-   "evidence": "Per-cell Strahler order with per-order counts (verify-hydro 106/106).",
-   "app": "Hydrology",
-   "gap": "per-cell ordering, not per-branch segments"
-  },
-  {
-   "id": "I-007",
-   "status": "live",
-   "tool": "Hydrology: watershed delineation",
-   "gaps": [
-    "one outlet per call",
-    "no pour-point snapping"
-   ],
-   "evidence": "Reverse-flow upstream area with exact cell counts and rectilinear RFC 7946 boundary; areas 29280000.000000045 m2 vs exact 29280000 (verify-hydro 106/106).",
-   "app": "Hydrology",
-   "gap": "one outlet per call; no pour-point snapping"
-  },
-  {
-   "id": "I-010",
-   "status": "partial",
-   "tool": "Hydrology: drainage density inputs",
-   "gaps": [
-    "no drainage-density metric exposed",
-    "no per-subbasin breakdown"
-   ],
-   "evidence": "Stream length and catchment area both computed and verified; the division is left to the caller (verify-hydro 106/106).",
-   "app": "Hydrology",
-   "gap": "no drainage-density metric exposed; no per-subbasin breakdown"
-  },
-  {
-   "id": "N-021",
-   "status": "partial",
-   "tool": "Marine: sea surface temperature readouts",
-   "gaps": [
-    "no map-registered SST imagery or animation frames"
-   ],
-   "evidence": "Live grid SST with 3-day hourly mean over 72 samples (Gwadar mean 25.6569 C verified) and div sparkline (verify-marine 52/52).",
-   "app": "Marine",
-   "gap": "no map-registered SST imagery or animation frames"
-  },
-  {
-   "id": "N-023",
-   "status": "partial",
-   "tool": "Marine: ocean current readouts",
-   "gaps": [
-    "no particle-advection renderer"
-   ],
-   "evidence": "Current velocity and direction with compass labels from the marine grid (Gwadar 0.4 km/h at 207 deg verified) (verify-marine 52/52).",
-   "app": "Marine",
-   "gap": "no particle-advection renderer"
-  },
-  {
-   "id": "Y-001",
-   "status": "partial",
-   "tool": "Network: transport graph construction",
-   "gaps": [
-    "no versioned snapshots or source conflation"
-   ],
-   "evidence": "Graph build from line features with junction merge tolerance, components and sizes verified on a 3x3 street grid (verify-network 62/62: 9 nodes, 12 edges, 1 component).",
-   "app": "Network",
-   "gap": "no versioned snapshots or source conflation"
-  },
-  {
-   "id": "Y-006",
-   "status": "live",
-   "tool": "Network: distance service areas",
-   "gaps": [
-    "no time isochrones",
-    "edge-based approximation, no polygon boundary output"
-   ],
-   "evidence": "Dijkstra reach over the edge graph with reachable stats and GeoJSON overlay verified exact vs analytic grid reach (verify-network 62/62: 250 m reaches all 1202.882 m).",
-   "app": "Network",
-   "gap": "no time isochrones; edge-based approximation, no polygon boundary output"
-  },
-  {
-   "id": "Y-021",
-   "status": "live",
-   "tool": "Network: linear referencing",
-   "gaps": [
-    "no asset attribute event editing against measures"
-   ],
-   "evidence": "Chainage stations, point-at-measure with bearing and snap-to-route with station capture verified exact (verify-network 62/62: pointAt 150 m offset 0.0000 m from analytic).",
-   "app": "Network",
-   "gap": "no asset attribute event editing against measures"
-  },
-  {
-   "id": "Y-022",
-   "status": "partial",
-   "tool": "Network: interval segmentation primitive",
-   "gaps": [
-    "no condition data model or ratings"
-   ],
-   "evidence": "Chainage interval segmentation (verify-network 62/62: 33 stations on the grid).",
-   "app": "Network",
-   "gap": "no condition data model or ratings"
-  },
-  {
-   "id": "Y-030",
-   "status": "partial",
-   "tool": "Network: disruption stress analysis inputs",
-   "gaps": [
-    "no scenario simulation or rerouting"
-   ],
-   "evidence": "Cut-node and component analysis with brute-force articulation detection (verify-network 62/62: pendant line yields exactly 1 cut node).",
-   "app": "Network",
-   "gap": "no scenario simulation or rerouting"
-  },
-  {
-   "id": "Z-003",
-   "status": "partial",
-   "tool": "Network: connectivity tracing",
-   "gaps": [
-    "no directed or switch-aware tracing"
-   ],
-   "evidence": "Component tracing plus critical-node detection on line datasets (verify-network 62/62).",
-   "app": "Network",
-   "gap": "no directed or switch-aware tracing"
-  },
-  {
-   "id": "Z-011",
-   "status": "partial",
-   "tool": "Network: pipe network connectivity + Energy app Voronoi catchment zones",
-   "gaps": [
-    "no hydraulics or pressure solvers",
-    "no directed or switch-aware tracing"
-   ],
-   "evidence": "connectivity tracing plus deterministic Voronoi catchment partition on real point sets with degenerate-case handling (energy harness)",
-   "app": "Network + Energy app",
-   "gap": "no hydraulics or pressure solvers"
-  },
-  {
-   "id": "Z-012",
-   "status": "partial",
-   "tool": "Network: network mapping and lengths",
-   "gaps": [
-    "no hydraulics or facilities schema"
-   ],
-   "evidence": "Network build with measured lengths over imported line datasets (verify-network 62/62: total length 1202.882 m exact).",
-   "app": "Network",
-   "gap": "no hydraulics or facilities schema"
-  },
-  {
-   "id": "X-016",
-   "status": "live",
-   "tool": "Cadastre: parcel fabric conformance audit",
-   "gaps": [
-    "tolerances fixed, not per-fabric policy"
-   ],
-   "evidence": "Register with area/perimeter/validity/holes/vertex counts plus exact duplicate detection; 5 designed parcels at 10000.00 m2 verified rel err 0.000% (verify-cadastre 60/60).",
-   "app": "Cadastre",
-   "gap": "tolerances fixed, not per-fabric policy"
-  },
-  {
-   "id": "X-001",
-   "status": "partial",
-   "tool": "Cadastre: fabric analysis (read-only)",
-   "gaps": [
-    "no shared-boundary editing or COGO entry"
-   ],
-   "evidence": "Read-only analysis over imported polygon fabrics with adjacency and conformance facts (verify-cadastre 60/60).",
-   "app": "Cadastre",
-   "gap": "no shared-boundary editing or COGO entry"
-  },
-  {
-   "id": "X-013",
-   "status": "partial",
-   "tool": "Cadastre: subdivision review facts",
-   "gaps": [
-    "no subdivision rules (lot size, frontage)"
-   ],
-   "evidence": "Area/adjacency/gap/overlap facts for review (verify-cadastre 60/60).",
-   "app": "Cadastre",
-   "gap": "no subdivision rules (lot size, frontage)"
-  },
-  {
-   "id": "X-021",
-   "status": "partial",
-   "tool": "Cadastre: overlap suspect review",
-   "gaps": [
-    "centroid approximation, no polygon clipping",
-    "no map overlay of overlap geometry"
-   ],
-   "evidence": "Exact duplicate detection plus bbox+centroid suspect pairs honestly labeled (verify-cadastre 60/60).",
-   "app": "Cadastre",
-   "gap": "centroid approximation, no polygon clipping; no map overlay of overlap geometry"
-  },
-  {
-   "id": "X-019",
-   "status": "partial",
-   "tool": "Cadastre: parcel inquiry lookup",
-   "gaps": [
-    "no public-facing viewer or disclosure controls"
-   ],
-   "evidence": "Id-substring lookup over the register (verify-cadastre 60/60: FARM finds FARM-77).",
-   "app": "Cadastre",
-   "gap": "no public-facing viewer or disclosure controls"
-  },
-  {
-   "id": "R-021",
-   "status": "live",
-   "tool": "Stats: correlation significance machinery, now with the Research app permutation engine and spatial weights",
-   "gaps": [
-    "no LISA local indicators"
-   ],
-   "evidence": "the named gap (no permutation engine or spatial weights) is closed by the Research app Moran implementation: seeded permutations, knn and distance-band row-standardized weights",
-   "app": "Stats + Research app",
-   "gap": "no LISA local indicators"
-  },
-  {
-   "id": "R-041",
-   "status": "partial",
-   "tool": "Stats: attribute descriptive engine",
-   "gaps": [
-    "no polygon-over-raster zonal extraction"
-   ],
-   "evidence": "Population/sample stddev, percentiles (R type 7), skewness/kurtosis with independence-verified exactness (verify-stats 150/150: mean 50.5, stddev to 1e-9).",
-   "app": "Stats",
-   "gap": "no polygon-over-raster zonal extraction"
-  },
-  {
-   "id": "R-019",
-   "status": "partial",
-   "tool": "Stats: linked distribution graphics",
-   "gaps": [
-    "no box/violin/ECDF or brush-to-map link"
-   ],
-   "evidence": "Exact-edge histograms with Freedman-Diaconis default (verify-stats 150/150: 5 bins matched independent recomputation).",
-   "app": "Stats",
-   "gap": "no box/violin/ECDF or brush-to-map link"
-  },
-  {
-   "id": "U-022",
-   "status": "live",
-   "tool": "API Playground: live endpoint console",
-   "gaps": [
-    "terminal UI remains the Console app"
-   ],
-   "evidence": "38 endpoint methods over 22 paths live-testable with generated param forms, curl preview, latency and history; verifier walked all endpoints 31x200 + 5x201, zero 404s (verify-playground 358/358).",
-   "app": "API Playground",
-   "gap": "terminal UI remains the Console app"
-  },
-  {
-   "id": "U-045",
-   "status": "partial",
-   "tool": "API Playground: in-app developer sandbox",
-   "gaps": [
-    "not an isolated per-developer environment"
-   ],
-   "evidence": "In-app live sandbox with history, replay and curl export against the real server (verify-playground 358/358).",
-   "app": "API Playground",
-   "gap": "not an isolated per-developer environment"
-  },
-  {
-   "id": "S-038",
-   "status": "partial",
-   "tool": "API Playground: per-request latency capture",
-   "gaps": [
-    "no aggregate SLO views or alerting"
-   ],
-   "evidence": "Per-request latency and status captured in request history (verify-playground 358/358).",
-   "app": "API Playground",
-   "gap": "no aggregate SLO views or alerting"
-  },
-  {
-   "id": "K-018",
-   "status": "live",
-   "tool": "Ag app FAO-56 crop water use (ETc = Kc x ET0 from Open-Meteo archive)",
-   "gaps": [
-    "no irrigation scheduling optimizer",
-    "no soil moisture probe integration"
-   ],
-   "evidence": "verify-agri 48/48: ETc totals and per-day rows equal Kc x ET0 against the real archive API on Ames and Fairbanks windows",
-   "app": "Agriculture app",
-   "gap": "irrigation scheduling optimizer"
-  },
-  {
-   "id": "K-006",
-   "status": "partial",
-   "tool": "Ag app growing degree days and frost dates on a real archive window",
-   "gaps": [
-    "crop-specific phenology stage models",
-    "satellite greening curve fusion"
-   ],
-   "evidence": "GDD totals, per-year sums and first/last GDD dates match independent recomputes on real 2022-2024 Ames data",
-   "app": "Agriculture app",
-   "gap": "crop-specific phenology stage models"
-  },
-  {
-   "id": "K-002",
-   "status": "partial",
-   "tool": "Ag app heat-unit zoning from raster band statistics",
-   "gaps": [
-    "multi-layer clustering",
-    "k-means management zones",
-    "zone editor"
-   ],
-   "evidence": "zoning pixel counts, spherical areas and band statistics exact on the agri fixture raster",
-   "app": "Agriculture app",
-   "gap": "multi-layer clustering"
-  },
-  {
-   "id": "N-014",
-   "status": "partial",
-   "tool": "Coastal app coastal vulnerability index (elevation, wave exposure, tidal range ranks + class labels)",
-   "gaps": [
-    "geomorphology and shoreline change rate factors",
-    "map-registered rank layer rendering"
-   ],
-   "evidence": "CVI ranks and class labels computed on real elevation samples and Open-Meteo wave exposure; verify-coastal 50/50",
-   "app": "Coastal app",
-   "gap": "geomorphology factor"
-  },
-  {
-   "id": "N-018",
-   "status": "partial",
-   "tool": "Coastal app NOAA CO-OPS tide predictions with a US-station coverage honesty note",
-   "gaps": [
-    "harmonic constituent analysis",
-    "non-US station coverage"
-   ],
-   "evidence": "real CO-OPS predictions parsed with verbatim upstream error paths; non-US locations disclose the coverage limit instead of faking data",
-   "app": "Coastal app",
-   "gap": "harmonic constituent analysis"
-  },
-  {
-   "id": "N-013",
-   "status": "partial",
-   "tool": "Coastal app transect sampling, beach slope and shoreline sinuosity",
-   "gaps": [
-    "DSAS-style time-series change rates",
-    "shoreline position extraction from imagery"
-   ],
-   "evidence": "transect point sampling, slope math and coastline sinuosity verified against real fixtures",
-   "app": "Coastal app",
-   "gap": "DSAS-style change rates"
-  },
-  {
-   "id": "N-017",
-   "status": "partial",
-   "tool": "Coastal app beach transect slope from DEM or elevation samples",
-   "gaps": [
-    "survey file import formats",
-    "profile smoothing"
-   ],
-   "evidence": "slope computed from sampled elevations with honest null handling for missing DEM cells",
-   "app": "Coastal app",
-   "gap": "survey file import"
-  },
-  {
-   "id": "Z-016",
-   "status": "partial",
-   "tool": "Energy app solar position, air mass and clear-sky irradiance and daily insolation",
-   "gaps": [
-    "satellite-derived actual irradiance",
-    "weather-adjusted PV output",
-    "shading geometry"
-   ],
-   "evidence": "NOAA solar geometry equations with known-answer checks at Karachi equinox inside the energy harness bounds",
-   "app": "Energy app",
-   "gap": "satellite-derived actual irradiance"
-  },
-  {
-   "id": "Z-018",
-   "status": "partial",
-   "tool": "Energy app wind rose from real Open-Meteo hourly wind with calm and invalid-row accounting",
-   "gaps": [
-    "offshore-specific wind datasets",
-    "measure-correlate-predict"
-   ],
-   "evidence": "16-sector rose built from real hourly rows with typed invalid-row accounting and an honest cache flag",
-   "app": "Energy app",
-   "gap": "offshore wind datasets"
-  },
-  {
-   "id": "Z-014",
-   "status": "partial",
-   "tool": "Energy app demand proxy zones from polygon area and population weights",
-   "gaps": [
-    "metered consumption data",
-    "weather-driven load models"
-   ],
-   "evidence": "deterministic demand zones on real polygon attributes with typed validation errors",
-   "app": "Energy app",
-   "gap": "metered consumption data"
-  },
-  {
-   "id": "Z-019",
-   "status": "partial",
-   "tool": "Energy app terrain profile sampling along a line with max gradient flag",
-   "gaps": [
-    "sag and clearance math",
-    "LiDAR point profiles"
-   ],
-   "evidence": "profile sampling verified on the energy fixture; the USGS EPQS source is in a real upstream outage with the honest typed 502 path proven and the Open-Meteo elevation source verified live",
-   "app": "Energy app",
-   "gap": "sag and clearance math"
-  },
-  {
-   "id": "R-003",
-   "status": "live",
-   "tool": "Research app Global Moran's I with seeded permutation p-values and knn or distance-band weights",
-   "gaps": [
-    "LISA cluster map rendering",
-    "bivariate Moran"
-   ],
-   "evidence": "research harness: permutation z and pseudo p match the independent recomputation; analytic E[I] = -1/(n-1) asserted; note names the randomization assumption",
-   "app": "Research app",
-   "gap": "LISA cluster map rendering"
-  },
-  {
-   "id": "R-008",
-   "status": "partial",
-   "tool": "Research app Clark-Evans nearest-neighbor point pattern test with a Monte Carlo null",
-   "gaps": [
-    "Ripley K function",
-    "quadrat analysis"
-   ],
-   "evidence": "clustered and grid fixtures give Monte Carlo R and p as expected; hull and bbox study areas both supported",
-   "app": "Research app",
-   "gap": "Ripley K function"
-  },
-  {
-   "id": "R-022",
-   "status": "partial",
-   "tool": "Research app bootstrap confidence intervals for means and proportions (deterministic seeded)",
-   "gaps": [
-    "spatial block bootstrap",
-    "cross-validation framework"
-   ],
-   "evidence": "bootstrap fixtures reproduce interval bounds deterministically across runs",
-   "app": "Research app",
-   "gap": "spatial block bootstrap"
-  },
-  {
-   "id": "W-032",
-   "status": "partial",
-   "tool": "Research app line of sight with Earth curvature and refraction k",
-   "gaps": [
-    "full viewshed raster",
-    "illumination modeling"
-   ],
-   "evidence": "12 km flat fixture correctly curvature-blocked within 0.05 m of the analytic 2 - D^2/(8kR) closed form; short profile visible; ridge fixture blocked as expected",
-   "app": "Research app",
-   "gap": "full viewshed raster"
-  },
-  {
-   "id": "W-002",
-   "status": "partial",
-   "tool": "Research app keyed AOI change summary with a geometry fallback and honest upper bounds",
-   "gaps": [
-    "imagery pixel change detection",
-    "spectral index change"
-   ],
-   "evidence": "keyed diff 2 added / 1 removed / 1 changed / 3 unchanged exact on the AOI fixtures; geometry-fallback mode discloses upper bounds instead of pretending identity",
-   "app": "Research app",
-   "gap": "imagery pixel change detection"
-  },
-  {
-   "id": "H-004",
-   "status": "live",
-   "tool": "Geohaz app strike and dip solved from surveyed XYZ points (least squares plane)",
-   "gaps": [
-    "field device capture integration",
-    "attitude quality flags beyond RMS"
-   ],
-   "evidence": "analytic plane solution with collinear rejection, RMS residual and unit normal verified in the geohaz harness 82/82",
-   "app": "Geohaz app",
-   "gap": "field device capture integration"
-  },
-  {
-   "id": "H-006",
-   "status": "live",
-   "tool": "Geohaz app stereonet projection, density grid and Fisher structural statistics",
-   "gaps": [
-    "contour smoothing",
-    "plot export"
-   ],
-   "evidence": "equal-area and equal-angle poles, density counting and Fisher mean, K and RVD verified on clustered pole fixtures",
-   "app": "Geohaz app",
-   "gap": "contour smoothing"
-  },
-  {
-   "id": "H-002",
-   "status": "partial",
-   "tool": "Geohaz app fault trace buffer with asset exposure counting",
-   "gaps": [
-    "kinematic attribute capture",
-    "lineament extraction"
-   ],
-   "evidence": "spherical buffer exposure counts match the fault fixtures exactly",
-   "app": "Geohaz app",
-   "gap": "kinematic attributes"
-  },
-  {
-   "id": "V-002",
-   "status": "partial",
-   "tool": "Geohaz app live USGS earthquake exposure (magnitude classes, radius exposure, honest declared total)",
-   "gaps": [
-    "ShakeMap integration",
-    "ground motion or damage models"
-   ],
-   "evidence": "live USGS query cross-checked against the independent count endpoint for the route's own derived window; truncation reported honestly via the count endpoint fallback",
-   "app": "Geohaz app",
-   "gap": "ShakeMap integration"
-  },
-  {
-   "id": "V-003",
-   "status": "partial",
-   "tool": "Geohaz app slope-only landslide susceptibility prototype",
-   "gaps": [
-    "lithology, rainfall and curvature factors",
-    "calibration with frequency ratio or logistic regression"
-   ],
-   "evidence": "five contiguous slope classes with analytic boundary mapping and verbatim validation rejections; the prototype note ships in UI and API",
-   "app": "Geohaz app",
-   "gap": "lithology and rainfall factors"
-  },
-  {
-   "id": "V-018",
-   "status": "partial",
-   "tool": "Disaster app evacuation accessibility; Geohaz capacity-aware shelter assignment",
-   "gaps": [
-    "network-based routing",
-    "great-circle plus detour factor, not graph routing"
-   ],
-   "evidence": "the evacuation fixture partition is reproduced exactly (S1 400, S2 250, S3 180, S4 0, zero unassigned) with capacity overflow reported honestly Wave 5 upgrade: disaster.ts evacuationAccess adds nearest-shelter times with detour ratio, threshold underserved verdicts, road-capacity clearing hours and a greedy supply prepositioning plan explicitly labeled a heuristic (verify-disaster 84/84).",
-   "app": "Disaster",
-   "gap": "network-based routing"
-  },
-  {
-   "id": "V-004",
-   "status": "partial",
-   "tool": "Ag app Fosberg Fire Weather Index from real hourly wind, temperature and humidity",
-   "gaps": [
-    "fire behavior models",
-    "fuel layer integration"
-   ],
-   "evidence": "every fosberg value matches the retyped published formula across 168-hour real windows (Athens GA, Black Forest DE) with honest category bands",
-   "app": "Agriculture app",
-   "gap": "fire behavior models"
-  },
-  {
-   "id": "L-007",
-   "status": "live",
-   "tool": "Built Env app cut and fill volumes between two DEM grids with depth ranges and balance",
-   "gaps": [
-    "TIN-based volumes",
-    "mass haul diagram"
-   ],
-   "evidence": "uniform-raise closed form matched within 0.2 percent on the real 26x26 Karachi DEM fixture; mismatched-grid and non-numeric rejections verbatim",
-   "app": "Built Env app",
-   "gap": "TIN-based volumes"
-  },
-  {
-   "id": "L-001",
-   "status": "partial",
-   "tool": "Built Env app horizontal alignment geometry (chainage, bearings, curvature radii)",
-   "gaps": [
-    "vertical profile design",
-    "superelevation",
-    "assemblies and templates"
-   ],
-   "evidence": "chainage monotonic from 0, bearings and radii computed on real street fixtures with design-min-radius flagging",
-   "app": "Built Env app",
-   "gap": "vertical profile design"
-  },
-  {
-   "id": "M-028",
-   "status": "partial",
-   "tool": "Built Env app walkability prototype composite (intersection density, land-use mix, network density, dead-end ratio)",
-   "gaps": [
-    "calibrated weights",
-    "mode-specific networks"
-   ],
-   "evidence": "prototype flag and honest notes ship in UI and API; score banded 0-100 with per-component rows",
-   "app": "Built Env app",
-   "gap": "calibrated weights"
-  },
-  {
-   "id": "M-029",
-   "status": "partial",
-   "tool": "Built Env app street connectivity audit (intersections, dead ends, blocks, cyclomatic number)",
-   "gaps": [
-    "permeability metrics beyond blocks",
-    "directed network analysis"
-   ],
-   "evidence": "183 km Karachi fixture network: length matches the independent haversine recompute within 2 percent; density fields internally consistent",
-   "app": "Built Env app",
-   "gap": "directed network analysis"
-  },
-  {
-   "id": "M-045",
-   "status": "partial",
-   "tool": "Built Env app land-use mix Shannon entropy with class shares",
-   "gaps": [
-    "service-type classification",
-    "neighborhood partitioning"
-   ],
-   "evidence": "entropy matches the independent recompute exactly; class shares sum to 1",
-   "app": "Built Env app",
-   "gap": "service-type classification"
-  },
-  {
-   "id": "M-020",
-   "status": "partial",
-   "tool": "Built Env app 2D setback envelope check against parcel orientation and roads",
-   "gaps": [
-    "3D envelope and FAR",
-    "buildout capacity"
-   ],
-   "evidence": "61-parcel fixture: per-edge front/side/rear classes, buildable area and violations computed; negative rules rejected verbatim",
-   "app": "Built Env app",
-   "gap": "3D envelope and FAR"
-  },
-  {
-   "id": "F-001",
-   "status": "live",
-   "tool": "Drone app lawn-mower mission planner",
-   "gaps": [
-    "terrain-following altitude",
-    "double grid",
-    "corridor and orbit missions"
-   ],
-   "evidence": "Wave 5 drone.ts flight planner: GSD-from-altitude honesty with required-altitude solve, line spacing from side overlap, photo spacing from forward overlap, lines/waypoints/photos counts, distances and times, coverage verification with uncovered-area fraction, GSD override warnings (verify-drone 71/71).",
-   "app": "Drone",
-   "gap": "terrain following, double grid, corridor and orbit mission types"
-  },
-  {
-   "id": "F-006",
-   "status": "live",
-   "tool": "Drone app altitude and GSD calculator",
-   "gaps": [
-    "lens distortion model"
-   ],
-   "evidence": "Wave 5 drone.ts: GSD = sensorWidth_mm * altitude_m * 100 / (focal_mm * imageWidth_px) against inline harness recomputation, plus the inverse required-altitude solve when the requested GSD is not achievable at the capped altitude (verify-drone 71/71).",
-   "app": "Drone",
-   "gap": "no lens distortion or rolling-shutter correction"
-  },
-  {
-   "id": "F-008",
-   "status": "live",
-   "tool": "Drone app battery-aware mission budgeting",
-   "gaps": [
-    "no real flight-controller uplink",
-    "wind drift modeled as speed penalty only"
-   ],
-   "evidence": "Wave 5 drone.ts battery slicing: usable endurance with reserve margin, leg split with swap time, per-leg photo counts, infeasible-leg warnings, total wall time (verify-drone 71/71).",
-   "app": "Drone",
-   "gap": "no controller uplink; wind is a straight speed penalty"
-  },
-  {
-   "id": "F-018",
-   "status": "partial",
-   "tool": "Drone app GCP plan recommendations",
-   "evidence": "Wave 5 drone.ts ASPRS 2014 accuracy table (12.5/25/50/100 cm horizontal 95 percent), GCP count and spacing heuristics with the 200 GCP cap, accuracy budget separating GSD floor from control error (verify-drone 71/71).",
-   "app": "Drone",
-   "gap": "no persistent GCP database, no checkpoint residual analysis",
-   "gaps": [
-    "no persistent GCP database",
-    "no checkpoint residual analysis"
-   ]
-  },
-  {
-   "id": "J-014",
-   "status": "live",
-   "tool": "Environment app Gaussian plume dispersion",
-   "gaps": [
-    "steady-state only",
-    "no time-varying or CFD dispersion",
-    "single source"
-   ],
-   "evidence": "Wave 5 env.ts: Pasquill-Gifford classes A-F with Briggs rural and urban sigma curve sets, ground-level centerline concentrations 50 m to 5 km, Briggs buoyant plume rise, threshold contour distances, verifier recomputes sigma values from published coefficient tables (verify-env 167/167).",
-   "app": "Environment",
-   "gap": "steady-state Gaussian, single source, no CFD"
-  },
-  {
-   "id": "J-013",
-   "status": "partial",
-   "tool": "Environment app live air quality panel",
-   "evidence": "Wave 5 env.ts air action: real Open-Meteo Air Quality API (CAMS model) current plus 48 hourly values with US EPA AQI bands and EEA European AQI sub-index classification, nulls preserved verbatim (verify-env 167/167, live Karachi us_aqi=123).",
-   "app": "Environment",
-   "gap": "CAMS model fields, not satellite column retrievals; point locations only",
-   "gaps": [
-    "CAMS model fields, not satellite column retrievals",
-    "point locations only"
-   ]
-  },
-  {
-   "id": "J-015",
-   "status": "partial",
-   "tool": "Environment app water quality index calculator",
-   "evidence": "Wave 5 env.ts WQI action: sub-index rating curves for pH, DO saturation, BOD, nitrate, phosphate, turbidity plus the CCME F1/F2/F3 amplitude model, hand-checked against published rating tables (verify-env 167/167).",
-   "app": "Environment",
-   "gap": "manual readings only; no sampling program management or sensor ingestion",
-   "gaps": [
-    "manual readings only",
-    "no sampling program management or sensor ingestion"
-   ]
-  },
-  {
-   "id": "J-049",
-   "status": "partial",
-   "tool": "Environment app noise attenuation calculator",
-   "evidence": "Wave 5 env.ts noise action: ISO 9613-2 style octave-band attenuation with geometric spreading, air absorption by band, barrier classes, WHO 55/45 dB compliance verdicts (verify-env 167/167).",
-   "app": "Environment",
-   "gap": "point source propagation only, no gridded noise map",
-   "gaps": [
-    "point source propagation only",
-    "no gridded noise map"
-   ]
-  },
-  {
-   "id": "M-005",
-   "status": "live",
-   "tool": "Urban app zoning capacity calculator",
-   "gaps": [
-    "no ordinance database",
-    "no buildout phasing"
-   ],
-   "evidence": "Wave 5 urban.ts capacity: geodesic or planar parcel area, FAR and coverage-times-height constraints with the binding constraint named honestly (FAR, coverage, both or none), units, parking, open space; verifier proves the exact 100x60 m hand-worked parcel (verify-urban 91/91).",
-   "app": "Urban",
-   "gap": "zoning inputs are manual, no ordinance database"
-  },
-  {
-   "id": "M-026",
-   "status": "live",
-   "tool": "Urban app parcel subdivision",
-   "gaps": [
-    "no consolidation geometry",
-    "concave parcels use strip slicing only"
-   ],
-   "evidence": "Wave 5 urban.ts subdivide: bearing-based strip slicing with exact lot areas, frontage and depth checks against minimums, count or frontage or target-area driven modes, 100x100 m two-strip hand calc exact (verify-urban 91/91).",
-   "app": "Urban",
-   "gap": "no consolidation; concave parcels restricted"
-  },
-  {
-   "id": "M-012",
-   "status": "partial",
-   "tool": "Urban app transit catchment",
-   "evidence": "Wave 5 urban.ts catchment: walk-time bands with an editable network detour factor, band areas, parcel intersection via half-plane clipping with an honest concave fallback (verify-urban 91/91).",
-   "app": "Urban",
-   "gap": "circular-equivalent catchment, not true network isochrones",
-   "gaps": [
-    "circular-equivalent catchment, not true network isochrones"
-   ]
-  },
-  {
-   "id": "M-044",
-   "status": "partial",
-   "tool": "Urban app weighted overlay suitability",
-   "evidence": "Wave 5 urban.ts suitability: minmax, threshold and breakpoint scoring functions, weighted sum plus weighted-product sensitivity variant, weight-swap rank stability check (verify-urban 91/91).",
-   "app": "Urban",
-   "gap": "generic parcel scoring, not assembly-specific feasibility",
-   "gaps": [
-    "generic parcel scoring, not assembly-specific feasibility"
-   ]
-  },
-  {
-   "id": "P-020",
-   "status": "live",
-   "tool": "Geo AI app robust anomaly detection",
-   "gaps": [
-    "no streaming detection"
-   ],
-   "evidence": "Wave 5 geoai.ts anomaly: MAD z-scores (0.6745*|x-median|/MAD), IQR rule, per-attribute breakdown, multivariate Mahalanobis with regularized covariance and a robust cutoff, all recomputed inline by the harness (verify-geoai 162/162).",
-   "app": "Geo AI",
-   "gap": "batch detection only, no streaming"
-  },
-  {
-   "id": "P-021",
-   "status": "partial",
-   "tool": "Geo AI app attribute anomaly scoring",
-   "evidence": "Wave 5 geoai.ts anomaly action applied to pasted point attributes with per-point contribution table (verify-geoai 162/162).",
-   "app": "Geo AI",
-   "gap": "attribute anomalies, not time-series sensor streams",
-   "gaps": [
-    "attribute anomalies, not time-series sensor streams",
-    "batch only"
-   ]
-  },
-  {
-   "id": "V-009",
-   "status": "live",
-   "tool": "Disaster app flood loss estimation",
-   "gaps": [
-    "flood curves only",
-    "no aggregate portfolio modules"
-   ],
-   "evidence": "Wave 5 disaster.ts floodDamage: HAZUS-style 16-knot depth-damage curves for residential one-story, residential multi-story and commercial, per-building percent and dollar damage, content damage, occupancy aggregates, deterministic sensitivity band (verify-disaster 84/84).",
-   "app": "Disaster",
-   "gap": "flood depth-damage only; no quake or wind loss modules"
-  },
-  {
-   "id": "V-001",
-   "status": "partial",
-   "tool": "Disaster app bathtub inundation screening",
-   "evidence": "Wave 5 disaster.ts inundationScreening: queue-based flood fill connected to boundary or spill points, reported next to naive below-threshold marking, depth stats and affected inventory (verify-disaster 84/84).",
-   "app": "Disaster",
-   "gap": "screening only, no hydrodynamic routing",
-   "gaps": [
-    "screening only, no hydrodynamic routing",
-    "requires user DEM grid"
-   ]
-  },
-  {
-   "id": "V-005",
-   "status": "partial",
-   "tool": "Disaster app cyclone wind footprint",
-   "evidence": "Wave 5 disaster.ts cycloneWindField: Holland 1980 parametric gradient wind with forward-motion superposition, Saffir-Simpson wind radii and per-asset category exposure (verify-disaster 84/84).",
-   "app": "Disaster",
-   "gap": "steady-state symmetric vortex, no track history or surge",
-   "gaps": [
-    "steady-state symmetric vortex",
-    "no track history or surge overlay"
-   ]
-  },
-  {
-   "id": "V-023",
-   "status": "partial",
-   "tool": "Disaster app shelter capacity allocation",
-   "evidence": "Wave 5 disaster.ts evacuation prepositioning: shelter capacities and greedy ton-km allocation with unmet tons reported (verify-disaster 84/84).",
-   "app": "Disaster",
-   "gap": "allocation only, no persistent shelter registry",
-   "gaps": [
-    "allocation only, no persistent shelter registry"
-   ]
-  },
-  {
-   "id": "V-029",
-   "status": "partial",
-   "tool": "Disaster app readiness audit",
-   "evidence": "Wave 5 disaster.ts readinessAudit: 20 weighted checklist items across risk, resources, communications and drills, aggregate score, letter grade, critical gaps, explicit non-certification framing (verify-disaster 84/84).",
-   "app": "Disaster",
-   "gap": "self-assessment checklist, not an exercise simulator",
-   "gaps": [
-    "self-assessment checklist, not an exercise simulator"
-   ]
-  },
-  {
-   "id": "W-018",
-   "status": "partial",
-   "tool": "Intel app patrol corridor coverage",
-   "evidence": "Wave 5 intel.ts patrol: route length, segment-rectangle corridor area with endcaps, POI coverage percent, gap ranking and greedy insertion order (verify-intel 110/110).",
-   "app": "Intel",
-   "gap": "corridor is a segment-rectangle approximation",
-   "gaps": [
-    "corridor is a segment-rectangle approximation",
-    "static route input"
-   ]
-  },
-  {
-   "id": "W-011",
-   "status": "partial",
-   "tool": "Intel app watchlist proximity monitor",
-   "evidence": "Wave 5 intel.ts watchlist: great-circle distances, inside or near or clear verdicts, exponential half-life relevance decay, priority list with the formula shown per row (verify-intel 110/110).",
-   "app": "Intel",
-   "gap": "static positions only, no automated tracking or feeds",
-   "gaps": [
-    "static positions only",
-    "no automated tracking or feeds"
-   ]
-  }
- ]
+  "depts": [
+    {
+      "code": "A",
+      "name": "Geographic Information Systems (GIS)",
+      "target": 80
+    },
+    {
+      "code": "B",
+      "name": "Land Surveying",
+      "target": 60
+    },
+    {
+      "code": "C",
+      "name": "Topographic Surveying",
+      "target": 55
+    },
+    {
+      "code": "D",
+      "name": "Cartography",
+      "target": 60
+    },
+    {
+      "code": "E",
+      "name": "Remote Sensing",
+      "target": 70
+    },
+    {
+      "code": "F",
+      "name": "Drone Mapping and Photogrammetry",
+      "target": 55
+    },
+    {
+      "code": "G",
+      "name": "3D Geospatial Computing",
+      "target": 60
+    },
+    {
+      "code": "H",
+      "name": "Geology and Earth Sciences",
+      "target": 45
+    },
+    {
+      "code": "I",
+      "name": "Hydrology and Water Resources",
+      "target": 50
+    },
+    {
+      "code": "J",
+      "name": "Environmental Intelligence",
+      "target": 50
+    },
+    {
+      "code": "K",
+      "name": "Agriculture and Forestry",
+      "target": 50
+    },
+    {
+      "code": "L",
+      "name": "Civil Engineering and Infrastructure",
+      "target": 55
+    },
+    {
+      "code": "M",
+      "name": "Urban and Regional Planning",
+      "target": 45
+    },
+    {
+      "code": "N",
+      "name": "Oceanography and Coastal Geography",
+      "target": 40
+    },
+    {
+      "code": "O",
+      "name": "GIS Field Operations",
+      "target": 45
+    },
+    {
+      "code": "P",
+      "name": "Geospatial AI",
+      "target": 60
+    },
+    {
+      "code": "Q",
+      "name": "Geospatial Data Infrastructure",
+      "target": 60
+    },
+    {
+      "code": "R",
+      "name": "Research and Scientific Analysis",
+      "target": 45
+    },
+    {
+      "code": "S",
+      "name": "Enterprise Management",
+      "target": 45
+    },
+    {
+      "code": "T",
+      "name": "Reporting and Automation",
+      "target": 45
+    },
+    {
+      "code": "U",
+      "name": "Platform and Extensibility",
+      "target": 50
+    },
+    {
+      "code": "V",
+      "name": "Disaster Management and Emergency Response",
+      "target": 35
+    },
+    {
+      "code": "W",
+      "name": "Geospatial Intelligence and Public Safety",
+      "target": 35
+    },
+    {
+      "code": "X",
+      "name": "Land Administration and Real Estate",
+      "target": 30
+    },
+    {
+      "code": "Y",
+      "name": "Transportation and Logistics",
+      "target": 30
+    },
+    {
+      "code": "Z",
+      "name": "Energy and Utilities",
+      "target": 35
+    }
+  ],
+  "entries": [
+    {
+      "id": "A-001",
+      "status": "partial",
+      "tool": "Projects app",
+      "gaps": [
+        "query definitions",
+        "tool settings persistence",
+        "bookmarks beyond saved view"
+      ],
+      "evidence": "v1.0.0 build ledger: Projects app partial with create/open/delete, dataset layers, saved view and persisted sketch layer; browser verified: create, add layer, save view, reload, reopen restored the layer and the view.",
+      "app": "Projects app",
+      "gap": "query definitions, tool settings persistence, bookmarks beyond saved view"
+    },
+    {
+      "id": "A-006",
+      "status": "live",
+      "tool": "Data app import/export",
+      "gaps": [
+        "export to shapefile and KML (export is GeoJSON and CSV today)"
+      ],
+      "note": "import verified end to end: GeoJSON, CSV/WKT, KML, KMZ, zipped shapefile, GeoPackage, GML and DXF with real fixtures; export: GeoJSON with precision control and CSV",
+      "evidence": "v1.1.0 ledger: shapefile, KML and KMZ drivers shipped with 12/12 driver checks on sandbox and prod; v1.1.1 ledger: GeoPackage, GML and DXF drivers shipped with verify-drivers2 30/30; import verified end to end with real fixtures; export today is GeoJSON with precision control and CSV.",
+      "app": "Data app",
+      "gap": "export to shapefile and KML"
+    },
+    {
+      "id": "A-014",
+      "status": "partial",
+      "tool": "Raster ingest and display (GeoTIFF, COG)",
+      "gaps": [
+        "stretch modes beyond per band min/max (percentage, standard deviation)",
+        "palette and multi-band combination UI",
+        "reprojection of non WGS84 rasters",
+        "IMG and NetCDF formats",
+        "overview and pyramid management"
+      ],
+      "note": "GeoTIFF/COG drivers parse real files (geotiff.js): width, height, bands, bits, nodata, tiling, EPSG geokeys, bbox and per band stats; RGBA preview PNG with nodata transparency renders on the map via image overlay plus a WGS84 footprint polygon; non WGS84 CRS stored honestly without reprojection",
+      "evidence": "v1.2.0 ledger: GeoTIFF/COG raster ingest shipped with geotiff.js parsing of dims, bands, bits, nodata, tiling and EPSG geokeys, per band stats matching gdalinfo, nodata-transparent RGBA preview via pngjs as a Leaflet image overlay plus WGS84 footprint polygon, real GDAL fixtures, verify-drivers3 25/25, browser verified at 1440 and 390 px.",
+      "app": "Data app + Map",
+      "gap": "stretch modes beyond min/max, palette and multi-band UI, reprojection, IMG/NetCDF, overviews"
+    },
+    {
+      "id": "A-020",
+      "status": "live",
+      "tool": "Data app attribute table + map identify",
+      "gaps": [
+        "conditional formatting",
+        "incremental serving beyond ~50k rows"
+      ],
+      "evidence": "v1.0.0 attribute table browser plus Wave 2 paginated table editor: server-side paging, case-insensitive property filter, live recomputed counters with consistency badge, edit/delete/duplicate/inspect per row (verify-attr-table 46/46).",
+      "app": "Data app",
+      "gap": "conditional formatting and incremental serving beyond ~50k rows"
+    },
+    {
+      "id": "A-021",
+      "status": "partial",
+      "tool": "Table app: per-feature property editor",
+      "gaps": [
+        "no expression engine or virtual fields",
+        "no bulk apply"
+      ],
+      "evidence": "Type-aware property editing with optimistic concurrency guard (409 on sizeBytes mismatch), verbatim nested-object rejection, counters recomputed on every write (verify-attr-table 46/46).",
+      "app": "Table",
+      "gap": "no expression engine or virtual fields; no bulk apply"
+    },
+    {
+      "id": "A-029",
+      "status": "live",
+      "tool": "Map app layer tree",
+      "gaps": [
+        "nested groups",
+        "drag reorganization (buttons provided instead)",
+        "undo of visibility"
+      ],
+      "evidence": "v1.0.0 build ledger: Map app layer tree with visibility, color, draw order up/down and zoom-to shipped and browser verified during the v1.0.0 pass.",
+      "app": "Map app",
+      "gap": "nested groups and drag reorganization (up/down buttons provided instead)"
+    },
+    {
+      "id": "A-038",
+      "status": "live",
+      "tool": "Analysis buffer",
+      "gaps": [
+        "field-driven distances",
+        "cap/join/side options",
+        "dissolve by attribute"
+      ],
+      "note": "fixed-distance buffers with recorded parameters; geodesic approximation disclosed in the tool",
+      "evidence": "v1.0.0 buffer zones plus Console buffer command returning an addable result layer (verify-console 39/39: 500 m buffer ring area identical to independent turf).",
+      "app": "Analysis app",
+      "gap": "field-driven distances, cap/join/side options, dissolve by attribute"
+    },
+    {
+      "id": "A-048",
+      "status": "partial",
+      "tool": "Converter + single canvas CRS",
+      "gaps": [
+        "true on-the-fly multi-CRS layer rendering"
+      ],
+      "evidence": "v1.0.0 build ledger: Converter covers WGS84 DD, DMS, Web Mercator and UTM via proj4 and the map canvas renders a single CRS; true on-the-fly multi-CRS layer rendering remains open.",
+      "app": "Converter app",
+      "gap": "true on-the-fly multi-CRS layer rendering"
+    },
+    {
+      "id": "A-052",
+      "status": "partial",
+      "tool": "Analysis classify + attribute read",
+      "gaps": [
+        "match policies (all matches, largest overlap)",
+        "line/polygon predicates",
+        "cardinality reporting"
+      ],
+      "evidence": "v1.0.0 build ledger: the shipped point-in-polygon slice (select by location, inside-polygon) plus the Data app attribute read back the classify flow; match policies, line/polygon predicates and cardinality reporting remain open.",
+      "app": "Analysis app",
+      "gap": "match policies, line/polygon predicates, cardinality reporting"
+    },
+    {
+      "id": "A-053",
+      "status": "live",
+      "tool": "Analysis nearest feature",
+      "gaps": [
+        "batch k-nearest capped at 2000 features per run",
+        "planar mode"
+      ],
+      "evidence": "v1.0.0 build ledger: nearest feature shipped with k-nearest geodesic distance and bearing, capped at 2000 features per run.",
+      "app": "Analysis app",
+      "gap": "batch k-nearest beyond the 2000 feature cap and planar mode"
+    },
+    {
+      "id": "A-054",
+      "status": "live",
+      "tool": "Analysis summarize by area",
+      "gaps": [
+        "weighted statistics",
+        "min/max beyond count/sum/mean are included",
+        "unmatched handling reports outside-count"
+      ],
+      "evidence": "v1.0.0 build ledger: summarize by area shipped with count/sum/mean/min/max per polygon plus outside count; results exportable as CSV/JSON and saveable as map layers.",
+      "app": "Analysis app",
+      "gap": "weighted statistics and richer unmatched handling"
+    },
+    {
+      "id": "A-062",
+      "status": "live",
+      "tool": "Analysis select by location",
+      "gaps": [
+        "predicate set limited to within-distance and inside-polygon",
+        "selection composition with interactive selection"
+      ],
+      "evidence": "v1.0.0 build ledger: select by location shipped with within-radius and inside-polygon predicates; results saveable as map layers.",
+      "app": "Analysis app",
+      "gap": "wider predicate set and composition with the interactive selection"
+    },
+    {
+      "id": "A-066",
+      "status": "live",
+      "tool": "Map measure tool",
+      "gaps": [
+        "planar mode (geodesic only)",
+        "angle measurement limited to segment bearings"
+      ],
+      "evidence": "unit-aware measurement shipped earlier plus Console units command flipping the session measure unit live (verify-console 39/39).",
+      "app": "Map app",
+      "gap": "planar mode and angle measurement beyond segment bearings"
+    },
+    {
+      "id": "A-067",
+      "status": "partial",
+      "tool": "Map coordinate readout (DD, DMS, UTM)",
+      "gaps": [
+        "live raster/DEM value under cursor",
+        "user-chosen alternate CRS beyond UTM"
+      ],
+      "evidence": "v1.0.0 build ledger: live cursor readout in DD and DMS shipped and browser verified; UTM available through the converter; live raster/DEM value under cursor and user-chosen alternate CRS remain open.",
+      "app": "Map app",
+      "gap": "live raster/DEM value under cursor, alternate CRS beyond UTM"
+    },
+    {
+      "id": "A-070",
+      "status": "live",
+      "tool": "Map notes (location-anchored markup)",
+      "gaps": [
+        "assignee tracking",
+        "reply threads",
+        "thread import/export"
+      ],
+      "evidence": "v1.0.0 build ledger: location-anchored review notes with open/resolved status shipped in the Map app.",
+      "app": "Map app",
+      "gap": "assignee tracking, reply threads and thread import/export"
+    },
+    {
+      "id": "A-073",
+      "status": "partial",
+      "tool": "Map custom XYZ basemap",
+      "gaps": [
+        "MBTiles/PMTiles archives",
+        "vector tile styles"
+      ],
+      "evidence": "v1.0.0 build ledger: operator-supplied XYZ basemaps shipped with CSP updated for tile hosts in next.config.ts; MBTiles/PMTiles archives and vector tile styles remain open.",
+      "app": "Map app",
+      "gap": "MBTiles/PMTiles archives and vector tile styles"
+    },
+    {
+      "id": "B-001",
+      "status": "partial",
+      "tool": "Console: bearing and distance",
+      "gaps": [
+        "forward solution only; no inverse COGO solve"
+      ],
+      "evidence": "dist command computes haversine distance and initial bearing with 16-point compass label (verify-console 39/39: Berlin-Paris 877,464.54 m, bearing 246.74 deg).",
+      "app": "Console",
+      "gap": "forward solution only; no inverse COGO solve"
+    },
+    {
+      "id": "B-003",
+      "status": "live",
+      "tool": "Analysis missing line",
+      "gaps": [
+        "multi-setup session storage"
+      ],
+      "evidence": "v1.0.0 build ledger: missing line shipped with distance plus forward/back bearings; browser verified at 731,237.5 m, forward 72.1 deg, back 255.9 deg.",
+      "app": "Analysis app",
+      "gap": "multi-setup session storage"
+    },
+    {
+      "id": "B-008",
+      "status": "live",
+      "tool": "Analysis area and perimeter",
+      "gaps": [
+        "arc/curve segments",
+        "traverse closure editing"
+      ],
+      "evidence": "v1.0.0 build ledger: area and perimeter shipped with hectares/acres; browser verified against an independent hand calculation of the fixture polygon (22.4355 km2, 18.984 km perimeter).",
+      "app": "Analysis app",
+      "gap": "arc/curve segments and traverse closure editing"
+    },
+    {
+      "id": "B-010",
+      "status": "live",
+      "tool": "Surveying app traverse entry and closure analysis",
+      "gaps": [
+        "GNSS vector input"
+      ],
+      "evidence": "Wave 6 closed traverse on a local tangent plane: exact square closes at 1 in 4e14 with 10000.00 m2 area; a 0.5 degree bearing error yields the analytic 0.87 m misclosure (verify-surveying 36/36).",
+      "app": "Surveying",
+      "gap": "GNSS vector input"
+    },
+    {
+      "id": "B-011",
+      "status": "partial",
+      "tool": "Surveying app compass (Bowditch) traverse adjustment",
+      "gaps": [
+        "transit rule variant",
+        "Crandall variant",
+        "least squares adjustment"
+      ],
+      "evidence": "Wave 6 compass rule proportional-to-length distribution verified (verify-surveying 36/36); the transit and Crandall variants remain planned and are not claimed.",
+      "app": "Surveying",
+      "gap": "transit and Crandall variants"
+    },
+    {
+      "id": "C-018",
+      "status": "live",
+      "tool": "Analysis spot elevation (Open-Meteo Copernicus DEM GLO-90)",
+      "gaps": [
+        "TIN/grid/point surface sources",
+        "snap to survey points"
+      ],
+      "note": "batch sampling along drawn lines included; slope is an approximate estimate from offset samples",
+      "evidence": "v1.0.0 build ledger: spot elevation via Open-Meteo Copernicus DEM GLO-90 with approximate slope from offset samples and batch sampling along lines; browser verified at Lahore 220 m.",
+      "app": "Analysis app",
+      "gap": "TIN/grid/point surface sources and snap to survey points"
+    },
+    {
+      "id": "D-001",
+      "status": "live",
+      "tool": "Layout studio + print sheet composer",
+      "gaps": [
+        "region presets are fixed percent tilings",
+        "no free-drag items or plotter page sizes"
+      ],
+      "note": "A4 portrait sheet from live map state: title block, map snapshot, north arrow, computed scale bar, center coordinates in DD, DMS and MGRS, layer, sketch and notes tables; printed through the browser print pipeline",
+      "evidence": "Layout composer upgraded: template picker with live composition preview, title block editor, legend builder, multi-page continuation, Copy layout JSON, html2canvas-pro capture preserved; map-app call site unchanged (verify-layout 113/113).",
+      "app": "Map app print action",
+      "gap": "region presets are fixed percent tilings; no free-drag items or plotter page sizes"
+    },
+    {
+      "id": "D-003",
+      "status": "partial",
+      "tool": "Layout studio: template composition and round trip",
+      "gaps": [
+        "no persisted gallery store or thumbnail browser"
+      ],
+      "evidence": "Four paper templates and four presets compose live and round trip as layout JSON (verify-layout 113/113: deep-equal round trip).",
+      "app": "Layout",
+      "gap": "no persisted gallery store or thumbnail browser"
+    },
+    {
+      "id": "D-006",
+      "status": "partial",
+      "tool": "Reports: data-bound layout elements",
+      "gaps": [
+        "no expression tokens or per-page dynamic text"
+      ],
+      "evidence": "Reports data-bound tables (Wave 1) plus Layout title block bound to project name, today date, computed CRS and scale text (verify-layout 113/113).",
+      "app": "Reports",
+      "gap": "no expression tokens or per-page dynamic text"
+    },
+    {
+      "id": "D-007",
+      "status": "live",
+      "tool": "Print sheet + Layout studio: legend builder",
+      "gaps": [
+        "no patch shapes or multi-column flow"
+      ],
+      "evidence": "Legend derived from real layer/dataset kinds with color chips, feature counts and per-entry toggles (verify-layout 113/113: legend entries 3/2/1 matching dataset kinds).",
+      "app": "Layout",
+      "gap": "no patch shapes or multi-column flow"
+    },
+    {
+      "id": "D-008",
+      "status": "live",
+      "tool": "Layout: scale bar and scale text",
+      "gaps": [
+        "representative fraction assumes 96 dpi CSS sheet"
+      ],
+      "evidence": "Representative fraction and scale bar computed from real bbox ground width with verified known answers (verify-layout 113/113: RF at equator zoom 0 exact, 1000 m over 500 mm = 1:2000).",
+      "app": "Map app",
+      "gap": "representative fraction assumes 96 dpi CSS sheet"
+    },
+    {
+      "id": "D-009",
+      "status": "partial",
+      "tool": "Layout: north arrow",
+      "gaps": [
+        "one fixed north arrow; no declination or style library"
+      ],
+      "evidence": "North arrow rendered on the print sheet (upgraded composer).",
+      "app": "Layout",
+      "gap": "one fixed north arrow; no declination or style library"
+    },
+    {
+      "id": "D-010",
+      "status": "partial",
+      "tool": "Map graticule",
+      "gaps": [
+        "projected coordinate grids",
+        "frame ticks",
+        "label format beyond DD and DMS"
+      ],
+      "evidence": "v1.0.0 build ledger: graticule with DD and DMS labels shipped; projected coordinate grids, frame ticks and further label formats remain open.",
+      "app": "Map app",
+      "gap": "projected coordinate grids, frame ticks, label formats beyond DD and DMS"
+    },
+    {
+      "id": "D-050",
+      "status": "partial",
+      "tool": "Export app: SVG vector export",
+      "gaps": [
+        "no PDF output",
+        "flat single-canvas SVG, no print layer groups"
+      ],
+      "evidence": "In-house Web Mercator SVG export with per-kind colors and evenodd hole fills, viewBox from bbox (verify-exporters 143/143).",
+      "app": "Export app",
+      "gap": "no PDF output; flat single-canvas SVG, no print layer groups"
+    },
+    {
+      "id": "E-021",
+      "status": "partial",
+      "tool": "Raster Lab: NDVI spectral index",
+      "gaps": [
+        "only NDVI direct; other indices reachable via band math",
+        "no sensor-aware mapping tables with citations"
+      ],
+      "evidence": "NDVI (nir-red)/(nir+red) with 1-based band overrides, nodata passthrough and stats verified cell-exact on a generated 4-band fixture (verify-raster-lab 51/51, mean 0.303364 matched).",
+      "app": "Raster Lab",
+      "gap": "only NDVI direct; other indices reachable via band math; no sensor-aware mapping tables with citations"
+    },
+    {
+      "id": "E-025",
+      "status": "partial",
+      "tool": "Raster Lab: multiband display builder",
+      "gaps": [
+        "no gamma or dithering",
+        "no saved display profiles",
+        "no std-dev stretch variant"
+      ],
+      "evidence": "Truecolor composite from rgbBands with per-band minmax, four stretch engines (none/minmax/percentile 2% clip/equalize 256-bin CDF) and 64-bin histogram verified on real fixtures (verify-raster-lab 51/51).",
+      "app": "Raster Lab",
+      "gap": "no gamma or dithering; no saved display profiles; no std-dev stretch variant"
+    },
+    {
+      "id": "E-035",
+      "status": "live",
+      "tool": "Raster Lab: bi-temporal change detection",
+      "gaps": [
+        "differencing only; no change vector analysis or training-based thresholds"
+      ],
+      "evidence": "NDVI change and raw band difference shipped with alignment guard (bbox tolerance 0.001, verbatim misalignment naming both bboxes), threshold classification, classCounts verified exactly gain 2048 / loss 2048 on generated fixture pairs, diverging preview with legend (verify-raster-change 48/48 + regression verify-raster-lab 51/51).",
+      "app": "Raster Lab",
+      "gap": "differencing only; no change vector analysis or training-based thresholds"
+    },
+    {
+      "id": "F-001",
+      "status": "live",
+      "tool": "Drone app lawn-mower mission planner",
+      "gaps": [
+        "terrain-following altitude",
+        "double grid",
+        "corridor and orbit missions"
+      ],
+      "evidence": "Wave 5 drone.ts flight planner: GSD-from-altitude honesty with required-altitude solve, line spacing from side overlap, photo spacing from forward overlap, lines/waypoints/photos counts, distances and times, coverage verification with uncovered-area fraction, GSD override warnings (verify-drone 71/71).",
+      "app": "Drone",
+      "gap": "terrain following, double grid, corridor and orbit mission types"
+    },
+    {
+      "id": "F-006",
+      "status": "live",
+      "tool": "Drone app altitude and GSD calculator",
+      "gaps": [
+        "lens distortion model"
+      ],
+      "evidence": "Wave 5 drone.ts: GSD = sensorWidth_mm * altitude_m * 100 / (focal_mm * imageWidth_px) against inline harness recomputation, plus the inverse required-altitude solve when the requested GSD is not achievable at the capped altitude (verify-drone 71/71).",
+      "app": "Drone",
+      "gap": "no lens distortion or rolling-shutter correction"
+    },
+    {
+      "id": "F-008",
+      "status": "live",
+      "tool": "Drone app battery-aware mission budgeting",
+      "gaps": [
+        "no real flight-controller uplink",
+        "wind drift modeled as speed penalty only"
+      ],
+      "evidence": "Wave 5 drone.ts battery slicing: usable endurance with reserve margin, leg split with swap time, per-leg photo counts, infeasible-leg warnings, total wall time (verify-drone 71/71).",
+      "app": "Drone",
+      "gap": "no controller uplink; wind is a straight speed penalty"
+    },
+    {
+      "id": "F-018",
+      "status": "partial",
+      "tool": "Drone app GCP plan recommendations",
+      "evidence": "Wave 5 drone.ts ASPRS 2014 accuracy table (12.5/25/50/100 cm horizontal 95 percent), GCP count and spacing heuristics with the 200 GCP cap, accuracy budget separating GSD floor from control error (verify-drone 71/71).",
+      "app": "Drone",
+      "gap": "no persistent GCP database, no checkpoint residual analysis",
+      "gaps": [
+        "no persistent GCP database",
+        "no checkpoint residual analysis"
+      ]
+    },
+    {
+      "id": "G-001",
+      "status": "partial",
+      "tool": "3D app: local GeoTIFF terrain viewport",
+      "gaps": [
+        "no WGS84 ellipsoid globe or Cesium",
+        "no imagery basemaps",
+        "single-file 8 MB uploads"
+      ],
+      "evidence": "Interactive 3D terrain viewport with orbit navigation and hypsometric colors (verify-terrain3d 31/31); not a global 3D entry surface.",
+      "app": "3D app",
+      "gap": "no WGS84 ellipsoid globe or Cesium; no imagery basemaps; single-file 8 MB uploads"
+    },
+    {
+      "id": "G-008",
+      "status": "partial",
+      "tool": "3D app: DEM-driven surface",
+      "gaps": [
+        "no draping of independent imagery rasters",
+        "no vector clamp modes"
+      ],
+      "evidence": "The DEM band drives the 3D surface itself with vertex colors (verify-terrain3d 31/31); independent imagery draping not built.",
+      "app": "3D app",
+      "gap": "no draping of independent imagery rasters; no vector clamp modes"
+    },
+    {
+      "id": "G-011",
+      "status": "live",
+      "tool": "3D app: terrain vertical exaggeration control",
+      "gaps": [
+        "scene-wide exaggeration only",
+        "export watermark is a caption bar"
+      ],
+      "evidence": "3D terrain viewer shipped on @react-three/fiber: exaggeration slider 1-10, hypsometric vertex colors, OrbitControls, screenshot PNG with xN caption; verify-terrain3d.mjs 31/31 with metersPerLon cross-checked to 111320*cos(latMid).",
+      "app": "3D app",
+      "gap": "scene-wide exaggeration only; export watermark is a caption bar"
+    },
+    {
+      "id": "H-002",
+      "status": "partial",
+      "tool": "Geohaz app fault trace buffer with asset exposure counting",
+      "gaps": [
+        "kinematic attribute capture",
+        "lineament extraction"
+      ],
+      "evidence": "spherical buffer exposure counts match the fault fixtures exactly",
+      "app": "Geohaz app",
+      "gap": "kinematic attributes"
+    },
+    {
+      "id": "H-003",
+      "status": "partial",
+      "tool": "Raster Lab: hillshade ingredient for lineament work",
+      "gaps": [
+        "no curvature or directional filters",
+        "no suggestion overlay editor"
+      ],
+      "evidence": "Lambertian hillshade with Horn 3x3 gradient, arbitrary azimuth/altitude, edge replication and nodata masking (verify-raster-lab 51/51: 315/45 vs 135 differ).",
+      "app": "Raster Lab",
+      "gap": "no curvature or directional filters; no suggestion overlay editor"
+    },
+    {
+      "id": "H-004",
+      "status": "live",
+      "tool": "Geohaz app strike and dip solved from surveyed XYZ points (least squares plane)",
+      "gaps": [
+        "field device capture integration",
+        "attitude quality flags beyond RMS"
+      ],
+      "evidence": "analytic plane solution with collinear rejection, RMS residual and unit normal verified in the geohaz harness 82/82",
+      "app": "Geohaz app",
+      "gap": "field device capture integration"
+    },
+    {
+      "id": "H-006",
+      "status": "live",
+      "tool": "Geohaz app stereonet projection, density grid and Fisher structural statistics",
+      "gaps": [
+        "contour smoothing",
+        "plot export"
+      ],
+      "evidence": "equal-area and equal-angle poles, density counting and Fisher mean, K and RVD verified on clustered pole fixtures",
+      "app": "Geohaz app",
+      "gap": "contour smoothing"
+    },
+    {
+      "id": "H-029",
+      "status": "partial",
+      "tool": "Raster Lab: geophysical raster overlay inputs",
+      "gaps": [
+        "no pseudocolor legends",
+        "no units/acquisition metadata forms"
+      ],
+      "evidence": "Per-band stats, hillshade blending input and honest georeferencing notes (crsNote) on bare GeoTIFF grids (verify-raster-lab 51/51).",
+      "app": "Raster Lab",
+      "gap": "no pseudocolor legends; no units/acquisition metadata forms"
+    },
+    {
+      "id": "I-001",
+      "status": "live",
+      "tool": "Hydrology: DEM hydrologic conditioning (fill sinks)",
+      "gaps": [
+        "breach variant not implemented",
+        "no preserve-depressions flag"
+      ],
+      "evidence": "Priority-flood sink filling with epsilon staircase on parsed DEMs; pit fixture raised exactly 9 cells with a 6.5 m spill (verify-hydro 106/106).",
+      "app": "Hydrology",
+      "gap": "breach variant not implemented; no preserve-depressions flag"
+    },
+    {
+      "id": "I-002",
+      "status": "live",
+      "tool": "Hydrology: D8 flow directions",
+      "gaps": [
+        "D-infinity and MFD methods not offered"
+      ],
+      "evidence": "Steepest-descent D8 with documented tie rules, flat routing and terminal census; valley fixture directions asserted cell-exact (verify-hydro 106/106).",
+      "app": "Hydrology",
+      "gap": "D-infinity and MFD methods not offered"
+    },
+    {
+      "id": "I-003",
+      "status": "live",
+      "tool": "Hydrology: flow accumulation",
+      "gaps": [
+        "full accumulation raster not downloadable (summary + preview only)",
+        "no area-weighted variant"
+      ],
+      "evidence": "Descending-elevation accumulation; outlet accumulation 2928 exactly on the analytic valley fixture (verify-hydro 106/106).",
+      "app": "Hydrology",
+      "gap": "full accumulation raster not downloadable (summary + preview only); no area-weighted variant"
+    },
+    {
+      "id": "I-005",
+      "status": "live",
+      "tool": "Hydrology: drainage network extraction",
+      "gaps": [
+        "no vector export of the network as GeoJSON lines",
+        "cell-count threshold only"
+      ],
+      "evidence": "extractStreams with length along flow verified 4399.999999999841 m vs analytic 4400 m (rel err 3.6e-14) and a streams-over-DEM preview PNG (verify-hydro 106/106).",
+      "app": "Hydrology",
+      "gap": "no vector export of the network as GeoJSON lines; cell-count threshold only"
+    },
+    {
+      "id": "I-006",
+      "status": "live",
+      "tool": "Hydrology: Strahler stream ordering",
+      "gaps": [
+        "per-cell ordering, not per-branch segments"
+      ],
+      "evidence": "Per-cell Strahler order with per-order counts (verify-hydro 106/106).",
+      "app": "Hydrology",
+      "gap": "per-cell ordering, not per-branch segments"
+    },
+    {
+      "id": "I-007",
+      "status": "live",
+      "tool": "Hydrology: watershed delineation",
+      "gaps": [
+        "one outlet per call",
+        "no pour-point snapping"
+      ],
+      "evidence": "Reverse-flow upstream area with exact cell counts and rectilinear RFC 7946 boundary; areas 29280000.000000045 m2 vs exact 29280000 (verify-hydro 106/106).",
+      "app": "Hydrology",
+      "gap": "one outlet per call; no pour-point snapping"
+    },
+    {
+      "id": "I-010",
+      "status": "partial",
+      "tool": "Hydrology: drainage density inputs",
+      "gaps": [
+        "no drainage-density metric exposed",
+        "no per-subbasin breakdown"
+      ],
+      "evidence": "Stream length and catchment area both computed and verified; the division is left to the caller (verify-hydro 106/106).",
+      "app": "Hydrology",
+      "gap": "no drainage-density metric exposed; no per-subbasin breakdown"
+    },
+    {
+      "id": "J-013",
+      "status": "partial",
+      "tool": "Environment app live air quality panel",
+      "evidence": "Wave 5 env.ts air action: real Open-Meteo Air Quality API (CAMS model) current plus 48 hourly values with US EPA AQI bands and EEA European AQI sub-index classification, nulls preserved verbatim (verify-env 167/167, live Karachi us_aqi=123).",
+      "app": "Environment",
+      "gap": "CAMS model fields, not satellite column retrievals; point locations only",
+      "gaps": [
+        "CAMS model fields, not satellite column retrievals",
+        "point locations only"
+      ]
+    },
+    {
+      "id": "J-014",
+      "status": "live",
+      "tool": "Environment app Gaussian plume dispersion",
+      "gaps": [
+        "steady-state only",
+        "no time-varying or CFD dispersion",
+        "single source"
+      ],
+      "evidence": "Wave 5 env.ts: Pasquill-Gifford classes A-F with Briggs rural and urban sigma curve sets, ground-level centerline concentrations 50 m to 5 km, Briggs buoyant plume rise, threshold contour distances, verifier recomputes sigma values from published coefficient tables (verify-env 167/167).",
+      "app": "Environment",
+      "gap": "steady-state Gaussian, single source, no CFD"
+    },
+    {
+      "id": "J-015",
+      "status": "partial",
+      "tool": "Environment app water quality index calculator",
+      "evidence": "Wave 5 env.ts WQI action: sub-index rating curves for pH, DO saturation, BOD, nitrate, phosphate, turbidity plus the CCME F1/F2/F3 amplitude model, hand-checked against published rating tables (verify-env 167/167).",
+      "app": "Environment",
+      "gap": "manual readings only; no sampling program management or sensor ingestion",
+      "gaps": [
+        "manual readings only",
+        "no sampling program management or sensor ingestion"
+      ]
+    },
+    {
+      "id": "J-049",
+      "status": "partial",
+      "tool": "Environment app noise attenuation calculator",
+      "evidence": "Wave 5 env.ts noise action: ISO 9613-2 style octave-band attenuation with geometric spreading, air absorption by band, barrier classes, WHO 55/45 dB compliance verdicts (verify-env 167/167).",
+      "app": "Environment",
+      "gap": "point source propagation only, no gridded noise map",
+      "gaps": [
+        "point source propagation only",
+        "no gridded noise map"
+      ]
+    },
+    {
+      "id": "K-001",
+      "status": "partial",
+      "tool": "Workflows: parcel area ledger + Ag app parcel geometry audit",
+      "gaps": [
+        "no farm hierarchy or cropping history",
+        "no tenant or ownership links"
+      ],
+      "evidence": "static geometry ledger plus the new geodesic area/perimeter, closure-gap and ring-winding audit (agri harness); Workflows acreage flows unchanged",
+      "app": "Workflows + Agriculture app",
+      "gap": "no farm hierarchy or cropping history"
+    },
+    {
+      "id": "K-002",
+      "status": "partial",
+      "tool": "Ag app heat-unit zoning from raster band statistics",
+      "gaps": [
+        "multi-layer clustering",
+        "k-means management zones",
+        "zone editor"
+      ],
+      "evidence": "zoning pixel counts, spherical areas and band statistics exact on the agri fixture raster",
+      "app": "Agriculture app",
+      "gap": "multi-layer clustering"
+    },
+    {
+      "id": "K-003",
+      "status": "partial",
+      "tool": "Raster Lab: single-scene NDVI + Ag app canopy cover fraction on 4-band rasters",
+      "gaps": [
+        "no multi-date time series",
+        "no cloud masking or smoothing",
+        "no per-field statistics rollup"
+      ],
+      "evidence": "Raster Lab NDVI plus the Ag app 4-band canopy cover fraction and valid-count audit (agri harness); time series still open",
+      "app": "Raster Lab + Agriculture app",
+      "gap": "no multi-date time series"
+    },
+    {
+      "id": "K-006",
+      "status": "partial",
+      "tool": "Ag app growing degree days and frost dates on a real archive window",
+      "gaps": [
+        "crop-specific phenology stage models",
+        "satellite greening curve fusion"
+      ],
+      "evidence": "GDD totals, per-year sums and first/last GDD dates match independent recomputes on real 2022-2024 Ames data",
+      "app": "Agriculture app",
+      "gap": "crop-specific phenology stage models"
+    },
+    {
+      "id": "K-018",
+      "status": "live",
+      "tool": "Ag app FAO-56 crop water use (ETc = Kc x ET0 from Open-Meteo archive)",
+      "gaps": [
+        "no irrigation scheduling optimizer",
+        "no soil moisture probe integration"
+      ],
+      "evidence": "verify-agri 48/48: ETc totals and per-day rows equal Kc x ET0 against the real archive API on Ames and Fairbanks windows",
+      "app": "Agriculture app",
+      "gap": "irrigation scheduling optimizer"
+    },
+    {
+      "id": "K-028",
+      "status": "partial",
+      "tool": "Raster Lab: disturbance gain/loss primitive",
+      "gaps": [
+        "no dense time-series or attribution confidence"
+      ],
+      "evidence": "Bi-temporal NDVI gain/loss classification verified exactly on fixtures (verify-raster-change 48/48).",
+      "app": "Raster Lab",
+      "gap": "no dense time-series or attribution confidence"
+    },
+    {
+      "id": "K-043",
+      "status": "partial",
+      "tool": "Workflows: acreage ledger packages",
+      "gaps": [
+        "no claim package assembly"
+      ],
+      "evidence": "Same verified ledger provides per-parcel areas suitable for acreage documentation (verify-workflows 70/70).",
+      "app": "Workflows",
+      "gap": "no claim package assembly"
+    },
+    {
+      "id": "L-001",
+      "status": "partial",
+      "tool": "Built Env app horizontal alignment geometry (chainage, bearings, curvature radii)",
+      "gaps": [
+        "vertical profile design",
+        "superelevation",
+        "assemblies and templates"
+      ],
+      "evidence": "chainage monotonic from 0, bearings and radii computed on real street fixtures with design-min-radius flagging",
+      "app": "Built Env app",
+      "gap": "vertical profile design"
+    },
+    {
+      "id": "L-007",
+      "status": "live",
+      "tool": "Built Env app cut and fill volumes between two DEM grids with depth ranges and balance",
+      "gaps": [
+        "TIN-based volumes",
+        "mass haul diagram"
+      ],
+      "evidence": "uniform-raise closed form matched within 0.2 percent on the real 26x26 Karachi DEM fixture; mismatched-grid and non-numeric rejections verbatim",
+      "app": "Built Env app",
+      "gap": "TIN-based volumes"
+    },
+    {
+      "id": "L-043",
+      "status": "partial",
+      "tool": "Workflows: road buffer ROW band",
+      "gaps": [
+        "centroid classification, not polygon clipping",
+        "no variable station-width ROW tables"
+      ],
+      "evidence": "L-road-buffer-impact workflow: turf buffer of road lines by N m with parcel centroid classification and area sums verified exact vs independent turf computation (verify-workflows 70/70: affectedAreaM2 179,485.5 exact).",
+      "app": "Workflows",
+      "gap": "centroid classification, not polygon clipping; no variable station-width ROW tables"
+    },
+    {
+      "id": "L-045",
+      "status": "partial",
+      "tool": "Workflows: property impact screening",
+      "gaps": [
+        "no acquired-vs-required tracking",
+        "classification approximated by centroid"
+      ],
+      "evidence": "Same verified road-buffer workflow reports affectedCount/pctAffected for acquisition screening (verify-workflows 70/70, pctAffected 66.6681%).",
+      "app": "Workflows",
+      "gap": "no acquired-vs-required tracking; classification approximated by centroid"
+    },
+    {
+      "id": "L-055",
+      "status": "partial",
+      "tool": "Export app: multi-format handover export",
+      "gaps": [
+        "no curated handover bundle with manifest/metadata files"
+      ],
+      "evidence": "Any dataset exports to 8 formats end to end (verify-exporters 143/143); curated handover bundle not built.",
+      "app": "Export app",
+      "gap": "no curated handover bundle with manifest/metadata files"
+    },
+    {
+      "id": "M-005",
+      "status": "live",
+      "tool": "Urban app zoning capacity calculator",
+      "gaps": [
+        "no ordinance database",
+        "no buildout phasing"
+      ],
+      "evidence": "Wave 5 urban.ts capacity: geodesic or planar parcel area, FAR and coverage-times-height constraints with the binding constraint named honestly (FAR, coverage, both or none), units, parking, open space; verifier proves the exact 100x60 m hand-worked parcel (verify-urban 91/91).",
+      "app": "Urban",
+      "gap": "zoning inputs are manual, no ordinance database"
+    },
+    {
+      "id": "M-009",
+      "status": "partial",
+      "tool": "Workflows: density proxy audit",
+      "gaps": [
+        "feature-count density proxy only",
+        "no dasymetric weighting or population counts"
+      ],
+      "evidence": "M-density-proxy-audit workflow: points-in-poly census, audit area, density per km2 and convex hull area verified exact (verify-workflows 70/70: densityPerKm2 8.9173, hull 27,972,743.37 m2).",
+      "app": "Workflows",
+      "gap": "feature-count density proxy only; no dasymetric weighting or population counts"
+    },
+    {
+      "id": "M-010",
+      "status": "partial",
+      "tool": "Workflows: density audit QC",
+      "gaps": [
+        "no dasymetric refinement QC"
+      ],
+      "evidence": "Same workflow surfaces step notes and hull fallback diagnostics (turf convex RBush interop measured broken in Next server bundle; monotone-chain fallback records the verbatim error).",
+      "app": "Workflows",
+      "gap": "no dasymetric refinement QC"
+    },
+    {
+      "id": "M-012",
+      "status": "partial",
+      "tool": "Urban app transit catchment",
+      "evidence": "Wave 5 urban.ts catchment: walk-time bands with an editable network detour factor, band areas, parcel intersection via half-plane clipping with an honest concave fallback (verify-urban 91/91).",
+      "app": "Urban",
+      "gap": "circular-equivalent catchment, not true network isochrones",
+      "gaps": [
+        "circular-equivalent catchment, not true network isochrones"
+      ]
+    },
+    {
+      "id": "M-018",
+      "status": "partial",
+      "tool": "Search app: municipal place cross-check",
+      "gaps": [
+        "no QA rules or change tracking"
+      ],
+      "evidence": "OSM address/place cross-check lookup with required attribution (verify-geocode 37/37).",
+      "app": "Search",
+      "gap": "no QA rules or change tracking"
+    },
+    {
+      "id": "M-020",
+      "status": "partial",
+      "tool": "Built Env app 2D setback envelope check against parcel orientation and roads",
+      "gaps": [
+        "3D envelope and FAR",
+        "buildout capacity"
+      ],
+      "evidence": "61-parcel fixture: per-edge front/side/rear classes, buildable area and violations computed; negative rules rejected verbatim",
+      "app": "Built Env app",
+      "gap": "3D envelope and FAR"
+    },
+    {
+      "id": "M-026",
+      "status": "live",
+      "tool": "Urban app parcel subdivision",
+      "gaps": [
+        "no consolidation geometry",
+        "concave parcels use strip slicing only"
+      ],
+      "evidence": "Wave 5 urban.ts subdivide: bearing-based strip slicing with exact lot areas, frontage and depth checks against minimums, count or frontage or target-area driven modes, 100x100 m two-strip hand calc exact (verify-urban 91/91).",
+      "app": "Urban",
+      "gap": "no consolidation; concave parcels restricted"
+    },
+    {
+      "id": "M-028",
+      "status": "partial",
+      "tool": "Built Env app walkability prototype composite (intersection density, land-use mix, network density, dead-end ratio)",
+      "gaps": [
+        "calibrated weights",
+        "mode-specific networks"
+      ],
+      "evidence": "prototype flag and honest notes ship in UI and API; score banded 0-100 with per-component rows",
+      "app": "Built Env app",
+      "gap": "calibrated weights"
+    },
+    {
+      "id": "M-029",
+      "status": "partial",
+      "tool": "Built Env app street connectivity audit (intersections, dead ends, blocks, cyclomatic number)",
+      "gaps": [
+        "permeability metrics beyond blocks",
+        "directed network analysis"
+      ],
+      "evidence": "183 km Karachi fixture network: length matches the independent haversine recompute within 2 percent; density fields internally consistent",
+      "app": "Built Env app",
+      "gap": "directed network analysis"
+    },
+    {
+      "id": "M-044",
+      "status": "partial",
+      "tool": "Urban app weighted overlay suitability",
+      "evidence": "Wave 5 urban.ts suitability: minmax, threshold and breakpoint scoring functions, weighted sum plus weighted-product sensitivity variant, weight-swap rank stability check (verify-urban 91/91).",
+      "app": "Urban",
+      "gap": "generic parcel scoring, not assembly-specific feasibility",
+      "gaps": [
+        "generic parcel scoring, not assembly-specific feasibility"
+      ]
+    },
+    {
+      "id": "M-045",
+      "status": "partial",
+      "tool": "Built Env app land-use mix Shannon entropy with class shares",
+      "gaps": [
+        "service-type classification",
+        "neighborhood partitioning"
+      ],
+      "evidence": "entropy matches the independent recompute exactly; class shares sum to 1",
+      "app": "Built Env app",
+      "gap": "service-type classification"
+    },
+    {
+      "id": "N-002",
+      "status": "live",
+      "tool": "Survey app IDW bathymetric gridding",
+      "gaps": [
+        "TIN and kriging variants",
+        "anisotropic scaling"
+      ],
+      "evidence": "Wave 6 IDW gridding with power parameter and per-grid stats; contours and inundation derive from the same grid (verify-survey-coastal 26/26 with a planted 500 m spike rejected by robust MAD z-score).",
+      "app": "Survey",
+      "gap": "TIN and kriging variants"
+    },
+    {
+      "id": "N-007",
+      "status": "live",
+      "tool": "Survey app marching squares contours and shoalest sounding selection",
+      "gaps": [
+        "contour smoothing and labelling"
+      ],
+      "evidence": "Wave 6 marching squares with linear edge interpolation over the IDW grid plus chart-style shoalest per cell (verify-survey-coastal 26/26).",
+      "app": "Survey",
+      "gap": "contour smoothing and labelling"
+    },
+    {
+      "id": "N-013",
+      "status": "live",
+      "tool": "Survey app DSAS-style transect change analysis",
+      "gaps": [
+        "shoreline extraction from imagery"
+      ],
+      "evidence": "Wave 6 perpendicular transects from a baseline with NSM, SCE-compatible offsets and end point rate: two 40 m offsets yield 80 m NSM at 20 years (verify-survey-coastal 26/26).",
+      "app": "Survey",
+      "gap": "shoreline extraction from imagery"
+    },
+    {
+      "id": "N-014",
+      "status": "partial",
+      "tool": "Coastal app coastal vulnerability index (elevation, wave exposure, tidal range ranks + class labels)",
+      "gaps": [
+        "geomorphology and shoreline change rate factors",
+        "map-registered rank layer rendering"
+      ],
+      "evidence": "CVI ranks and class labels computed on real elevation samples and Open-Meteo wave exposure; verify-coastal 50/50",
+      "app": "Coastal app",
+      "gap": "geomorphology factor"
+    },
+    {
+      "id": "N-016",
+      "status": "live",
+      "tool": "Survey app SLR bathtub inundation with sea connectivity",
+      "gaps": [
+        "hydrodynamic routing",
+        " tidal datum integration"
+      ],
+      "evidence": "Wave 6 flood fill from border water cells; interior depressions below sea level stay dry (verified on an 11x11 beach wedge: 88 of 121 cells flood at 1 m, 121 at 100 m).",
+      "app": "Survey",
+      "gap": "hydrodynamic routing"
+    },
+    {
+      "id": "N-017",
+      "status": "partial",
+      "tool": "Coastal app beach transect slope from DEM or elevation samples",
+      "gaps": [
+        "survey file import formats",
+        "profile smoothing"
+      ],
+      "evidence": "slope computed from sampled elevations with honest null handling for missing DEM cells",
+      "app": "Coastal app",
+      "gap": "survey file import"
+    },
+    {
+      "id": "N-018",
+      "status": "live",
+      "tool": "Survey app NOAA CO-OPS tide ingestion with reduced harmonic fit",
+      "gaps": [
+        "full constituent set",
+        "non-US station coverage"
+      ],
+      "evidence": "Wave 6 real water levels (station 8410140: 3057 observations, max 6.272 m) plus a least squares M2/S2/K1/O1 fit with residual RMS 0.3188 m (verify-survey-coastal 26/26).",
+      "app": "Survey",
+      "gap": "full constituent set and non-US coverage"
+    },
+    {
+      "id": "N-021",
+      "status": "partial",
+      "tool": "Marine: sea surface temperature readouts",
+      "gaps": [
+        "no map-registered SST imagery or animation frames"
+      ],
+      "evidence": "Live grid SST with 3-day hourly mean over 72 samples (Gwadar mean 25.6569 C verified) and div sparkline (verify-marine 52/52).",
+      "app": "Marine",
+      "gap": "no map-registered SST imagery or animation frames"
+    },
+    {
+      "id": "N-023",
+      "status": "partial",
+      "tool": "Marine: ocean current readouts",
+      "gaps": [
+        "no particle-advection renderer"
+      ],
+      "evidence": "Current velocity and direction with compass labels from the marine grid (Gwadar 0.4 km/h at 207 deg verified) (verify-marine 52/52).",
+      "app": "Marine",
+      "gap": "no particle-advection renderer"
+    },
+    {
+      "id": "O-005",
+      "status": "live",
+      "tool": "Field app custom data collection forms",
+      "gaps": [
+        "form logic branching"
+      ],
+      "evidence": "Wave 6 persisted form definitions with server-side schema validation and verbatim duplicate-key or select-without-options rejections (verify-field 28/28).",
+      "app": "Field",
+      "gap": "form logic branching"
+    },
+    {
+      "id": "O-011",
+      "status": "live",
+      "tool": "Field app dispatch summary board",
+      "gaps": [
+        "assignment dispatch to devices"
+      ],
+      "evidence": "Wave 6 per-form submission counts, last recorded time, geometry coverage and UTC today counts from real rows (verify-field 28/28).",
+      "app": "Field",
+      "gap": "assignment dispatch to devices"
+    },
+    {
+      "id": "O-014",
+      "status": "live",
+      "tool": "Field app real-time submission validation",
+      "gaps": [
+        "QA flag workflows"
+      ],
+      "evidence": "Wave 6 per-field coercion with verbatim issues for missing required, out-of-range, unlisted options and unknown keys (verify-field 28/28).",
+      "app": "Field",
+      "gap": "QA flag workflows"
+    },
+    {
+      "id": "O-025",
+      "status": "live",
+      "tool": "Map measure + save observation + GPS position button",
+      "gaps": [
+        "native field app packaging"
+      ],
+      "evidence": "v1.0.0 build ledger: Map app ships geodesic measure, location-anchored observation notes and the GPS position button; native field app packaging remains open.",
+      "app": "Map app",
+      "gap": "native field app packaging"
+    },
+    {
+      "id": "O-034",
+      "status": "partial",
+      "tool": "Workflows: straight-line route guidance",
+      "gaps": [
+        "no road-network routing or live navigation"
+      ],
+      "evidence": "Same workflow produces ordered visit legs with bearings (verify-workflows 70/70: legs 551.3/834.6/687.0/1215.7/900.9/1465.2 m).",
+      "app": "Workflows",
+      "gap": "no road-network routing or live navigation"
+    },
+    {
+      "id": "P-020",
+      "status": "live",
+      "tool": "Geo AI app robust anomaly detection",
+      "gaps": [
+        "no streaming detection"
+      ],
+      "evidence": "Wave 5 geoai.ts anomaly: MAD z-scores (0.6745*|x-median|/MAD), IQR rule, per-attribute breakdown, multivariate Mahalanobis with regularized covariance and a robust cutoff, all recomputed inline by the harness (verify-geoai 162/162).",
+      "app": "Geo AI",
+      "gap": "batch detection only, no streaming"
+    },
+    {
+      "id": "P-021",
+      "status": "partial",
+      "tool": "Geo AI app attribute anomaly scoring",
+      "evidence": "Wave 5 geoai.ts anomaly action applied to pasted point attributes with per-point contribution table (verify-geoai 162/162).",
+      "app": "Geo AI",
+      "gap": "attribute anomalies, not time-series sensor streams",
+      "gaps": [
+        "attribute anomalies, not time-series sensor streams",
+        "batch only"
+      ]
+    },
+    {
+      "id": "P-049",
+      "status": "partial",
+      "tool": "Place app geocode result signals",
+      "gaps": [
+        "composite confidence scoring",
+        "spatial implausibility engine",
+        "batch reports"
+      ],
+      "evidence": "v1.0.0 build ledger: Nominatim search results expose class, type and importance as basic confidence hints; composite scoring, spatial implausibility and batch reports remain open.",
+      "app": "Place app",
+      "gap": "composite confidence scoring, spatial implausibility engine, batch reports"
+    },
+    {
+      "id": "Q-010",
+      "status": "live",
+      "tool": "Governance app ISO 19115 core metadata editor",
+      "gaps": [
+        "full 19115 profile",
+        "XML export"
+      ],
+      "evidence": "Wave 6 metadata drafting from the real dataset row, JSON persistence in geo_os_metadata with server-recomputed valid flag and issue count, round-trip identical (verify-governance 39/39).",
+      "app": "Governance",
+      "gap": "full 19115 profile and XML export"
+    },
+    {
+      "id": "Q-011",
+      "status": "live",
+      "tool": "Governance app metadata validation",
+      "gaps": [
+        "schema-driven custom profiles"
+      ],
+      "evidence": "Wave 6 eight required-element checklist with WGS84 domain checks; removed elements flagged verbatim (verify-governance 39/39).",
+      "app": "Governance",
+      "gap": "schema-driven custom profiles"
+    },
+    {
+      "id": "Q-014",
+      "status": "live",
+      "tool": "Governance app lineage edge list",
+      "gaps": [
+        "column-level lineage",
+        "graph visual layout"
+      ],
+      "evidence": "Wave 6 real database edges dataset-to-layer-to-project plus dataset-to-metadata with live counts (verify-governance 39/39).",
+      "app": "Governance",
+      "gap": "column-level lineage and graph layout"
+    },
+    {
+      "id": "Q-017",
+      "status": "live",
+      "tool": "Governance app quality rule engine",
+      "gaps": [
+        "cross-dataset rules",
+        "scheduled runs"
+      ],
+      "evidence": "Wave 6 six rule kinds (required attribute, numeric range, allowed values, non-empty geometry, area range, bbox containment) with exact violation counts on planted fixtures (verify-governance 39/39).",
+      "app": "Governance",
+      "gap": "cross-dataset rules and schedules"
+    },
+    {
+      "id": "Q-018",
+      "status": "live",
+      "tool": "Governance app data profiling reports",
+      "gaps": [
+        "incremental profiling beyond memory scale"
+      ],
+      "evidence": "Wave 6 per-column type inference, null/unique counts, numeric min/max/mean/stddev with 10-bin histograms and top-5 categories, all exact on planted data (verify-governance 39/39).",
+      "app": "Governance",
+      "gap": "incremental profiling beyond memory scale"
+    },
+    {
+      "id": "Q-019",
+      "status": "live",
+      "tool": "Governance app geometry validity profiling",
+      "gaps": [
+        "pinch and spike detection",
+        "covers beyond the 2000 segment cap"
+      ],
+      "evidence": "Wave 6 six RFC 7946 rules with per-feature offender indices; planted bowtie self-intersection detected exactly (verify-governance 39/39).",
+      "app": "Governance",
+      "gap": "pinch and spike detection"
+    },
+    {
+      "id": "Q-026",
+      "status": "partial",
+      "tool": "Data app guided import with preview and validation",
+      "gaps": [
+        "guided import wizard UI (preview-before-commit flow)"
+      ],
+      "evidence": "v1.1.0 to v1.2.0 ledgers: GeoJSON, CSV/WKT, shapefile, KML, KMZ, GeoPackage, GML, DXF and GeoTIFF/COG drivers shipped with real fixtures and server-side validation; the guided import wizard UI (preview-before-commit flow) remains open.",
+      "app": "Data app",
+      "gap": "guided import wizard UI (preview-before-commit flow)"
+    },
+    {
+      "id": "R-003",
+      "status": "live",
+      "tool": "Research app Global Moran's I with seeded permutation p-values and knn or distance-band weights",
+      "gaps": [
+        "LISA cluster map rendering",
+        "bivariate Moran"
+      ],
+      "evidence": "research harness: permutation z and pseudo p match the independent recomputation; analytic E[I] = -1/(n-1) asserted; note names the randomization assumption",
+      "app": "Research app",
+      "gap": "LISA cluster map rendering"
+    },
+    {
+      "id": "R-008",
+      "status": "partial",
+      "tool": "Research app Clark-Evans nearest-neighbor point pattern test with a Monte Carlo null",
+      "gaps": [
+        "Ripley K function",
+        "quadrat analysis"
+      ],
+      "evidence": "clustered and grid fixtures give Monte Carlo R and p as expected; hull and bbox study areas both supported",
+      "app": "Research app",
+      "gap": "Ripley K function"
+    },
+    {
+      "id": "R-019",
+      "status": "partial",
+      "tool": "Stats: linked distribution graphics",
+      "gaps": [
+        "no box/violin/ECDF or brush-to-map link"
+      ],
+      "evidence": "Exact-edge histograms with Freedman-Diaconis default (verify-stats 150/150: 5 bins matched independent recomputation).",
+      "app": "Stats",
+      "gap": "no box/violin/ECDF or brush-to-map link"
+    },
+    {
+      "id": "R-021",
+      "status": "live",
+      "tool": "Stats: correlation significance machinery, now with the Research app permutation engine and spatial weights",
+      "gaps": [
+        "no LISA local indicators"
+      ],
+      "evidence": "the named gap (no permutation engine or spatial weights) is closed by the Research app Moran implementation: seeded permutations, knn and distance-band row-standardized weights",
+      "app": "Stats + Research app",
+      "gap": "no LISA local indicators"
+    },
+    {
+      "id": "R-022",
+      "status": "partial",
+      "tool": "Research app bootstrap confidence intervals for means and proportions (deterministic seeded)",
+      "gaps": [
+        "spatial block bootstrap",
+        "cross-validation framework"
+      ],
+      "evidence": "bootstrap fixtures reproduce interval bounds deterministically across runs",
+      "app": "Research app",
+      "gap": "spatial block bootstrap"
+    },
+    {
+      "id": "R-041",
+      "status": "partial",
+      "tool": "Stats: attribute descriptive engine",
+      "gaps": [
+        "no polygon-over-raster zonal extraction"
+      ],
+      "evidence": "Population/sample stddev, percentiles (R type 7), skewness/kurtosis with independence-verified exactness (verify-stats 150/150: mean 50.5, stddev to 1e-9).",
+      "app": "Stats",
+      "gap": "no polygon-over-raster zonal extraction"
+    },
+    {
+      "id": "S-004",
+      "status": "live",
+      "tool": "Admin app RBAC policy engine over persisted grants",
+      "gaps": [
+        "identity provider binding (roles presented via x-geoos-role)",
+        "row and column level security"
+      ],
+      "evidence": "Wave 6 persisted grant rows, allow/deny with verbatim reasons, self-enforcing mutating endpoints: viewer denied 403 with a persisted policy.denied audit row (verify-enterprise 23/23).",
+      "app": "Admin",
+      "gap": "identity provider binding"
+    },
+    {
+      "id": "S-005",
+      "status": "live",
+      "tool": "Admin app custom roles and permission matrix",
+      "gaps": [
+        "role hierarchies"
+      ],
+      "evidence": "Wave 6 custom role grant round trip; custom-role datasets:write allowed after grant (verify-enterprise 23/23).",
+      "app": "Admin",
+      "gap": "role hierarchies"
+    },
+    {
+      "id": "S-016",
+      "status": "live",
+      "tool": "Admin app usage metering",
+      "gaps": [
+        "per-key attribution"
+      ],
+      "evidence": "Wave 6 real upsert counters on route and UTC day; increments asserted across calls (verify-enterprise 23/23).",
+      "app": "Admin",
+      "gap": "per-key attribution"
+    },
+    {
+      "id": "S-018",
+      "status": "live",
+      "tool": "Admin app resource quotas",
+      "gaps": [
+        "hard enforcement middleware"
+      ],
+      "evidence": "Wave 6 quotas persisted in the documented __quota__ grant convention with live snapshot bars over real database counts (verify-enterprise 23/23).",
+      "app": "Admin",
+      "gap": "hard enforcement middleware"
+    },
+    {
+      "id": "S-019",
+      "status": "live",
+      "tool": "Admin app quota projection and budget alerts",
+      "gaps": [
+        "seasonality in the trend model"
+      ],
+      "evidence": "Wave 6 least squares projection over real daily totals with days-to-limit and the 80 percent alert flag (verify-enterprise 23/23).",
+      "app": "Admin",
+      "gap": "seasonality"
+    },
+    {
+      "id": "S-020",
+      "status": "live",
+      "tool": "Admin app append-only audit log",
+      "gaps": [
+        "export and retention policy"
+      ],
+      "evidence": "Wave 6 immutable audit rows for mutations and policy denials with identical verbatim policy reasons in detail (verify-enterprise 23/23).",
+      "app": "Admin",
+      "gap": "export and retention policy"
+    },
+    {
+      "id": "S-038",
+      "status": "partial",
+      "tool": "API Playground: per-request latency capture",
+      "gaps": [
+        "no aggregate SLO views or alerting"
+      ],
+      "evidence": "Per-request latency and status captured in request history (verify-playground 358/358).",
+      "app": "API Playground",
+      "gap": "no aggregate SLO views or alerting"
+    },
+    {
+      "id": "T-001",
+      "status": "partial",
+      "tool": "Reports: section-toggled report canvas",
+      "gaps": [
+        "fixed section order",
+        "no drag-drop page grid or undo-redo"
+      ],
+      "evidence": "Reports section canvas (Wave 1) plus Layout studio preset composition with live preview (verify-layout 113/113).",
+      "app": "Reports",
+      "gap": "fixed section order; no drag-drop page grid or undo-redo"
+    },
+    {
+      "id": "T-003",
+      "status": "partial",
+      "tool": "Reports: dynamic attribute inventory tables",
+      "gaps": [
+        "no sort/filter expressions or footer statistics"
+      ],
+      "evidence": "Dataset inventory tables bind to live DB rows with server-recomputed counts shown against stored counts with a match flag (verify-reports 56/56: tuples 3/3/0/0 and 4/0/2/2 identical).",
+      "app": "Reports",
+      "gap": "no sort/filter expressions or footer statistics"
+    },
+    {
+      "id": "T-012",
+      "status": "partial",
+      "tool": "Layout: per-sheet legend and bound text",
+      "gaps": [
+        "not per-feature atlas pages"
+      ],
+      "evidence": "Legend and bound text are per-sheet with real counts and computed scale (verify-layout 113/113).",
+      "app": "Layout",
+      "gap": "not per-feature atlas pages"
+    },
+    {
+      "id": "T-014",
+      "status": "live",
+      "tool": "Layout + Reports: headers, footers, page numbering",
+      "gaps": [
+        "fixed two-page model; overflow beyond 40 rows reported honestly"
+      ],
+      "evidence": "Multi-page print with Page 1 of 2 / Page 2 of 2 footers and continuation tables (verify-layout 113/113: 50 rows -> 6+40+4 overflow plan).",
+      "app": "Reports",
+      "gap": "fixed two-page model; overflow beyond 40 rows reported honestly"
+    },
+    {
+      "id": "T-021",
+      "status": "live",
+      "tool": "Export app: 8-format unified export engine",
+      "gaps": [
+        "no third-party driver plugin registry"
+      ],
+      "evidence": "Export suite shipped: GeoJSON (RFC 7946 winding fix), KML, KMZ, CSV, GPX, WKT, shapefile zip, SVG via POST /api/geoos/export; verify-exporters.mjs 143/143 including KML round trip through togeojson and shpjs independent parse of the in-house shapefile zip.",
+      "app": "Export app",
+      "gap": "no third-party driver plugin registry"
+    },
+    {
+      "id": "T-022",
+      "status": "live",
+      "tool": "Data app GeoJSON export",
+      "gaps": [
+        "property type coercion",
+        "non-WGS84 CRS declaration (export is RFC 7946 WGS84)"
+      ],
+      "evidence": "v1.0.0 build ledger: Data app GeoJSON export shipped; v1.1.0 ledger added precision control to the GeoJSON export path.",
+      "app": "Data app",
+      "gap": "property type coercion and non-WGS84 CRS declaration (export is RFC 7946 WGS84)"
+    },
+    {
+      "id": "T-024",
+      "status": "live",
+      "tool": "Export app: shapefile (.shp .shx .dbf .prj) writer",
+      "gaps": [
+        "Z/M shape types not written",
+        "2D only"
+      ],
+      "evidence": "In-house ESRI shapefile writer (100-byte header, BE record headers, types 1/8/3/5, dBASE III fields with turf-computed AREA_M2/LENGTH_M, WGS84 .prj); shpjs parses the produced zip back with matching feature counts and ring starts (verify-exporters 143/143).",
+      "app": "Export app",
+      "gap": "Z/M shape types not written; 2D only"
+    },
+    {
+      "id": "T-025",
+      "status": "live",
+      "tool": "Export app: KML/KMZ export with ExtendedData",
+      "gaps": [
+        "styles fixed per geometry kind, not per-feature symbology"
+      ],
+      "evidence": "KML 2.2 serializer with holes (innerBoundaryIs), MultiGeometry wrappers, ExtendedData from properties; KMZ real ZIP (STORE + CRC-32 table) validated byte-level and round-tripped through togeojson (verify-exporters 143/143).",
+      "app": "Export app",
+      "gap": "styles fixed per geometry kind, not per-feature symbology"
+    },
+    {
+      "id": "T-027",
+      "status": "live",
+      "tool": "Data app CSV export",
+      "gaps": [
+        "CSVW schema metadata",
+        "styled Excel workbooks"
+      ],
+      "evidence": "Data app CSV export (v1.0.0) plus Export app RFC 4180 CSV with real WKT geometry column incl holes (verify-exporters 143/143); CSVW and XLSX remain gaps.",
+      "app": "Data app",
+      "gap": "CSVW schema metadata, styled Excel workbooks"
+    },
+    {
+      "id": "T-039",
+      "status": "partial",
+      "tool": "Reports: report definitions with timestamps",
+      "gaps": [
+        "no version history or diff view"
+      ],
+      "evidence": "Definitions persist under geoos-report:<id> SystemSetting keys and reload identically (verify-reports 56/56: byte-identical fetch-back).",
+      "app": "Reports",
+      "gap": "no version history or diff view"
+    },
+    {
+      "id": "T-044",
+      "status": "partial",
+      "tool": "Reports: lineage-aware composition",
+      "gaps": [
+        "ships as one HTML/JSON doc, no packaged manifest"
+      ],
+      "evidence": "Composed doc carries per-dataset lineage (stored vs recomputed counts, verbatim warnings) (verify-reports 56/56).",
+      "app": "Reports",
+      "gap": "ships as one HTML/JSON doc, no packaged manifest"
+    },
+    {
+      "id": "U-022",
+      "status": "live",
+      "tool": "API Playground: live endpoint console",
+      "gaps": [
+        "terminal UI remains the Console app"
+      ],
+      "evidence": "38 endpoint methods over 22 paths live-testable with generated param forms, curl preview, latency and history; verifier walked all endpoints 31x200 + 5x201, zero 404s (verify-playground 358/358).",
+      "app": "API Playground",
+      "gap": "terminal UI remains the Console app"
+    },
+    {
+      "id": "U-042",
+      "status": "partial",
+      "tool": "Help app: human-readable API reference",
+      "gaps": [
+        "no machine-readable OpenAPI document",
+        "no API versioning or deprecation policy"
+      ],
+      "evidence": "30 documented methods over 19 paths with real curl examples; verifier hit every documented path with zero 404s (verify-help 79/79).",
+      "app": "Help",
+      "gap": "no machine-readable OpenAPI document; no API versioning or deprecation policy"
+    },
+    {
+      "id": "U-045",
+      "status": "partial",
+      "tool": "API Playground: in-app developer sandbox",
+      "gaps": [
+        "not an isolated per-developer environment"
+      ],
+      "evidence": "In-app live sandbox with history, replay and curl export against the real server (verify-playground 358/358).",
+      "app": "API Playground",
+      "gap": "not an isolated per-developer environment"
+    },
+    {
+      "id": "V-001",
+      "status": "partial",
+      "tool": "Disaster app bathtub inundation screening",
+      "evidence": "Wave 5 disaster.ts inundationScreening: queue-based flood fill connected to boundary or spill points, reported next to naive below-threshold marking, depth stats and affected inventory (verify-disaster 84/84).",
+      "app": "Disaster",
+      "gap": "screening only, no hydrodynamic routing",
+      "gaps": [
+        "screening only, no hydrodynamic routing",
+        "requires user DEM grid"
+      ]
+    },
+    {
+      "id": "V-002",
+      "status": "partial",
+      "tool": "Geohaz app live USGS earthquake exposure (magnitude classes, radius exposure, honest declared total)",
+      "gaps": [
+        "ShakeMap integration",
+        "ground motion or damage models"
+      ],
+      "evidence": "live USGS query cross-checked against the independent count endpoint for the route's own derived window; truncation reported honestly via the count endpoint fallback",
+      "app": "Geohaz app",
+      "gap": "ShakeMap integration"
+    },
+    {
+      "id": "V-003",
+      "status": "partial",
+      "tool": "Geohaz app slope-only landslide susceptibility prototype",
+      "gaps": [
+        "lithology, rainfall and curvature factors",
+        "calibration with frequency ratio or logistic regression"
+      ],
+      "evidence": "five contiguous slope classes with analytic boundary mapping and verbatim validation rejections; the prototype note ships in UI and API",
+      "app": "Geohaz app",
+      "gap": "lithology and rainfall factors"
+    },
+    {
+      "id": "V-004",
+      "status": "partial",
+      "tool": "Ag app Fosberg Fire Weather Index from real hourly wind, temperature and humidity",
+      "gaps": [
+        "fire behavior models",
+        "fuel layer integration"
+      ],
+      "evidence": "every fosberg value matches the retyped published formula across 168-hour real windows (Athens GA, Black Forest DE) with honest category bands",
+      "app": "Agriculture app",
+      "gap": "fire behavior models"
+    },
+    {
+      "id": "V-005",
+      "status": "partial",
+      "tool": "Disaster app cyclone wind footprint",
+      "evidence": "Wave 5 disaster.ts cycloneWindField: Holland 1980 parametric gradient wind with forward-motion superposition, Saffir-Simpson wind radii and per-asset category exposure (verify-disaster 84/84).",
+      "app": "Disaster",
+      "gap": "steady-state symmetric vortex, no track history or surge",
+      "gaps": [
+        "steady-state symmetric vortex",
+        "no track history or surge overlay"
+      ]
+    },
+    {
+      "id": "V-007",
+      "status": "partial",
+      "tool": "Workflows: hazard exposure census + Geohaz app buffer and earthquake exposure lists",
+      "gaps": [
+        "no exposure schema editor",
+        "no loss estimation"
+      ],
+      "evidence": "census plus asset exposure counts with per-asset distances from the trace buffer and earthquake tools (geohaz harness)",
+      "app": "Workflows + Geohaz app",
+      "gap": "no loss estimation"
+    },
+    {
+      "id": "V-009",
+      "status": "live",
+      "tool": "Disaster app flood loss estimation",
+      "gaps": [
+        "flood curves only",
+        "no aggregate portfolio modules"
+      ],
+      "evidence": "Wave 5 disaster.ts floodDamage: HAZUS-style 16-knot depth-damage curves for residential one-story, residential multi-story and commercial, per-building percent and dollar damage, content damage, occupancy aggregates, deterministic sensitivity band (verify-disaster 84/84).",
+      "app": "Disaster",
+      "gap": "flood depth-damage only; no quake or wind loss modules"
+    },
+    {
+      "id": "V-018",
+      "status": "partial",
+      "tool": "Disaster app evacuation accessibility; Geohaz capacity-aware shelter assignment",
+      "gaps": [
+        "network-based routing",
+        "great-circle plus detour factor, not graph routing"
+      ],
+      "evidence": "the evacuation fixture partition is reproduced exactly (S1 400, S2 250, S3 180, S4 0, zero unassigned) with capacity overflow reported honestly Wave 5 upgrade: disaster.ts evacuationAccess adds nearest-shelter times with detour ratio, threshold underserved verdicts, road-capacity clearing hours and a greedy supply prepositioning plan explicitly labeled a heuristic (verify-disaster 84/84).",
+      "app": "Disaster",
+      "gap": "network-based routing"
+    },
+    {
+      "id": "V-019",
+      "status": "partial",
+      "tool": "Workflows: hazard zone activation input",
+      "gaps": [
+        "no zone versioning",
+        "no address crosswalks"
+      ],
+      "evidence": "Same verified workflow classifies assets inside/outside buffered hazard zones (verify-workflows 70/70: inside 4/4 exact).",
+      "app": "Workflows",
+      "gap": "no zone versioning; no address crosswalks"
+    },
+    {
+      "id": "V-023",
+      "status": "partial",
+      "tool": "Disaster app shelter capacity allocation",
+      "evidence": "Wave 5 disaster.ts evacuation prepositioning: shelter capacities and greedy ton-km allocation with unmet tons reported (verify-disaster 84/84).",
+      "app": "Disaster",
+      "gap": "allocation only, no persistent shelter registry",
+      "gaps": [
+        "allocation only, no persistent shelter registry"
+      ]
+    },
+    {
+      "id": "V-029",
+      "status": "partial",
+      "tool": "Disaster app readiness audit",
+      "evidence": "Wave 5 disaster.ts readinessAudit: 20 weighted checklist items across risk, resources, communications and drills, aggregate score, letter grade, critical gaps, explicit non-certification framing (verify-disaster 84/84).",
+      "app": "Disaster",
+      "gap": "self-assessment checklist, not an exercise simulator",
+      "gaps": [
+        "self-assessment checklist, not an exercise simulator"
+      ]
+    },
+    {
+      "id": "W-002",
+      "status": "partial",
+      "tool": "Research app keyed AOI change summary with a geometry fallback and honest upper bounds",
+      "gaps": [
+        "imagery pixel change detection",
+        "spectral index change"
+      ],
+      "evidence": "keyed diff 2 added / 1 removed / 1 changed / 3 unchanged exact on the AOI fixtures; geometry-fallback mode discloses upper bounds instead of pretending identity",
+      "app": "Research app",
+      "gap": "imagery pixel change detection"
+    },
+    {
+      "id": "W-011",
+      "status": "partial",
+      "tool": "Intel app watchlist proximity monitor",
+      "evidence": "Wave 5 intel.ts watchlist: great-circle distances, inside or near or clear verdicts, exponential half-life relevance decay, priority list with the formula shown per row (verify-intel 110/110).",
+      "app": "Intel",
+      "gap": "static positions only, no automated tracking or feeds",
+      "gaps": [
+        "static positions only",
+        "no automated tracking or feeds"
+      ]
+    },
+    {
+      "id": "W-018",
+      "status": "partial",
+      "tool": "Intel app patrol corridor coverage",
+      "evidence": "Wave 5 intel.ts patrol: route length, segment-rectangle corridor area with endcaps, POI coverage percent, gap ranking and greedy insertion order (verify-intel 110/110).",
+      "app": "Intel",
+      "gap": "corridor is a segment-rectangle approximation",
+      "gaps": [
+        "corridor is a segment-rectangle approximation",
+        "static route input"
+      ]
+    },
+    {
+      "id": "W-019",
+      "status": "live",
+      "tool": "Intel app hotspot KDE and DBSCAN; Search app geocoding quality hint",
+      "gaps": [
+        "user-supplied incidents only, no call feed integration",
+        "no batch record geocoding",
+        "no match-rate statistics panel"
+      ],
+      "evidence": "Forward and reverse geocoding over Nominatim with importance score surfaced (verify-geocode 37/37: Karachi 24.8546842/67.0207055, reverse Brandenburg Gate resolved). Wave 5 upgrade: intel.ts kde + dbscan deliver Gaussian KDE with Silverman and Scott rules and leave-one-out likelihood comparison plus real DBSCAN with core and border classification, cluster stats and convex hull area, harness recomputes single-Gaussian densities and hand-built cluster labels exactly (verify-intel 110/110).",
+      "app": "Intel",
+      "gap": "user-supplied incidents only, no call feed integration; no batch geocoding"
+    },
+    {
+      "id": "W-031",
+      "status": "partial",
+      "tool": "Converter + measure",
+      "gaps": [
+        "USNG and national grid reference systems (MGRS shipped v1.1.0)",
+        "batch conversion",
+        "datum transformation parameters"
+      ],
+      "evidence": "converter DD/DMS/MGRS (v1.1.0) plus Console dms2dd/mgrs/mgrsfwd/dist/area/crs commands verified against independent math (verify-console 39/39: MGRS 42R TN 98038 51004 -> 67.00110418, 24.86069641, 0.581 m from documented reference; dms2dd S 24 51 00 E 67 00 30 exact).",
+      "app": "Converter app",
+      "gap": "USNG and national grids, batch conversion, datum transformation parameters"
+    },
+    {
+      "id": "W-032",
+      "status": "partial",
+      "tool": "Research app line of sight with Earth curvature and refraction k",
+      "gaps": [
+        "full viewshed raster",
+        "illumination modeling"
+      ],
+      "evidence": "12 km flat fixture correctly curvature-blocked within 0.05 m of the analytic 2 - D^2/(8kR) closed form; short profile visible; ridge fixture blocked as expected",
+      "app": "Research app",
+      "gap": "full viewshed raster"
+    },
+    {
+      "id": "W-033",
+      "status": "partial",
+      "tool": "Search app: place verification lookup",
+      "gaps": [
+        "no media register or provenance records"
+      ],
+      "evidence": "Live landmark/place lookup feeding map verification context with OSM attribution (verify-geocode 37/37).",
+      "app": "Search",
+      "gap": "no media register or provenance records"
+    },
+    {
+      "id": "X-001",
+      "status": "partial",
+      "tool": "Cadastre: fabric analysis (read-only)",
+      "gaps": [
+        "no shared-boundary editing or COGO entry"
+      ],
+      "evidence": "Read-only analysis over imported polygon fabrics with adjacency and conformance facts (verify-cadastre 60/60).",
+      "app": "Cadastre",
+      "gap": "no shared-boundary editing or COGO entry"
+    },
+    {
+      "id": "X-013",
+      "status": "partial",
+      "tool": "Cadastre: subdivision review facts",
+      "gaps": [
+        "no subdivision rules (lot size, frontage)"
+      ],
+      "evidence": "Area/adjacency/gap/overlap facts for review (verify-cadastre 60/60).",
+      "app": "Cadastre",
+      "gap": "no subdivision rules (lot size, frontage)"
+    },
+    {
+      "id": "X-016",
+      "status": "live",
+      "tool": "Cadastre: parcel fabric conformance audit",
+      "gaps": [
+        "tolerances fixed, not per-fabric policy"
+      ],
+      "evidence": "Register with area/perimeter/validity/holes/vertex counts plus exact duplicate detection; 5 designed parcels at 10000.00 m2 verified rel err 0.000% (verify-cadastre 60/60).",
+      "app": "Cadastre",
+      "gap": "tolerances fixed, not per-fabric policy"
+    },
+    {
+      "id": "X-019",
+      "status": "partial",
+      "tool": "Cadastre: parcel inquiry lookup",
+      "gaps": [
+        "no public-facing viewer or disclosure controls"
+      ],
+      "evidence": "Id-substring lookup over the register (verify-cadastre 60/60: FARM finds FARM-77).",
+      "app": "Cadastre",
+      "gap": "no public-facing viewer or disclosure controls"
+    },
+    {
+      "id": "X-021",
+      "status": "partial",
+      "tool": "Cadastre: overlap suspect review",
+      "gaps": [
+        "centroid approximation, no polygon clipping",
+        "no map overlay of overlap geometry"
+      ],
+      "evidence": "Exact duplicate detection plus bbox+centroid suspect pairs honestly labeled (verify-cadastre 60/60).",
+      "app": "Cadastre",
+      "gap": "centroid approximation, no polygon clipping; no map overlay of overlap geometry"
+    },
+    {
+      "id": "Y-001",
+      "status": "partial",
+      "tool": "Network: transport graph construction",
+      "gaps": [
+        "no versioned snapshots or source conflation"
+      ],
+      "evidence": "Graph build from line features with junction merge tolerance, components and sizes verified on a 3x3 street grid (verify-network 62/62: 9 nodes, 12 edges, 1 component).",
+      "app": "Network",
+      "gap": "no versioned snapshots or source conflation"
+    },
+    {
+      "id": "Y-006",
+      "status": "live",
+      "tool": "Network: distance service areas",
+      "gaps": [
+        "no time isochrones",
+        "edge-based approximation, no polygon boundary output"
+      ],
+      "evidence": "Dijkstra reach over the edge graph with reachable stats and GeoJSON overlay verified exact vs analytic grid reach (verify-network 62/62: 250 m reaches all 1202.882 m).",
+      "app": "Network",
+      "gap": "no time isochrones; edge-based approximation, no polygon boundary output"
+    },
+    {
+      "id": "Y-021",
+      "status": "live",
+      "tool": "Network: linear referencing",
+      "gaps": [
+        "no asset attribute event editing against measures"
+      ],
+      "evidence": "Chainage stations, point-at-measure with bearing and snap-to-route with station capture verified exact (verify-network 62/62: pointAt 150 m offset 0.0000 m from analytic).",
+      "app": "Network",
+      "gap": "no asset attribute event editing against measures"
+    },
+    {
+      "id": "Y-022",
+      "status": "partial",
+      "tool": "Network: interval segmentation primitive",
+      "gaps": [
+        "no condition data model or ratings"
+      ],
+      "evidence": "Chainage interval segmentation (verify-network 62/62: 33 stations on the grid).",
+      "app": "Network",
+      "gap": "no condition data model or ratings"
+    },
+    {
+      "id": "Y-030",
+      "status": "partial",
+      "tool": "Network: disruption stress analysis inputs",
+      "gaps": [
+        "no scenario simulation or rerouting"
+      ],
+      "evidence": "Cut-node and component analysis with brute-force articulation detection (verify-network 62/62: pendant line yields exactly 1 cut node).",
+      "app": "Network",
+      "gap": "no scenario simulation or rerouting"
+    },
+    {
+      "id": "Z-003",
+      "status": "live",
+      "tool": "Utilities app connectivity tracing and isolation planning",
+      "gaps": [
+        "directed and switch-aware tracing"
+      ],
+      "evidence": "Wave 6 upstream/downstream as closure semantics with BFS verification of every closure set; minimal valve or switch isolation proven by independent re-traversal (verify-survey-utilities 30/30).",
+      "app": "Utilities",
+      "gap": "directed and switch-aware tracing"
+    },
+    {
+      "id": "Z-006",
+      "status": "live",
+      "tool": "Utilities app outage footprint and restoration ordering",
+      "gaps": [
+        "crew scheduling optimisation"
+      ],
+      "evidence": "Wave 6 greedy restoration that provably restores all customers with per-step customer counts on a hand-built network (verify-survey-utilities 30/30).",
+      "app": "Utilities",
+      "gap": "crew scheduling optimisation"
+    },
+    {
+      "id": "Z-008",
+      "status": "live",
+      "tool": "Utilities app least-cost route alternatives",
+      "gaps": [
+        "multiple ranked alternatives",
+        "cost surfaces from raster data"
+      ],
+      "evidence": "Wave 6 A* with 8-neighbourhood, diagonal cost fixed (geometric step length), and a wall constraint forcing 62 penalised cells (verify-survey-utilities 30/30).",
+      "app": "Utilities",
+      "gap": "multiple ranked alternatives"
+    },
+    {
+      "id": "Z-009",
+      "status": "live",
+      "tool": "Utilities app constraint screening for routing",
+      "gaps": [
+        "soft versus hard constraint classes"
+      ],
+      "evidence": "Wave 6 point-in-polygon cell penalties with oriented [lat, lon] rings; detour length and penalty cost both verified (verify-survey-utilities 30/30).",
+      "app": "Utilities",
+      "gap": "soft versus hard constraint classes"
+    },
+    {
+      "id": "Z-010",
+      "status": "live",
+      "tool": "Utilities app 49 CFR 192.5 class location analysis",
+      "gaps": [
+        "structure counts from live imagery"
+      ],
+      "evidence": "Wave 6 sliding one-mile windows with 220-yard building counts, Class 1 to 4 including the 4-story rule, along-distance restricted to each window (verify-survey-utilities 30/30).",
+      "app": "Utilities",
+      "gap": "live structure counts"
+    },
+    {
+      "id": "Z-011",
+      "status": "partial",
+      "tool": "Network: pipe network connectivity + Energy app Voronoi catchment zones",
+      "gaps": [
+        "no hydraulics or pressure solvers",
+        "no directed or switch-aware tracing"
+      ],
+      "evidence": "connectivity tracing plus deterministic Voronoi catchment partition on real point sets with degenerate-case handling (energy harness)",
+      "app": "Network + Energy app",
+      "gap": "no hydraulics or pressure solvers"
+    },
+    {
+      "id": "Z-012",
+      "status": "partial",
+      "tool": "Network: network mapping and lengths",
+      "gaps": [
+        "no hydraulics or facilities schema"
+      ],
+      "evidence": "Network build with measured lengths over imported line datasets (verify-network 62/62: total length 1202.882 m exact).",
+      "app": "Network",
+      "gap": "no hydraulics or facilities schema"
+    },
+    {
+      "id": "Z-014",
+      "status": "partial",
+      "tool": "Energy app demand proxy zones from polygon area and population weights",
+      "gaps": [
+        "metered consumption data",
+        "weather-driven load models"
+      ],
+      "evidence": "deterministic demand zones on real polygon attributes with typed validation errors",
+      "app": "Energy app",
+      "gap": "metered consumption data"
+    },
+    {
+      "id": "Z-016",
+      "status": "partial",
+      "tool": "Energy app solar position, air mass and clear-sky irradiance and daily insolation",
+      "gaps": [
+        "satellite-derived actual irradiance",
+        "weather-adjusted PV output",
+        "shading geometry"
+      ],
+      "evidence": "NOAA solar geometry equations with known-answer checks at Karachi equinox inside the energy harness bounds",
+      "app": "Energy app",
+      "gap": "satellite-derived actual irradiance"
+    },
+    {
+      "id": "Z-018",
+      "status": "partial",
+      "tool": "Energy app wind rose from real Open-Meteo hourly wind with calm and invalid-row accounting",
+      "gaps": [
+        "offshore-specific wind datasets",
+        "measure-correlate-predict"
+      ],
+      "evidence": "16-sector rose built from real hourly rows with typed invalid-row accounting and an honest cache flag",
+      "app": "Energy app",
+      "gap": "offshore wind datasets"
+    },
+    {
+      "id": "Z-019",
+      "status": "partial",
+      "tool": "Energy app terrain profile sampling along a line with max gradient flag",
+      "gaps": [
+        "sag and clearance math",
+        "LiDAR point profiles"
+      ],
+      "evidence": "profile sampling verified on the energy fixture; the USGS EPQS source is in a real upstream outage with the honest typed 502 path proven and the Open-Meteo elevation source verified live",
+      "app": "Energy app",
+      "gap": "sag and clearance math"
+    }
+  ]
 }

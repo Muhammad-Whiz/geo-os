@@ -5,7 +5,7 @@
 import { create } from "zustand";
 import type { Fc } from "./types";
 
-export type AppId = "map" | "catalogue" | "data" | "analysis" | "converter" | "place" | "projects" | "departments" | "status" | "rasterlab" | "export" | "viewer3d" | "workflows" | "reports" | "search" | "table" | "console" | "help" | "layout" | "hydro" | "marine" | "network" | "cadastre" | "stats" | "playground" | "ag" | "coastal" | "energy" | "research" | "geohaz" | "built" | "drone" | "env" | "urban" | "disaster" | "intel" | "geoai";
+export type AppId = "map" | "catalogue" | "data" | "analysis" | "converter" | "place" | "projects" | "departments" | "status" | "rasterlab" | "export" | "viewer3d" | "workflows" | "reports" | "search" | "table" | "console" | "help" | "layout" | "hydro" | "marine" | "network" | "cadastre" | "stats" | "playground" | "ag" | "coastal" | "energy" | "research" | "geohaz" | "built" | "drone" | "env" | "urban" | "disaster" | "intel" | "geoai" | "survey" | "governance" | "admin" | "utilities" | "surveying" | "field";
 
 export type LayerItem = {
   key: string;

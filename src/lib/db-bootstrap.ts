@@ -434,6 +434,61 @@ const INDEXES: string[] = [
   `CREATE INDEX IF NOT EXISTS "geo_os_layers_datasetId_idx" ON "geo_os_layers"("datasetId")`,
   `ALTER TABLE "geo_os_datasets" ADD COLUMN IF NOT EXISTS "previewDataUrl" TEXT`,
   `CREATE INDEX IF NOT EXISTS "geo_os_datasets_createdAt_idx" ON "geo_os_datasets"("createdAt")`,
+  // GEO OS wave 6 tables (governance, enterprise, field ops)
+  `CREATE TABLE IF NOT EXISTS "geo_os_metadata" (
+    "id" TEXT PRIMARY KEY,
+    "datasetId" TEXT NOT NULL,
+    "standard" TEXT NOT NULL DEFAULT 'iso19115-core',
+    "contentJson" TEXT NOT NULL,
+    "valid" BOOLEAN NOT NULL DEFAULT false,
+    "issueCount" INTEGER NOT NULL DEFAULT 0,
+    "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "updatedAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP
+  )`,
+  `CREATE TABLE IF NOT EXISTS "geo_os_audit_events" (
+    "id" TEXT PRIMARY KEY,
+    "actor" TEXT NOT NULL,
+    "action" TEXT NOT NULL,
+    "target" TEXT NOT NULL,
+    "detailJson" TEXT,
+    "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP
+  )`,
+  `CREATE TABLE IF NOT EXISTS "geo_os_role_grants" (
+    "id" TEXT PRIMARY KEY,
+    "role" TEXT NOT NULL,
+    "resource" TEXT NOT NULL,
+    "actionsJson" TEXT NOT NULL,
+    "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "updatedAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP
+  )`,
+  `CREATE TABLE IF NOT EXISTS "geo_os_usage_counters" (
+    "id" TEXT PRIMARY KEY,
+    "route" TEXT NOT NULL,
+    "day" TEXT NOT NULL,
+    "count" INTEGER NOT NULL DEFAULT 0,
+    "updatedAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP
+  )`,
+  `CREATE TABLE IF NOT EXISTS "geo_os_field_forms" (
+    "id" TEXT PRIMARY KEY,
+    "title" TEXT NOT NULL,
+    "description" TEXT,
+    "fieldsJson" TEXT NOT NULL,
+    "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "updatedAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP
+  )`,
+  `CREATE TABLE IF NOT EXISTS "geo_os_field_submissions" (
+    "id" TEXT PRIMARY KEY,
+    "formId" TEXT NOT NULL REFERENCES "geo_os_field_forms"("id") ON DELETE CASCADE,
+    "dataJson" TEXT NOT NULL,
+    "geometryJson" TEXT,
+    "collectedBy" TEXT,
+    "recordedAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP
+  )`,
+  `CREATE UNIQUE INDEX IF NOT EXISTS "geo_os_metadata_datasetId_standard_key" ON "geo_os_metadata"("datasetId", "standard")`,
+  `CREATE INDEX IF NOT EXISTS "geo_os_audit_events_createdAt_idx" ON "geo_os_audit_events"("createdAt")`,
+  `CREATE UNIQUE INDEX IF NOT EXISTS "geo_os_role_grants_role_resource_key" ON "geo_os_role_grants"("role", "resource")`,
+  `CREATE UNIQUE INDEX IF NOT EXISTS "geo_os_usage_counters_route_day_key" ON "geo_os_usage_counters"("route", "day")`,
+  `CREATE INDEX IF NOT EXISTS "geo_os_field_submissions_formId_idx" ON "geo_os_field_submissions"("formId")`,
 ]
 
 // Application-specific advisory lock key (arbitrary constant, stable across
@@ -475,6 +530,12 @@ async function schemaComplete(client: PrismaClient | TransactionClient): Promise
      AND to_regclass('public."geo_os_projects"') IS NOT NULL
      AND to_regclass('public."geo_os_datasets"') IS NOT NULL
      AND to_regclass('public."geo_os_layers"') IS NOT NULL
+     AND to_regclass('public."geo_os_metadata"') IS NOT NULL
+     AND to_regclass('public."geo_os_audit_events"') IS NOT NULL
+     AND to_regclass('public."geo_os_role_grants"') IS NOT NULL
+     AND to_regclass('public."geo_os_usage_counters"') IS NOT NULL
+     AND to_regclass('public."geo_os_field_forms"') IS NOT NULL
+     AND to_regclass('public."geo_os_field_submissions"') IS NOT NULL
     ) AS tables_ok,
     EXISTS (SELECT 1 FROM information_schema.columns WHERE table_schema = 'public' AND table_name = 'Camera' AND column_name = 'streamKey') AS cam_cols_ok,
     EXISTS (SELECT 1 FROM information_schema.columns WHERE table_schema = 'public' AND table_name = 'Connector' AND column_name = 'mediaKey') AS conn_cols_ok,

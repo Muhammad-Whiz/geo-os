@@ -584,3 +584,79 @@ model GeoOsLayer {
 
   @@map("geo_os_layers")
 }
+
+// ---------- GEO OS wave 6: governance, enterprise, field ops ----------
+
+model GeoOsMetadata {
+  id String @id @default(cuid())
+  datasetId String
+  standard String @default("iso19115-core")
+  contentJson String // ISO 19115-style metadata document as JSON
+  valid Boolean @default(false)
+  issueCount Int @default(0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([datasetId, standard])
+  @@map("geo_os_metadata")
+}
+
+model GeoOsAuditEvent {
+  id String @id @default(cuid())
+  actor String
+  action String
+  target String
+  detailJson String?
+  createdAt DateTime @default(now())
+
+  @@index([createdAt])
+  @@map("geo_os_audit_events")
+}
+
+model GeoOsRoleGrant {
+  id String @id @default(cuid())
+  role String
+  resource String
+  actionsJson String // JSON array of allowed actions
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([role, resource])
+  @@map("geo_os_role_grants")
+}
+
+model GeoOsUsageCounter {
+  id String @id @default(cuid())
+  route String
+  day String // YYYY-MM-DD
+  count Int @default(0)
+  updatedAt DateTime @updatedAt
+
+  @@unique([route, day])
+  @@map("geo_os_usage_counters")
+}
+
+model GeoOsFieldForm {
+  id String @id @default(cuid())
+  title String
+  description String?
+  fieldsJson String // JSON array of field definitions
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  submissions GeoOsFieldSubmission[]
+
+  @@map("geo_os_field_forms")
+}
+
+model GeoOsFieldSubmission {
+  id String @id @default(cuid())
+  formId String
+  form GeoOsFieldForm @relation(fields: [formId], references: [id], onDelete: Cascade)
+  dataJson String // JSON object of field values
+  geometryJson String? // GeoJSON geometry of the observation
+  collectedBy String?
+  recordedAt DateTime @default(now())
+
+  @@index([formId])
+  @@map("geo_os_field_submissions")
+}
