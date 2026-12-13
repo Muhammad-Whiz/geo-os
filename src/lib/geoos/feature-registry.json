@@ -393,17 +393,73 @@
       "gap": "transit and Crandall variants"
     },
     {
+      "id": "C-008",
+      "status": "live",
+      "tool": "Topo app gridded DEM interpolation",
+      "gaps": [
+        "kriging and variogram variants live in Research",
+        "anisotropic models"
+      ],
+      "evidence": "Wave 7 IDW gridding from scattered elevation points with exact at-point recovery on a planted plane (verify-topo 23/23).",
+      "app": "Topo",
+      "gap": "kriging variants covered in Research"
+    },
+    {
+      "id": "C-014",
+      "status": "live",
+      "tool": "Topo app contour generation",
+      "gaps": [
+        "smoothing and generalization (C-016 stays planned)",
+        "label placement"
+      ],
+      "evidence": "Wave 7 marching squares with linear edge interpolation over the DEM grid; contour geojson MultiLineString per level (verify-topo 23/23).",
+      "app": "Topo",
+      "gap": "smoothing and generalization"
+    },
+    {
       "id": "C-018",
       "status": "live",
-      "tool": "Analysis spot elevation (Open-Meteo Copernicus DEM GLO-90)",
+      "tool": "Topo app spot elevation queries",
       "gaps": [
-        "TIN/grid/point surface sources",
-        "snap to survey points"
+        "adaptive densification (C-019 stays planned)"
       ],
       "note": "batch sampling along drawn lines included; slope is an approximate estimate from offset samples",
-      "evidence": "v1.0.0 build ledger: spot elevation via Open-Meteo Copernicus DEM GLO-90 with approximate slope from offset samples and batch sampling along lines; browser verified at Lahore 220 m.",
-      "app": "Analysis app",
-      "gap": "TIN/grid/point surface sources and snap to survey points"
+      "evidence": "Wave 7 bilinear spot queries with honest inside/outside flags; outside queries return nearest-cell values flagged, not faked (verify-topo 23/23).",
+      "app": "Topo",
+      "gap": "adaptive densification"
+    },
+    {
+      "id": "C-020",
+      "status": "live",
+      "tool": "Topo app slope analysis",
+      "gaps": [
+        "slope units beyond degrees"
+      ],
+      "evidence": "Wave 7 Horn 3x3 finite difference slope rasters matching the analytic tilted-plane slope within 0.6 degrees (verify-topo 23/23).",
+      "app": "Topo",
+      "gap": "slope unit options"
+    },
+    {
+      "id": "C-021",
+      "status": "live",
+      "tool": "Topo app aspect analysis",
+      "gaps": [
+        "aspect-driven products"
+      ],
+      "evidence": "Wave 7 Horn aspect rasters with an 8-bin compass histogram and honest flat-cell exclusion below 0.1 degrees (verify-topo 23/23).",
+      "app": "Topo",
+      "gap": "aspect-driven products"
+    },
+    {
+      "id": "C-022",
+      "status": "live",
+      "tool": "Topo app hillshade and relief shading",
+      "gaps": [
+        "multi-directional hillshade"
+      ],
+      "evidence": "Wave 7 relative radiance hillshade with sun azimuth and altitude parameters and disclosed border handling (verify-topo 23/23).",
+      "app": "Topo",
+      "gap": "multi-directional hillshade"
     },
     {
       "id": "D-001",
@@ -500,15 +556,15 @@
     },
     {
       "id": "E-021",
-      "status": "partial",
-      "tool": "Raster Lab: NDVI spectral index",
+      "status": "live",
+      "tool": "RS app spectral index library with zonal statistics and change",
       "gaps": [
-        "only NDVI direct; other indices reachable via band math",
-        "no sensor-aware mapping tables with citations"
+        "atmospheric correction inputs",
+        "radiometric calibration"
       ],
-      "evidence": "NDVI (nir-red)/(nir+red) with 1-based band overrides, nodata passthrough and stats verified cell-exact on a generated 4-band fixture (verify-raster-lab 51/51, mean 0.303364 matched).",
-      "app": "Raster Lab",
-      "gap": "only NDVI direct; other indices reachable via band math; no sensor-aware mapping tables with citations"
+      "evidence": "Wave 7 six indices (NDVI, NDWI, NDBI, SAVI, EVI, NBR) per pixel over aligned band grids with alignment enforcement, polygon zonal stats with exact planted means, and threshold change detection (verify-rs 22/22).",
+      "app": "RS",
+      "gap": "calibration and correction inputs"
     },
     {
       "id": "E-025",

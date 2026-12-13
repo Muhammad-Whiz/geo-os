@@ -92,7 +92,7 @@ const SAMPLE_FC: Record<string, unknown> = {
 };
 
 // ---------------------------------------------------------------------------
-// ENDPOINTS catalogue (derived from the route files; 34 paths, 50 methods)
+// ENDPOINTS catalogue (derived from the route files; 40 paths, 62 methods)
 // ---------------------------------------------------------------------------
 
 export const ENDPOINTS: PlaygroundEndpoint[] = [
@@ -792,6 +792,128 @@ export const ENDPOINTS: PlaygroundEndpoint[] = [
     sampleBody: {"action":"kmeans","data":{"type":"FeatureCollection","features":[{"type":"Feature","properties":{"ndvi":0.6,"elev":4},"geometry":{"type":"Point","coordinates":[1,1]}},{"type":"Feature","properties":{"ndvi":0.61,"elev":5},"geometry":{"type":"Point","coordinates":[1.2,1.1]}},{"type":"Feature","properties":{"ndvi":0.1,"elev":30},"geometry":{"type":"Point","coordinates":[9,9]}},{"type":"Feature","properties":{"ndvi":0.11,"elev":31},"geometry":{"type":"Point","coordinates":[9.2,9.1]}}]},"params":{"k":2,"seed":7}},
     requiresFile: false,
   },
+  // ---- Wave 6 verticals ---------------------------------------------------
+  {
+    id: "survey-cap",
+    method: "GET",
+    path: "/api/geoos/survey",
+    group: "Verticals",
+    description: "Survey capability board: department N hydrography and coastal vertical (sounding QC, gridding, contours, transects, inundation, NOAA CO-OPS tides).",
+    params: [],
+    sampleBody: null,
+    requiresFile: false,
+  },
+  {
+    id: "survey-run",
+    method: "POST",
+    path: "/api/geoos/survey",
+    group: "Verticals",
+    description: "Survey tools: robust MAD sounding QC, IDW bathymetric gridding, marching squares contours, shoalest selection, DSAS transects, connectivity-enforced SLR inundation, NOAA CO-OPS water levels with a reduced harmonic fit. Sample runs QC on a 5-point line with one 500 m outlier.",
+    params: [{ name: "action", in: "body", type: "json", required: true, description: "action: JSON body field (see the route GET capability board for the full schema)." }, { name: "soundings", in: "body", type: "json", required: true, description: "soundings: array of {lat, lon, depthM} observations." }],
+    sampleBody: {"action":"sounding-qc","soundings":[{"lat":24.7,"lon":67.0,"depthM":5},{"lat":24.705,"lon":67.0,"depthM":11},{"lat":24.71,"lon":67.0,"depthM":17},{"lat":24.715,"lon":67.0,"depthM":23},{"lat":24.72,"lon":67.0,"depthM":29},{"lat":24.71,"lon":67.005,"depthM":500}]},
+    requiresFile: false,
+  },
+  {
+    id: "governance-cap",
+    method: "GET",
+    path: "/api/geoos/governance",
+    group: "Verticals",
+    description: "Governance capability board: department Q data infrastructure vertical (profiling, validity, ISO 19115 metadata, quality rules, lineage).",
+    params: [],
+    sampleBody: null,
+    requiresFile: false,
+  },
+  {
+    id: "governance-run",
+    method: "POST",
+    path: "/api/geoos/governance",
+    group: "Verticals",
+    description: "Data governance on real stored datasets. Sample validates a minimal ISO 19115 core document without touching the database (persistence actions like save-metadata also exist).",
+    params: [{ name: "action", in: "body", type: "json", required: true, description: "action: JSON body field (see the route GET capability board for the full schema)." }, { name: "doc", in: "body", type: "json", required: true, description: "doc: metadata document object or JSON string." }],
+    sampleBody: {"action":"validate-metadata","doc":{"fileIdentifier":"demo","title":"Demo","abstract":"Minimal valid core metadata.","geographicExtent":{"west":67,"south":24.8,"east":67.1,"north":24.9},"dateStamp":"2026-12-14","metadataContact":"GEO OS","language":"eng","charset":"utf8"}},
+    requiresFile: false,
+  },
+  {
+    id: "enterprise-cap",
+    method: "GET",
+    path: "/api/geoos/enterprise",
+    group: "Verticals",
+    description: "Enterprise capability board: department S vertical (RBAC policy engine, audit log, usage metering, quotas) with the honest SSO gap note.",
+    params: [],
+    sampleBody: null,
+    requiresFile: false,
+  },
+  {
+    id: "enterprise-run",
+    method: "POST",
+    path: "/api/geoos/enterprise",
+    group: "Verticals",
+    description: "Policy evaluation and enterprise state. Sample evaluates the default matrix (admin allowed on admin:manage); mutating actions require the x-geoos-role header to carry an allowed role.",
+    params: [{ name: "action", in: "body", type: "json", required: true, description: "action: JSON body field (see the route GET capability board for the full schema)." }, { name: "role", in: "body", type: "json", required: true, description: "role: role name to evaluate." }, { name: "resource", in: "body", type: "json", required: true, description: "resource: one of datasets, projects, exports, admin, api." }, { name: "evalAction", in: "body", type: "json", required: true, description: "evalAction: the action string to test." }],
+    sampleBody: {"action":"policy-eval","role":"admin","resource":"admin","evalAction":"manage"},
+    requiresFile: false,
+  },
+  {
+    id: "utilities-cap",
+    method: "GET",
+    path: "/api/geoos/utilities",
+    group: "Verticals",
+    description: "Utilities capability board: department Z energy and utilities vertical (tracing, isolation, outage, least-cost routing, class location).",
+    params: [],
+    sampleBody: null,
+    requiresFile: false,
+  },
+  {
+    id: "utilities-run",
+    method: "POST",
+    path: "/api/geoos/utilities",
+    group: "Verticals",
+    description: "Utility network modeling. Sample traces downstream of a switch on a 6-node network built from nodes and segments.",
+    params: [{ name: "action", in: "body", type: "json", required: true, description: "action: JSON body field (see the route GET capability board for the full schema)." }, { name: "nodeId", in: "body", type: "json", required: true, description: "nodeId: the node to trace from." }, { name: "nodes", in: "body", type: "json", required: true, description: "nodes: array of {id, lat, lon, kind} network nodes." }, { name: "segments", in: "body", type: "json", required: true, description: "segments: array of {id, from, to} connections." }],
+    sampleBody: {"action":"trace","nodeId":"SW1","nodes":[{"id":"SRC","lat":24.86,"lon":67.0,"kind":"source","customers":0},{"id":"V1","lat":24.861,"lon":67.001,"kind":"valve","customers":0},{"id":"SW1","lat":24.862,"lon":67.002,"kind":"switch","customers":0},{"id":"C1","lat":24.863,"lon":67.0,"kind":"customer","customers":120},{"id":"C2","lat":24.863,"lon":67.002,"kind":"customer","customers":45},{"id":"C3","lat":24.864,"lon":67.003,"kind":"customer","customers":30}],"segments":[{"id":"S1","from":"SRC","to":"V1"},{"id":"S2","from":"V1","to":"SW1"},{"id":"S3","from":"V1","to":"C1"},{"id":"S4","from":"SW1","to":"C2"},{"id":"S5","from":"SW1","to":"C3"}]},
+    requiresFile: false,
+  },
+  {
+    id: "surveying-cap",
+    method: "GET",
+    path: "/api/geoos/surveying",
+    group: "Verticals",
+    description: "Surveying capability board: department B land surveying vertical (traverse, level runs, stakeout, solar, geodesic).",
+    params: [],
+    sampleBody: null,
+    requiresFile: false,
+  },
+  {
+    id: "surveying-run",
+    method: "POST",
+    path: "/api/geoos/surveying",
+    group: "Verticals",
+    description: "Field survey computations. Sample solves the Vincenty inverse between Karachi and Lahore on the WGS84 ellipsoid.",
+    params: [{ name: "action", in: "body", type: "json", required: true, description: "action: JSON body field (see the route GET capability board for the full schema)." }, { name: "mode", in: "body", type: "json", required: true, description: "mode: inverse or direct." }, { name: "lat1", in: "body", type: "json", required: true, description: "lat1: origin latitude." }, { name: "lon1", in: "body", type: "json", required: true, description: "lon1: origin longitude." }, { name: "lat2", in: "body", type: "json", required: true, description: "lat2: destination latitude (inverse mode)." }, { name: "lon2", in: "body", type: "json", required: true, description: "lon2: destination longitude (inverse mode)." }],
+    sampleBody: {"action":"geodesic","mode":"inverse","lat1":24.86,"lon1":67.01,"lat2":31.5497,"lon2":74.3436},
+    requiresFile: false,
+  },
+  {
+    id: "field-cap",
+    method: "GET",
+    path: "/api/geoos/field",
+    group: "Verticals",
+    description: "Field capability board: department O GIS field operations vertical (forms, submissions, GPX import, visited coverage, dispatch).",
+    params: [],
+    sampleBody: null,
+    requiresFile: false,
+  },
+  {
+    id: "field-run",
+    method: "POST",
+    path: "/api/geoos/field",
+    group: "Verticals",
+    description: "Field operations. Sample computes grid coverage for a short straight track (form and submission actions persist real rows; this sample is read-only).",
+    params: [{ name: "action", in: "body", type: "json", required: true, description: "action: JSON body field (see the route GET capability board for the full schema)." }, { name: "points", in: "body", type: "json", required: true, description: "points: track points as {lat, lon} objects or [lat, lon] pairs." }, { name: "radiusM", in: "body", type: "json", required: true, description: "radiusM: visit radius around each point." }, { name: "cellDeg", in: "body", type: "json", required: true, description: "cellDeg: coverage grid cell size in degrees." }, { name: "bbox", in: "body", type: "json", required: true, description: "bbox: [west, south, east, north] grid extent." }],
+    sampleBody: {"action":"coverage","points":[[24.86,67.0],[24.8605,67.0],[24.861,67.0],[24.8615,67.0],[24.862,67.0]],"radiusM":50,"cellDeg":0.0005,"bbox":[66.9995,24.8595,67.0005,24.8625]},
+    requiresFile: false,
+  },
+
 ];
 
 export function endpointById(id: string): PlaygroundEndpoint | undefined {

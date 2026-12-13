@@ -319,6 +319,107 @@
         "tips": [
           "The docs are served from public/geoos/help-content.json and also by /api/geoos/help"
         ]
+      },
+      {
+        "id": "survey",
+        "name": "Survey",
+        "status": "live",
+        "what": "Department N hydrography and coastal workbench: robust MAD sounding QC with duplicate and outlier rejection, inverse distance weighted bathymetric gridding, marching squares depth contours, chart-style shoalest sounding per cell, DSAS-style perpendicular transects with net shoreline movement and end point rates, sea level rise inundation with sea-connectivity flood fill (landlocked depressions stay dry), and real NOAA CO-OPS water level ingestion with a reduced M2/S2/K1/O1 harmonic fit and 24 hour prediction.",
+        "workflows": [
+          "Paste soundings and run QC to reject spikes with the robust z evidence",
+          "Grid and contour a bathymetric surface, then compute shoalest selections per cell",
+          "Cast DSAS transects between two dated shorelines and read NSM and EPR per transect",
+          "Run SLR inundation and inspect flooded area with connectivity enforced",
+          "Fetch real NOAA CO-OPS water levels for a US station, fit harmonics and predict the next 24 hours"
+        ],
+        "tips": [
+          "The NOAA fetch is the only live feed; every other input is your data and results are computed, never sampled",
+          "The 4-constituent harmonic fit is a real but reduced model, not a full NOAA prediction, and says so in every response"
+        ]
+      },
+      {
+        "id": "governance",
+        "name": "Governance",
+        "status": "live",
+        "what": "Department Q data governance workbench over real stored datasets: per-column profiling with type inference, null and unique counts, numeric min, max, mean, stddev and 10-bin histograms, RFC 7946 geometry validity profiling with six rules and offender indices, ISO 19115 core metadata drafting from the dataset row with 8-element validation and JSON persistence, a six-kind quality rule engine with exact violation counts and samples, and lineage edge lists across datasets, layers, projects and metadata.",
+        "workflows": [
+          "Pick a dataset or create the demo sample with planted issues",
+          "Profile columns and read the exact numeric and categorical stats",
+          "Check geometry validity and open the offending feature indices",
+          "Draft, edit, validate and save ISO 19115 core metadata",
+          "Define quality rules as JSON, run them and read per-rule violations"
+        ],
+        "tips": [
+          "The demo sample plants one issue per feature so every tab has something real to report",
+          "Area rules use planar shoelace scaled by cos(lat) and disclose the approximation"
+        ]
+      },
+      {
+        "id": "admin",
+        "name": "Admin",
+        "status": "live",
+        "what": "Department S enterprise management workbench: a role-based access control policy engine over persisted grants with verbatim allow and deny reasons, an append-only audit log that records every mutation and every policy denial, real usage metering per route and UTC day, and resource quotas with live snapshot bars and a least squares usage projection with days-to-limit estimates.",
+        "workflows": [
+          "Switch the acting role and evaluate any role, resource and action triple",
+          "Save grants for custom roles from the evaluator",
+          "Read the audit log including denied attempts with their policy reasons",
+          "Set quotas and read the projection and alert flags"
+        ],
+        "tips": [
+          "Roles arrive via the x-geoos-role header and are evaluated as presented; binding an identity provider is a named gap stated in the UI, the API and the code",
+          "Audit rows are append-only by design; there is no purge path"
+        ]
+      },
+      {
+        "id": "utilities",
+        "name": "Utilities",
+        "status": "live",
+        "what": "Department Z energy and utilities workbench: network modeling from nodes and segments, upstream and downstream tracing defined by closure semantics (downstream is what loses connectivity when the node is closed), minimal valve and switch fault isolation with verified closure sets and per-device customer deltas, outage footprint with greedy restoration ordering, least-cost A* routing with constraint polygon penalties, and US DOT 49 CFR 192.5 class location windows with 220-yard dwelling counts.",
+        "workflows": [
+          "Build or edit a network as JSON and trace any node upstream and downstream",
+          "Isolate a fault and read the closure set with its affected customer count",
+          "Run the outage and read the greedy restoration order",
+          "Route around constraint polygons and read the penalty cost",
+          "Classify pipeline segments by dwelling counts per one-mile window"
+        ],
+        "tips": [
+          "Every closure set is re-verified by breadth-first reachability before it is reported",
+          "Class location uses equirectangular point-to-polyline distances, disclosed as an approximation"
+        ]
+      },
+      {
+        "id": "surveying",
+        "name": "Surveying",
+        "status": "live",
+        "what": "Department B land surveying workbench: closed traverse adjustment on a local tangent plane with the compass rule and shoelace area, differential level runs with proportional closure distribution, numbered stakeout sheets with turn angles from a backsight, a self-contained NOAA solar position implementation for field planning, and Vincenty geodesic inverse problems plus a direct problem solved by Newton shooting on the inverse residuals.",
+        "workflows": [
+          "Adjust a closed traverse and read the misclosure, closure ratio and area",
+          "Distribute a level run closure across setups",
+          "Generate a stakeout sheet from a station and backsight",
+          "Read solar azimuth, elevation, sunrise and sunset for a field session",
+          "Solve geodesic inverse and direct problems with the method disclosure"
+        ],
+        "tips": [
+          "Legs carry oriented bearings, so the traverse misclosure is linear only; the deflection sum is reported for information",
+          "The geodesic direct method is a numerical shooting method, disclosed with its converged residual"
+        ]
+      },
+      {
+        "id": "field",
+        "name": "Field",
+        "status": "live",
+        "what": "Department O GIS field operations workbench: persisted data collection forms with server-side schema validation, validated submissions with optional geometry, GPX track import with distance, duration, moving time and elevation statistics, visited-area grid coverage with per-row gap runs, and per-form dispatch summaries with today counts.",
+        "workflows": [
+          "Build a form and create it; duplicate keys and missing options are rejected verbatim",
+          "Submit records against a form with real validation feedback",
+          "Import a GPX track and read distance, duration, moving time and elevation gain",
+          "Compute visited coverage and read the fraction and largest gap",
+          "Read the dispatch summary per form"
+        ],
+        "tips": [
+          "Forms and submissions persist as real rows in the store",
+          "Untimed tracks honestly report null duration and say so"
+        ]
       }
     ],
     "api": [
@@ -355,9 +456,24 @@
         "path": "/api/geoos/datasets",
         "summary": "Import a dataset: parses the payload server-side and stores a normalized GeoJSON FeatureCollection. Rate limit 20 imports per minute per IP.",
         "params": [
-          { "name": "name", "in": "body", "required": false, "description": "Dataset label, max 120 chars; defaults to a timestamped import label" },
-          { "name": "format", "in": "body", "required": true, "description": "One of geojson, csv, kml, kmz, shapefile (zipped .shp), gpkg, gml, dxf, geotiff (.tif/.tiff/.cog)" },
-          { "name": "content", "in": "body", "required": true, "description": "Text content for text formats; base64 bytes for binary formats (kmz, shapefile, gpkg, geotiff). Capped at 8 MB (decoded size for binary)" }
+          {
+            "name": "name",
+            "in": "body",
+            "required": false,
+            "description": "Dataset label, max 120 chars; defaults to a timestamped import label"
+          },
+          {
+            "name": "format",
+            "in": "body",
+            "required": true,
+            "description": "One of geojson, csv, kml, kmz, shapefile (zipped .shp), gpkg, gml, dxf, geotiff (.tif/.tiff/.cog)"
+          },
+          {
+            "name": "content",
+            "in": "body",
+            "required": true,
+            "description": "Text content for text formats; base64 bytes for binary formats (kmz, shapefile, gpkg, geotiff). Capped at 8 MB (decoded size for binary)"
+          }
         ],
         "response": "201 { dataset: { id, name, format, featureCount, pointCount, lineCount, polygonCount, sizeBytes, bbox fields, metaJson, createdAt } } (dataJson omitted); 400 with the verbatim parse or validation failure; 413 over 8 MB; 429 past the rate limit",
         "example": "curl -s -X POST http://localhost:3000/api/geoos/datasets -H \"Content-Type: application/json\" -d '{\"name\":\"pins\",\"format\":\"geojson\",\"content\":\"{\\\"type\\\":\\\"FeatureCollection\\\",\\\"features\\\":[{\\\"type\\\":\\\"Feature\\\",\\\"geometry\\\":{\\\"type\\\":\\\"Point\\\",\\\"coordinates\\\":[67.01,24.86]},\\\"properties\\\":{\\\"name\\\":\\\"A1\\\"}}]}\"}'"
@@ -368,7 +484,12 @@
         "path": "/api/geoos/datasets/{id}",
         "summary": "Fetch one dataset including its full GeoJSON payload.",
         "params": [
-          { "name": "id", "in": "path", "required": true, "description": "Dataset id returned by the import response or the list endpoint" }
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "Dataset id returned by the import response or the list endpoint"
+          }
         ],
         "response": "{ dataset: { ...summary fields, dataJson, previewDataUrl, createdAt, geojson: FeatureCollection } }; 404 when the id is unknown",
         "example": "curl -s http://localhost:3000/api/geoos/datasets/<id>"
@@ -379,7 +500,12 @@
         "path": "/api/geoos/datasets/{id}",
         "summary": "Delete a stored dataset permanently.",
         "params": [
-          { "name": "id", "in": "path", "required": true, "description": "Dataset id" }
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "Dataset id"
+          }
         ],
         "response": "{ deleted: id }",
         "example": "curl -s -X DELETE http://localhost:3000/api/geoos/datasets/<id>"
@@ -399,12 +525,42 @@
         "path": "/api/geoos/export",
         "summary": "Convert a stored dataset or posted features into a downloadable artifact. Rate limit 30 exports per minute per IP.",
         "params": [
-          { "name": "format", "in": "body", "required": true, "description": "One of geojson, kml, kmz, csv, gpx, wkt, shapefile, svg" },
-          { "name": "datasetId", "in": "body", "required": false, "description": "Stored dataset id; used when features is absent" },
-          { "name": "features", "in": "body", "required": false, "description": "Array of GeoJSON Feature objects; wins over datasetId when present" },
-          { "name": "name", "in": "body", "required": false, "description": "Output file base name, max 120 chars" },
-          { "name": "precision", "in": "body", "required": false, "description": "Integer 0 to 12, coordinate decimal rounding (GeoJSON)" },
-          { "name": "widthPx", "in": "body", "required": false, "description": "Integer 100 to 4000, SVG width" }
+          {
+            "name": "format",
+            "in": "body",
+            "required": true,
+            "description": "One of geojson, kml, kmz, csv, gpx, wkt, shapefile, svg"
+          },
+          {
+            "name": "datasetId",
+            "in": "body",
+            "required": false,
+            "description": "Stored dataset id; used when features is absent"
+          },
+          {
+            "name": "features",
+            "in": "body",
+            "required": false,
+            "description": "Array of GeoJSON Feature objects; wins over datasetId when present"
+          },
+          {
+            "name": "name",
+            "in": "body",
+            "required": false,
+            "description": "Output file base name, max 120 chars"
+          },
+          {
+            "name": "precision",
+            "in": "body",
+            "required": false,
+            "description": "Integer 0 to 12, coordinate decimal rounding (GeoJSON)"
+          },
+          {
+            "name": "widthPx",
+            "in": "body",
+            "required": false,
+            "description": "Integer 100 to 4000, SVG width"
+          }
         ],
         "response": "The artifact body with Content-Type per format and Content-Disposition attachment filename; WKT adds X-GEOOS-Skipped when features were skipped; 400 with the verbatim reason on bad input",
         "example": "curl -s -X POST http://localhost:3000/api/geoos/export -H \"Content-Type: application/json\" -d '{\"format\":\"gpx\",\"datasetId\":\"<id>\",\"name\":\"pins\"}' -o pins.gpx"
@@ -415,7 +571,12 @@
         "path": "/api/geoos/places",
         "summary": "Geocode a free-text query against Nominatim (OpenStreetMap), top 5 hits, cached 1 hour per query. Rate limit 15 searches per minute per IP.",
         "params": [
-          { "name": "q", "in": "query", "required": true, "description": "Search text, max 120 characters" }
+          {
+            "name": "q",
+            "in": "query",
+            "required": true,
+            "description": "Search text, max 120 characters"
+          }
         ],
         "response": "{ results: [{ id, name, lat, lon, type, class, importance }], cached: boolean }; 400 without q; 502 on upstream failure",
         "example": "curl -s \"http://localhost:3000/api/geoos/places?q=karachi\""
@@ -426,8 +587,18 @@
         "path": "/api/geoos/climate",
         "summary": "Open-Meteo forecast for a point: current conditions plus 7 day daily max, min and precipitation, cached 10 minutes per rounded coordinate. Rate limit 30 calls per minute per IP.",
         "params": [
-          { "name": "lat", "in": "query", "required": true, "description": "Latitude, -90 to 90" },
-          { "name": "lon", "in": "query", "required": true, "description": "Longitude, -180 to 180" }
+          {
+            "name": "lat",
+            "in": "query",
+            "required": true,
+            "description": "Latitude, -90 to 90"
+          },
+          {
+            "name": "lon",
+            "in": "query",
+            "required": true,
+            "description": "Longitude, -180 to 180"
+          }
         ],
         "response": "{ lat, lon, elevationM, current: { time, tempC, humidityPct, windKmh, conditions }, daily: [{ date, maxC, minC, precipMm }], source, cached }",
         "example": "curl -s \"http://localhost:3000/api/geoos/climate?lat=24.86&lon=67.01\""
@@ -438,8 +609,18 @@
         "path": "/api/geoos/elevation",
         "summary": "Spot elevation from Open-Meteo elevation (Copernicus DEM GLO-90, keyless), cached 1 hour per rounded coordinate. Rate limit 60 calls per minute per IP.",
         "params": [
-          { "name": "lat", "in": "query", "required": true, "description": "Latitude, -90 to 90" },
-          { "name": "lon", "in": "query", "required": true, "description": "Longitude, -180 to 180" }
+          {
+            "name": "lat",
+            "in": "query",
+            "required": true,
+            "description": "Latitude, -90 to 90"
+          },
+          {
+            "name": "lon",
+            "in": "query",
+            "required": true,
+            "description": "Longitude, -180 to 180"
+          }
         ],
         "response": "{ lat, lon, elevationM, source, cached }",
         "example": "curl -s \"http://localhost:3000/api/geoos/elevation?lat=24.86&lon=67.01\""
@@ -450,8 +631,18 @@
         "path": "/api/geoos/routing",
         "summary": "Driving route between two points via the OSRM public demo server, cached 10 minutes per pair. Rate limit 20 routes per minute per IP.",
         "params": [
-          { "name": "from", "in": "query", "required": true, "description": "lon,lat (WGS84, comma separated)" },
-          { "name": "to", "in": "query", "required": true, "description": "lon,lat (WGS84, comma separated)" }
+          {
+            "name": "from",
+            "in": "query",
+            "required": true,
+            "description": "lon,lat (WGS84, comma separated)"
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "required": true,
+            "description": "lon,lat (WGS84, comma separated)"
+          }
         ],
         "response": "{ from: { lon, lat }, to: { lon, lat }, distanceKm, durationMin, geometry: { coordinates: [[lon, lat], ...] }, profile: \"driving\", source, cached }; 502 when OSRM cannot route",
         "example": "curl -s \"http://localhost:3000/api/geoos/routing?from=67.01,24.86&to=67.02,24.87\""
@@ -471,15 +662,60 @@
         "path": "/api/geoos/raster/analysis",
         "summary": "Run NDVI, band math, stretch, hillshade, histogram or truecolor over an uploaded GeoTIFF. Multipart form. Rate limit 120 runs per minute per IP.",
         "params": [
-          { "name": "file", "in": "multipart", "required": true, "description": "GeoTIFF bytes (.tif/.tiff/.cog), 8 MB cap" },
-          { "name": "operation", "in": "multipart", "required": true, "description": "One of ndvi, bandmath, stretch, hillshade, histogram, truecolor" },
-          { "name": "redBand / nirBand", "in": "multipart", "required": false, "description": "1-based band overrides for ndvi (defaults 3 and 4; needs 4 bands)" },
-          { "name": "expression", "in": "multipart", "required": false, "description": "bandmath expression, e.g. (b4-b3)/(b4+b3)" },
-          { "name": "bandIndex", "in": "multipart", "required": false, "description": "1-based band for stretch, hillshade and histogram (default 1)" },
-          { "name": "mode", "in": "multipart", "required": false, "description": "stretch mode: none, minmax, percentile or equalize (default minmax)" },
-          { "name": "azimuth / altitude / cellSize", "in": "multipart", "required": false, "description": "hillshade params, defaults 315, 45, 1" },
-          { "name": "bins", "in": "multipart", "required": false, "description": "histogram bins 1 to 1024, default 64" },
-          { "name": "rgbBands", "in": "multipart", "required": false, "description": "truecolor: three comma separated 1-based indices, default 1,2,3" }
+          {
+            "name": "file",
+            "in": "multipart",
+            "required": true,
+            "description": "GeoTIFF bytes (.tif/.tiff/.cog), 8 MB cap"
+          },
+          {
+            "name": "operation",
+            "in": "multipart",
+            "required": true,
+            "description": "One of ndvi, bandmath, stretch, hillshade, histogram, truecolor"
+          },
+          {
+            "name": "redBand / nirBand",
+            "in": "multipart",
+            "required": false,
+            "description": "1-based band overrides for ndvi (defaults 3 and 4; needs 4 bands)"
+          },
+          {
+            "name": "expression",
+            "in": "multipart",
+            "required": false,
+            "description": "bandmath expression, e.g. (b4-b3)/(b4+b3)"
+          },
+          {
+            "name": "bandIndex",
+            "in": "multipart",
+            "required": false,
+            "description": "1-based band for stretch, hillshade and histogram (default 1)"
+          },
+          {
+            "name": "mode",
+            "in": "multipart",
+            "required": false,
+            "description": "stretch mode: none, minmax, percentile or equalize (default minmax)"
+          },
+          {
+            "name": "azimuth / altitude / cellSize",
+            "in": "multipart",
+            "required": false,
+            "description": "hillshade params, defaults 315, 45, 1"
+          },
+          {
+            "name": "bins",
+            "in": "multipart",
+            "required": false,
+            "description": "histogram bins 1 to 1024, default 64"
+          },
+          {
+            "name": "rgbBands",
+            "in": "multipart",
+            "required": false,
+            "description": "truecolor: three comma separated 1-based indices, default 1,2,3"
+          }
         ],
         "response": "{ operation, width, height, bandCount, nodata, bbox, crsNote, stats, mapping, previewDataUrl, warnings, histogram?, sample? }; 400 with the verbatim failure",
         "example": "curl -s -X POST -F \"file=@demo.tif\" -F \"operation=ndvi\" http://localhost:3000/api/geoos/raster/analysis"
@@ -499,8 +735,18 @@
         "path": "/api/geoos/terrain3d",
         "summary": "Convert a GeoTIFF DEM into a react-three-fiber ready terrain mesh. Multipart form, 8 MB cap, magic bytes checked.",
         "params": [
-          { "name": "file", "in": "multipart", "required": true, "description": "GeoTIFF elevation raster (.tif/.tiff/.cog); band 1 is elevation" },
-          { "name": "exaggeration", "in": "multipart", "required": true, "description": "Number greater than 0 and at most 1000 (UI slider range 1 to 10)" }
+          {
+            "name": "file",
+            "in": "multipart",
+            "required": true,
+            "description": "GeoTIFF elevation raster (.tif/.tiff/.cog); band 1 is elevation"
+          },
+          {
+            "name": "exaggeration",
+            "in": "multipart",
+            "required": true,
+            "description": "Number greater than 0 and at most 1000 (UI slider range 1 to 10)"
+          }
         ],
         "response": "{ ok, summary: { minElev, maxElev, exaggeration, metersPerLon, metersPerLat, cols, rows, bbox, unitsNote }, cols, rows, positions, elevations, colors, indices, nodataCount, grid: { cols, rows, values, nodata, bbox, unitsNote, sourceWidth, sourceHeight, bandCount, decimated }, warnings }",
         "example": "curl -s -X POST -F \"file=@dem.tif\" -F \"exaggeration=3\" http://localhost:3000/api/geoos/terrain3d"
@@ -520,8 +766,18 @@
         "path": "/api/geoos/workflows/run",
         "summary": "Read run records persisted in SystemSetting.",
         "params": [
-          { "name": "runs", "in": "query", "required": false, "description": "Pass runs=1 to get the 20 most recent run records, newest first" },
-          { "name": "runId", "in": "query", "required": false, "description": "One run record id for the full record with steps" }
+          {
+            "name": "runs",
+            "in": "query",
+            "required": false,
+            "description": "Pass runs=1 to get the 20 most recent run records, newest first"
+          },
+          {
+            "name": "runId",
+            "in": "query",
+            "required": false,
+            "description": "One run record id for the full record with steps"
+          }
         ],
         "response": "{ runs: [...] } for runs=1, { run: {...} } for runId, 404 for an unknown runId, 400 with usage when neither is passed",
         "example": "curl -s \"http://localhost:3000/api/geoos/workflows/run?runs=1\""
@@ -532,8 +788,18 @@
         "path": "/api/geoos/workflows/run",
         "summary": "Execute a playbook and persist the run record. Rate limit 30 runs per minute per IP.",
         "params": [
-          { "name": "workflowId", "in": "body", "required": true, "description": "One of L-road-buffer-impact, M-density-proxy-audit, V-hazard-proximity-census, O-field-visit-route, K-parcel-area-ledger" },
-          { "name": "params", "in": "body", "required": false, "description": "Object keyed by the template input keys (dataset ids and numbers); see the template inputs" }
+          {
+            "name": "workflowId",
+            "in": "body",
+            "required": true,
+            "description": "One of L-road-buffer-impact, M-density-proxy-audit, V-hazard-proximity-census, O-field-visit-route, K-parcel-area-ledger"
+          },
+          {
+            "name": "params",
+            "in": "body",
+            "required": false,
+            "description": "Object keyed by the template input keys (dataset ids and numbers); see the template inputs"
+          }
         ],
         "response": "201 { run: { ...record with per-step status, note and data table, persistError? } }; 400 for unknown workflowId (the error lists the valid ids)",
         "example": "curl -s -X POST http://localhost:3000/api/geoos/workflows/run -H \"Content-Type: application/json\" -d '{\"workflowId\":\"M-density-proxy-audit\",\"params\":{}}'"
@@ -544,8 +810,18 @@
         "path": "/api/geoos/reports",
         "summary": "Read saved report definitions (SystemSetting keys geoos-report:<id>).",
         "params": [
-          { "name": "id", "in": "query", "required": false, "description": "Fetch one saved report: { id, doc, updatedAt }" },
-          { "name": "list", "in": "query", "required": false, "description": "Pass list=1 for the saved list, newest first, capped at 20" }
+          {
+            "name": "id",
+            "in": "query",
+            "required": false,
+            "description": "Fetch one saved report: { id, doc, updatedAt }"
+          },
+          {
+            "name": "list",
+            "in": "query",
+            "required": false,
+            "description": "Pass list=1 for the saved list, newest first, capped at 20"
+          }
         ],
         "response": "{ reports: [{ id, title, createdAt, updatedAt }], cap: 20 } for list=1; { id, doc, updatedAt } for id; 404 for an unknown id; 400 with usage when neither is passed",
         "example": "curl -s \"http://localhost:3000/api/geoos/reports?list=1\""
@@ -556,8 +832,18 @@
         "path": "/api/geoos/reports",
         "summary": "Compose, render or save a report document. Rate limit 30 report actions per minute per IP.",
         "params": [
-          { "name": "action", "in": "body", "required": true, "description": "compose (build a composed doc from a ReportInput), render (compose if needed and render standalone HTML), save (upsert the definition)" },
-          { "name": "doc", "in": "body", "required": true, "description": "ReportInput or composed doc: header (title required), project.datasetIds, sections, analysisBlocks, notes" }
+          {
+            "name": "action",
+            "in": "body",
+            "required": true,
+            "description": "compose (build a composed doc from a ReportInput), render (compose if needed and render standalone HTML), save (upsert the definition)"
+          },
+          {
+            "name": "doc",
+            "in": "body",
+            "required": true,
+            "description": "ReportInput or composed doc: header (title required), project.datasetIds, sections, analysisBlocks, notes"
+          }
         ],
         "response": "compose: { doc }; render: { html, doc }; save: 201 { id, key }; 400 for ReportValidationError or a bad action",
         "example": "curl -s -X POST http://localhost:3000/api/geoos/reports -H \"Content-Type: application/json\" -d '{\"action\":\"render\",\"doc\":{\"header\":{\"title\":\"Field note\"},\"sections\":{\"project\":false,\"analysis\":false,\"notes\":true,\"mapSnapshot\":false},\"notes\":\"Checked.\"}}'"
@@ -577,10 +863,30 @@
         "path": "/api/geoos/projects",
         "summary": "Create a project container.",
         "params": [
-          { "name": "name", "in": "body", "required": true, "description": "Project name, 1 to 120 chars" },
-          { "name": "description", "in": "body", "required": false, "description": "Up to 500 chars" },
-          { "name": "centerLat / centerLon / zoom", "in": "body", "required": false, "description": "Clamped to -85..85, -180..180, 2..19; defaults center on Karachi at zoom 6" },
-          { "name": "basemap", "in": "body", "required": false, "description": "osm (default), satellite or topo" }
+          {
+            "name": "name",
+            "in": "body",
+            "required": true,
+            "description": "Project name, 1 to 120 chars"
+          },
+          {
+            "name": "description",
+            "in": "body",
+            "required": false,
+            "description": "Up to 500 chars"
+          },
+          {
+            "name": "centerLat / centerLon / zoom",
+            "in": "body",
+            "required": false,
+            "description": "Clamped to -85..85, -180..180, 2..19; defaults center on Karachi at zoom 6"
+          },
+          {
+            "name": "basemap",
+            "in": "body",
+            "required": false,
+            "description": "osm (default), satellite or topo"
+          }
         ],
         "response": "201 { project }; 400 when name is missing or over 120 chars",
         "example": "curl -s -X POST http://localhost:3000/api/geoos/projects -H \"Content-Type: application/json\" -d '{\"name\":\"Survey week 32\",\"centerLat\":24.86,\"centerLon\":67.01,\"zoom\":13}'"
@@ -591,7 +897,12 @@
         "path": "/api/geoos/projects/{id}",
         "summary": "Fetch one project with its layers (dataset references resolved).",
         "params": [
-          { "name": "id", "in": "path", "required": true, "description": "Project id" }
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "Project id"
+          }
         ],
         "response": "{ project: { ...fields, layers: [{ id, name, kind, styleColor, visible, datasetId, sketchJson, dataset? }] } }; 404 when unknown",
         "example": "curl -s http://localhost:3000/api/geoos/projects/<id>"
@@ -602,7 +913,12 @@
         "path": "/api/geoos/projects/{id}",
         "summary": "Update project fields that are present in the body.",
         "params": [
-          { "name": "name / description / centerLat / centerLon / zoom / basemap", "in": "body", "required": false, "description": "Any subset; same clamps as create; 400 nothing to update when the body changes nothing" }
+          {
+            "name": "name / description / centerLat / centerLon / zoom / basemap",
+            "in": "body",
+            "required": false,
+            "description": "Any subset; same clamps as create; 400 nothing to update when the body changes nothing"
+          }
         ],
         "response": "{ project }",
         "example": "curl -s -X PATCH http://localhost:3000/api/geoos/projects/<id> -H \"Content-Type: application/json\" -d '{\"zoom\":15}'"
@@ -613,7 +929,12 @@
         "path": "/api/geoos/projects/{id}",
         "summary": "Delete a project and its layers.",
         "params": [
-          { "name": "id", "in": "path", "required": true, "description": "Project id" }
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "Project id"
+          }
         ],
         "response": "{ deleted: id }",
         "example": "curl -s -X DELETE http://localhost:3000/api/geoos/projects/<id>"
@@ -624,12 +945,42 @@
         "path": "/api/geoos/layers",
         "summary": "Create a layer in a project: either a dataset layer referencing a stored dataset or an inline sketch layer carrying a GeoJSON FeatureCollection.",
         "params": [
-          { "name": "projectId", "in": "body", "required": true, "description": "Existing project id" },
-          { "name": "kind", "in": "body", "required": false, "description": "dataset (default) or sketch" },
-          { "name": "datasetId", "in": "body", "required": false, "description": "Required for a dataset layer" },
-          { "name": "sketchJson", "in": "body", "required": false, "description": "GeoJSON FeatureCollection, required for a sketch layer" },
-          { "name": "name", "in": "body", "required": false, "description": "Layer label, default Layer, max 120 chars" },
-          { "name": "styleColor", "in": "body", "required": false, "description": "#rrggbb hex, default #10b981" }
+          {
+            "name": "projectId",
+            "in": "body",
+            "required": true,
+            "description": "Existing project id"
+          },
+          {
+            "name": "kind",
+            "in": "body",
+            "required": false,
+            "description": "dataset (default) or sketch"
+          },
+          {
+            "name": "datasetId",
+            "in": "body",
+            "required": false,
+            "description": "Required for a dataset layer"
+          },
+          {
+            "name": "sketchJson",
+            "in": "body",
+            "required": false,
+            "description": "GeoJSON FeatureCollection, required for a sketch layer"
+          },
+          {
+            "name": "name",
+            "in": "body",
+            "required": false,
+            "description": "Layer label, default Layer, max 120 chars"
+          },
+          {
+            "name": "styleColor",
+            "in": "body",
+            "required": false,
+            "description": "#rrggbb hex, default #10b981"
+          }
         ],
         "response": "201 { layer }; 400 for a missing projectId, datasetId or sketchJson shape; 404 for unknown project or dataset",
         "example": "curl -s -X POST http://localhost:3000/api/geoos/layers -H \"Content-Type: application/json\" -d '{\"projectId\":\"<id>\",\"datasetId\":\"<id>\",\"name\":\"Parcels\"}'"
@@ -640,8 +991,18 @@
         "path": "/api/geoos/layers/{id}",
         "summary": "Update layer name, visibility or style color.",
         "params": [
-          { "name": "id", "in": "path", "required": true, "description": "Layer id" },
-          { "name": "name / visible / styleColor", "in": "body", "required": false, "description": "Any subset; 400 nothing to update when the body changes nothing" }
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "Layer id"
+          },
+          {
+            "name": "name / visible / styleColor",
+            "in": "body",
+            "required": false,
+            "description": "Any subset; 400 nothing to update when the body changes nothing"
+          }
         ],
         "response": "{ layer }",
         "example": "curl -s -X PATCH http://localhost:3000/api/geoos/layers/<id> -H \"Content-Type: application/json\" -d '{\"visible\":false}'"
@@ -652,7 +1013,12 @@
         "path": "/api/geoos/layers/{id}",
         "summary": "Delete a layer.",
         "params": [
-          { "name": "id", "in": "path", "required": true, "description": "Layer id" }
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "Layer id"
+          }
         ],
         "response": "{ deleted: id }",
         "example": "curl -s -X DELETE http://localhost:3000/api/geoos/layers/<id>"
@@ -663,8 +1029,18 @@
         "path": "/api/geoos/help",
         "summary": "This documentation, served as JSON: the full doc with no query, one section with ?section=, or ranked search hits with ?q=.",
         "params": [
-          { "name": "q", "in": "query", "required": false, "description": "Search text; tokenized and scored across titles, paths and bodies, capped at 12 ranked hits" },
-          { "name": "section", "in": "query", "required": false, "description": "One of getting-started, apps, api, keyboard-and-tips, data-formats, limitations" }
+          {
+            "name": "q",
+            "in": "query",
+            "required": false,
+            "description": "Search text; tokenized and scored across titles, paths and bodies, capped at 12 ranked hits"
+          },
+          {
+            "name": "section",
+            "in": "query",
+            "required": false,
+            "description": "One of getting-started, apps, api, keyboard-and-tips, data-formats, limitations"
+          }
         ],
         "response": "Full doc { version, product, productVersion, sections } or { query, hits: [{ section, id, title, path?, snippet, score, matched }] } or { section, data }",
         "example": "curl -s \"http://localhost:3000/api/geoos/help?q=export\""
@@ -673,43 +1049,149 @@
     "keyboard-and-tips": {
       "title": "Keyboard and tips",
       "keyboard": [
-        { "keys": "Enter", "action": "Submit the place search box in the Place app" },
-        { "keys": "Enter or Space", "action": "Open the file picker from the Data app drop zone (it is a real button)" }
+        {
+          "keys": "Enter",
+          "action": "Submit the place search box in the Place app"
+        },
+        {
+          "keys": "Enter or Space",
+          "action": "Open the file picker from the Data app drop zone (it is a real button)"
+        }
       ],
       "keyboardNote": "That is the complete set of bound keys in this build. There are no global keyboard shortcuts; everything else is driven by standard buttons and inputs, so screen readers and tab navigation follow the normal browser model. Every icon-bearing control carries an aria-label.",
       "tips": [
-        { "tip": "Row click jumps the map", "detail": "In the Data app attribute table, clicking a row moves the map to that feature." },
-        { "tip": "Capture coordinates from the map", "detail": "Analysis tools accept A, B, center and nearest coordinates captured straight from the map; the app stays mounted so captures survive switching to Map and back." },
-        { "tip": "Round-trip check your CRS math", "detail": "The Converter prints a round-trip delta for every conversion; use it when picking MGRS precision." },
-        { "tip": "Custom XYZ basemaps", "detail": "Paste any {z}/{x}/{y} tile template URL in the Map app layers panel." },
-        { "tip": "Skipped features are counted, not hidden", "detail": "WKT export reports skipped features in the X-GEOOS-Skipped response header." },
-        { "tip": "Save route and analysis results", "detail": "Place routes and Analysis results can be saved as map layers and show up in the Map layer tree." },
-        { "tip": "Respect the rate limits", "detail": "Per-IP limits: 20 dataset imports, 30 exports, 15 place searches, 30 climate calls, 60 elevation calls, 20 routes, 120 raster runs, 30 workflow runs and 30 report actions per minute. The error names the limit and the retry second." },
-        { "tip": "Errors are verbatim", "detail": "When anything fails the JSON body carries { error: \"...\" } with the real reason; nothing is silently blanked." }
+        {
+          "tip": "Row click jumps the map",
+          "detail": "In the Data app attribute table, clicking a row moves the map to that feature."
+        },
+        {
+          "tip": "Capture coordinates from the map",
+          "detail": "Analysis tools accept A, B, center and nearest coordinates captured straight from the map; the app stays mounted so captures survive switching to Map and back."
+        },
+        {
+          "tip": "Round-trip check your CRS math",
+          "detail": "The Converter prints a round-trip delta for every conversion; use it when picking MGRS precision."
+        },
+        {
+          "tip": "Custom XYZ basemaps",
+          "detail": "Paste any {z}/{x}/{y} tile template URL in the Map app layers panel."
+        },
+        {
+          "tip": "Skipped features are counted, not hidden",
+          "detail": "WKT export reports skipped features in the X-GEOOS-Skipped response header."
+        },
+        {
+          "tip": "Save route and analysis results",
+          "detail": "Place routes and Analysis results can be saved as map layers and show up in the Map layer tree."
+        },
+        {
+          "tip": "Respect the rate limits",
+          "detail": "Per-IP limits: 20 dataset imports, 30 exports, 15 place searches, 30 climate calls, 60 elevation calls, 20 routes, 120 raster runs, 30 workflow runs and 30 report actions per minute. The error names the limit and the retry second."
+        },
+        {
+          "tip": "Errors are verbatim",
+          "detail": "When anything fails the JSON body carries { error: \"...\" } with the real reason; nothing is silently blanked."
+        }
       ]
     },
     "data-formats": {
       "title": "Data formats",
       "import": [
-        { "format": "geojson", "kind": "text", "note": "RFC 7946 FeatureCollection; coordinates must be WGS84 lon/lat; up to 50,000 features per import" },
-        { "format": "csv", "kind": "text", "note": "Header row with lat/lon columns or a WKT geometry column; parsed with Papa Parse" },
-        { "format": "kml", "kind": "text", "note": "KML placemarks converted with togeojson; parsed server-side with a real XML parser" },
-        { "format": "kmz", "kind": "binary base64", "note": "Zipped KML; in-house zip reader; content is base64 and the 8 MB cap applies to decoded bytes" },
-        { "format": "shapefile", "kind": "binary base64", "note": "A zip of .shp plus .shx plus .dbf (upload the zip); content is base64" },
-        { "format": "gpkg", "kind": "binary base64", "note": "GeoPackage (SQLite) vector features; content is base64" },
-        { "format": "gml", "kind": "text", "note": "GML feature collections parsed as XML" },
-        { "format": "dxf", "kind": "text", "note": "DXF entity exchange format converted to GeoJSON" },
-        { "format": "geotiff", "kind": "binary base64", "note": ".tif/.tiff/.cog rasters; stored with a nodata-aware RGBA preview, footprint and stats; band 1 preview" }
+        {
+          "format": "geojson",
+          "kind": "text",
+          "note": "RFC 7946 FeatureCollection; coordinates must be WGS84 lon/lat; up to 50,000 features per import"
+        },
+        {
+          "format": "csv",
+          "kind": "text",
+          "note": "Header row with lat/lon columns or a WKT geometry column; parsed with Papa Parse"
+        },
+        {
+          "format": "kml",
+          "kind": "text",
+          "note": "KML placemarks converted with togeojson; parsed server-side with a real XML parser"
+        },
+        {
+          "format": "kmz",
+          "kind": "binary base64",
+          "note": "Zipped KML; in-house zip reader; content is base64 and the 8 MB cap applies to decoded bytes"
+        },
+        {
+          "format": "shapefile",
+          "kind": "binary base64",
+          "note": "A zip of .shp plus .shx plus .dbf (upload the zip); content is base64"
+        },
+        {
+          "format": "gpkg",
+          "kind": "binary base64",
+          "note": "GeoPackage (SQLite) vector features; content is base64"
+        },
+        {
+          "format": "gml",
+          "kind": "text",
+          "note": "GML feature collections parsed as XML"
+        },
+        {
+          "format": "dxf",
+          "kind": "text",
+          "note": "DXF entity exchange format converted to GeoJSON"
+        },
+        {
+          "format": "geotiff",
+          "kind": "binary base64",
+          "note": ".tif/.tiff/.cog rasters; stored with a nodata-aware RGBA preview, footprint and stats; band 1 preview"
+        }
       ],
       "export": [
-        { "format": "geojson", "extension": "geojson", "contentType": "application/geo+json", "note": "RFC 7946 output: computed bbox, counterclockwise exterior rings with clockwise holes, optional precision rounding 0 to 12 decimals" },
-        { "format": "kml", "extension": "kml", "contentType": "application/vnd.google-earth.kml+xml", "note": "KML 2.2 Document with one Placemark per feature, holes as innerBoundaryIs, properties as ExtendedData" },
-        { "format": "kmz", "extension": "kmz", "contentType": "application/octet-stream", "note": "The KML inside doc.kml in a standards-compliant STORE zip built in-house (local headers, central directory, EOCD, CRC-32)" },
-        { "format": "csv", "extension": "csv", "contentType": "text/csv", "note": "RFC 4180 rows: union of property keys plus a wkt column with the 2D geometry" },
-        { "format": "gpx", "extension": "gpx", "contentType": "application/gpx+xml", "note": "GPX 1.1: points as wpt, lines as rte, polygon exterior rings as trk; altitude kept when present; holes not representable" },
-        { "format": "wkt", "extension": "wkt", "contentType": "text/plain", "note": "One WKT string per feature, 2D only; skipped features counted in the X-GEOOS-Skipped header" },
-        { "format": "shapefile", "extension": "zip", "contentType": "application/octet-stream", "note": "In-house .shp/.shx/.dbf/.prj zip; 2D only (Z and M dropped); mixed input becomes one layer per geometry kind" },
-        { "format": "svg", "extension": "svg", "contentType": "image/svg+xml", "note": "Web Mercator projection with an in-house implementation; viewBox from the data bbox; widthPx 100 to 4000" }
+        {
+          "format": "geojson",
+          "extension": "geojson",
+          "contentType": "application/geo+json",
+          "note": "RFC 7946 output: computed bbox, counterclockwise exterior rings with clockwise holes, optional precision rounding 0 to 12 decimals"
+        },
+        {
+          "format": "kml",
+          "extension": "kml",
+          "contentType": "application/vnd.google-earth.kml+xml",
+          "note": "KML 2.2 Document with one Placemark per feature, holes as innerBoundaryIs, properties as ExtendedData"
+        },
+        {
+          "format": "kmz",
+          "extension": "kmz",
+          "contentType": "application/octet-stream",
+          "note": "The KML inside doc.kml in a standards-compliant STORE zip built in-house (local headers, central directory, EOCD, CRC-32)"
+        },
+        {
+          "format": "csv",
+          "extension": "csv",
+          "contentType": "text/csv",
+          "note": "RFC 4180 rows: union of property keys plus a wkt column with the 2D geometry"
+        },
+        {
+          "format": "gpx",
+          "extension": "gpx",
+          "contentType": "application/gpx+xml",
+          "note": "GPX 1.1: points as wpt, lines as rte, polygon exterior rings as trk; altitude kept when present; holes not representable"
+        },
+        {
+          "format": "wkt",
+          "extension": "wkt",
+          "contentType": "text/plain",
+          "note": "One WKT string per feature, 2D only; skipped features counted in the X-GEOOS-Skipped header"
+        },
+        {
+          "format": "shapefile",
+          "extension": "zip",
+          "contentType": "application/octet-stream",
+          "note": "In-house .shp/.shx/.dbf/.prj zip; 2D only (Z and M dropped); mixed input becomes one layer per geometry kind"
+        },
+        {
+          "format": "svg",
+          "extension": "svg",
+          "contentType": "image/svg+xml",
+          "note": "Web Mercator projection with an in-house implementation; viewBox from the data bbox; widthPx 100 to 4000"
+        }
       ],
       "notes": [
         "GPX is an export format only: dataset import does not accept GPX in this build.",
@@ -719,14 +1201,38 @@
       ]
     },
     "limitations": [
-      { "title": "Single sqlite store in the sandbox", "detail": "Projects, datasets, layers, report definitions and workflow run records live in one sqlite database tied to this sandbox instance (Prisma sqlite; the canonical schema targets Postgres). There is no replication or external backup; deleting the store deletes the data." },
-      { "title": "No authentication on /api/geoos routes", "detail": "Any browser session can read and write projects, datasets, layers, reports and run records. There are per-IP in-memory rate limits but no identity, no API keys and no roles." },
-      { "title": "Keyless basemaps and upstream services", "detail": "Tiles come from OpenStreetMap and Esri; geocoding from Nominatim; climate and elevation from Open-Meteo (Copernicus DEM GLO-90); routing from the OSRM public demo server. All are keyless public endpoints, so availability and fair-use policies are outside GEO OS control and upstream outages surface as 502 responses." },
-      { "title": "8 MB upload caps", "detail": "Dataset ingest, raster analysis and terrain3d all cap uploads at 8 MB (raw text bytes, or decoded bytes for base64 binary payloads). Imports are additionally capped at 50,000 features." },
-      { "title": "Non-WGS84 rasters stored unreprojected", "detail": "GeoTIFF footprints are taken from the file tags without reprojection. A raster in a projected CRS is stored with a crsNote warning and its footprint may be misplaced on the map; there is no on-the-fly raster reprojection." },
-      { "title": "In-memory cache and rate limits reset on restart", "detail": "The server TTL caches (places 1 h, climate and routes 10 min, elevation 1 h) and the per-IP rate buckets live in process memory and disappear on server restart." },
-      { "title": "Shapefile and WKT exports are 2D", "detail": "Z and M coordinates are dropped by the shapefile writer and the WKT exporter; KMZ export is an uncompressed STORE zip." },
-      { "title": "Search, Table and Console are landing this wave", "detail": "Those three desktop apps are being built in the current wave and are documented as in progress here; everything else documented above is shipped and verified." }
+      {
+        "title": "Single sqlite store in the sandbox",
+        "detail": "Projects, datasets, layers, report definitions and workflow run records live in one sqlite database tied to this sandbox instance (Prisma sqlite; the canonical schema targets Postgres). There is no replication or external backup; deleting the store deletes the data."
+      },
+      {
+        "title": "No authentication on /api/geoos routes",
+        "detail": "Any browser session can read and write projects, datasets, layers, reports and run records. There are per-IP in-memory rate limits but no identity, no API keys and no roles."
+      },
+      {
+        "title": "Keyless basemaps and upstream services",
+        "detail": "Tiles come from OpenStreetMap and Esri; geocoding from Nominatim; climate and elevation from Open-Meteo (Copernicus DEM GLO-90); routing from the OSRM public demo server. All are keyless public endpoints, so availability and fair-use policies are outside GEO OS control and upstream outages surface as 502 responses."
+      },
+      {
+        "title": "8 MB upload caps",
+        "detail": "Dataset ingest, raster analysis and terrain3d all cap uploads at 8 MB (raw text bytes, or decoded bytes for base64 binary payloads). Imports are additionally capped at 50,000 features."
+      },
+      {
+        "title": "Non-WGS84 rasters stored unreprojected",
+        "detail": "GeoTIFF footprints are taken from the file tags without reprojection. A raster in a projected CRS is stored with a crsNote warning and its footprint may be misplaced on the map; there is no on-the-fly raster reprojection."
+      },
+      {
+        "title": "In-memory cache and rate limits reset on restart",
+        "detail": "The server TTL caches (places 1 h, climate and routes 10 min, elevation 1 h) and the per-IP rate buckets live in process memory and disappear on server restart."
+      },
+      {
+        "title": "Shapefile and WKT exports are 2D",
+        "detail": "Z and M coordinates are dropped by the shapefile writer and the WKT exporter; KMZ export is an uncompressed STORE zip."
+      },
+      {
+        "title": "Search, Table and Console are landing this wave",
+        "detail": "Those three desktop apps are being built in the current wave and are documented as in progress here; everything else documented above is shipped and verified."
+      }
     ]
   }
 }

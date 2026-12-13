@@ -38,7 +38,7 @@ for (const key of REQUIRED_SECTIONS) {
   check(`section present: ${key}`, Object.prototype.hasOwnProperty.call(sections, key), "missing from served doc");
 }
 check("getting-started has 9 steps", (sections["getting-started"]?.steps ?? []).length === 9, `got ${(sections["getting-started"]?.steps ?? []).length}`);
-check("apps has 18 entries", (sections.apps ?? []).length === 18, `got ${(sections.apps ?? []).length}`);
+check("apps has 24 entries", (sections.apps ?? []).length === 24, `got ${(sections.apps ?? []).length}`);
 check("api has 30 entries", (sections.api ?? []).length === 30, `got ${(sections.api ?? []).length}`);
 check("no em dash in served doc", !JSON.stringify(doc.body).includes("\u2014"), "em dash found in served doc");
 
@@ -71,7 +71,7 @@ check("no-match query returns 0 hits", searchEmpty.status === 200 && (searchEmpt
 console.log("== verify-help: app ids match the desktop APPS list ==");
 // Embedded verbatim from src/components/geoos/desktop.tsx APPS array (read at
 // documentation time; the Help docs must never drift from the dock).
-const DESKTOP_APPS = ["map", "catalogue", "data", "analysis", "converter", "place", "projects", "departments", "status", "rasterlab", "export", "viewer3d", "workflows", "reports", "search", "table", "console", "help"];
+const DESKTOP_APPS = ["map", "catalogue", "data", "analysis", "converter", "place", "projects", "departments", "status", "rasterlab", "export", "viewer3d", "workflows", "reports", "search", "table", "console", "help", "survey", "governance", "admin", "utilities", "surveying", "field"];
 const docAppIds = (sections.apps ?? []).map((a) => a.id);
 check("app id sets equal (order included)", JSON.stringify(docAppIds) === JSON.stringify(DESKTOP_APPS), `docs ${JSON.stringify(docAppIds)} vs desktop ${JSON.stringify(DESKTOP_APPS)}`);
 
@@ -88,7 +88,14 @@ for (const f of REQUIRED_EXPORT) check(`export format present: ${f}`, exportName
 console.log("== verify-help: documented API paths all answer (never 404) ==");
 // Create real rows so parameterized GETs exercise the real handlers.
 const tinyFc = { type: "FeatureCollection", features: [{ type: "Feature", geometry: { type: "Point", coordinates: [67.01, 24.86] }, properties: { name: "verify-help pin" } }] };
-const mkDs = await postJson("/api/geoos/datasets", { name: "Verify Help Dataset", format: "geojson", content: JSON.stringify(tinyFc) });
+let mkDs = null;
+for (let attempt = 0; attempt < 5; attempt++) {
+  mkDs = await postJson("/api/geoos/datasets", { name: "Verify Help Dataset", format: "geojson", content: JSON.stringify(tinyFc) });
+  if (mkDs.status !== 429) break;
+  const retryAfter = Number(mkDs.body?.retryAfterSec ?? 5);
+  console.log(`  setup dataset POST rate limited, honest backoff ${retryAfter}s (attempt ${attempt + 1})`);
+  await new Promise((r) => setTimeout(r, (retryAfter + 1) * 1000));
+}
 check("setup: dataset POST 201", mkDs.status === 201, `status ${mkDs.status}`);
 const dsId = mkDs.body?.dataset?.id;
 check("setup: dataset id returned", typeof dsId === "string" && dsId.length > 5, JSON.stringify(mkDs.body).slice(0, 160));

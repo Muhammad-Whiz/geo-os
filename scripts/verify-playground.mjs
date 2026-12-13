@@ -42,7 +42,7 @@ try {
 // ---------- 1. catalogue structure ----------
 console.log("== catalogue structure ==");
 const ids = ENDPOINTS.map((e) => e.id);
-check("catalogue has 50 endpoints", ENDPOINTS.length === 50, `got ${ENDPOINTS.length}`);
+check("catalogue has 62 endpoints", ENDPOINTS.length === 62, `got ${ENDPOINTS.length}`);
 check("endpoint ids unique", new Set(ids).size === ENDPOINTS.length, `${ids.length} ids, ${new Set(ids).size} unique`);
 check("every path starts with /api/", ENDPOINTS.every((e) => e.path.startsWith("/api/")), ENDPOINTS.filter((e) => !e.path.startsWith("/api/")).map((e) => e.id).join(", "));
 check("no duplicate method+path pairs", (() => {

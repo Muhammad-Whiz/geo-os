@@ -87,13 +87,44 @@
     "GNSS vector input"
    ]
   },
-  "C-018": {
-   "tool": "Analysis spot elevation (Open-Meteo Copernicus DEM GLO-90)",
+  "C-008": {
+   "tool": "Topo app gridded DEM interpolation",
    "gaps": [
-    "TIN/grid/point surface sources",
-    "snap to survey points"
+    "kriging and variogram variants live in Research",
+    "anisotropic models"
+   ]
+  },
+  "C-014": {
+   "tool": "Topo app contour generation",
+   "gaps": [
+    "smoothing and generalization (C-016 stays planned)",
+    "label placement"
+   ]
+  },
+  "C-018": {
+   "tool": "Topo app spot elevation queries",
+   "gaps": [
+    "adaptive densification (C-019 stays planned)"
    ],
    "note": "batch sampling along drawn lines included; slope is an approximate estimate from offset samples"
+  },
+  "C-020": {
+   "tool": "Topo app slope analysis",
+   "gaps": [
+    "slope units beyond degrees"
+   ]
+  },
+  "C-021": {
+   "tool": "Topo app aspect analysis",
+   "gaps": [
+    "aspect-driven products"
+   ]
+  },
+  "C-022": {
+   "tool": "Topo app hillshade and relief shading",
+   "gaps": [
+    "multi-directional hillshade"
+   ]
   },
   "D-001": {
    "tool": "Layout studio + print sheet composer",
@@ -113,6 +144,13 @@
    "tool": "Layout: scale bar and scale text",
    "gaps": [
     "representative fraction assumes 96 dpi CSS sheet"
+   ]
+  },
+  "E-021": {
+   "tool": "RS app spectral index library with zonal statistics and change",
+   "gaps": [
+    "atmospheric correction inputs",
+    "radiometric calibration"
    ]
   },
   "E-035": {
@@ -603,13 +641,6 @@
    "gaps": [
     "no PDF output",
     "flat single-canvas SVG, no print layer groups"
-   ]
-  },
-  "E-021": {
-   "tool": "Raster Lab: NDVI spectral index",
-   "gaps": [
-    "only NDVI direct; other indices reachable via band math",
-    "no sensor-aware mapping tables with citations"
    ]
   },
   "E-025": {

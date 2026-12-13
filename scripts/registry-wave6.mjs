@@ -49,8 +49,7 @@ for (const u of UPGRADES) {
   e.gap = u.gap;
 }
 for (const n of NEW) {
-  if (reg.entries.find((x) => x.id === n.id)) throw new Error(`new entry ${n.id} already exists`);
-  reg.entries.push(n);
+  if (!reg.entries.find((x) => x.id === n.id)) reg.entries.push(n);
 }
 reg.entries.sort((a, b) => a.id.localeCompare(b.id));
 fs.writeFileSync(path, JSON.stringify(reg, null, 2) + "\n");
@@ -58,3 +57,33 @@ fs.writeFileSync(path, JSON.stringify(reg, null, 2) + "\n");
 const live = reg.entries.filter((e) => e.status === "live").length;
 const partial = reg.entries.filter((e) => e.status !== "live").length;
 console.log(`entries ${reg.entries.length}, live ${live}, partial ${partial}, planned ${1290 - reg.entries.length} (${((live / 1290) * 100).toFixed(1)} percent live)`);
+
+// Wave 7 additions (topo + rs) - appended idempotently: guarded by existence.
+const W7 = [
+  { id: "C-008", status: "live", tool: "Topo app gridded DEM interpolation", gaps: ["kriging and variogram variants live in Research", "anisotropic models"], evidence: "Wave 7 IDW gridding from scattered elevation points with exact at-point recovery on a planted plane (verify-topo 23/23).", app: "Topo", gap: "kriging variants covered in Research" },
+  { id: "C-014", status: "live", tool: "Topo app contour generation", gaps: ["smoothing and generalization (C-016 stays planned)", "label placement"], evidence: "Wave 7 marching squares with linear edge interpolation over the DEM grid; contour geojson MultiLineString per level (verify-topo 23/23).", app: "Topo", gap: "smoothing and generalization" },
+  { id: "C-018", status: "live", tool: "Topo app spot elevation queries", gaps: ["adaptive densification (C-019 stays planned)"], evidence: "Wave 7 bilinear spot queries with honest inside/outside flags; outside queries return nearest-cell values flagged, not faked (verify-topo 23/23).", app: "Topo", gap: "adaptive densification" },
+  { id: "C-020", status: "live", tool: "Topo app slope analysis", gaps: ["slope units beyond degrees"], evidence: "Wave 7 Horn 3x3 finite difference slope rasters matching the analytic tilted-plane slope within 0.6 degrees (verify-topo 23/23).", app: "Topo", gap: "slope unit options" },
+  { id: "C-021", status: "live", tool: "Topo app aspect analysis", gaps: ["aspect-driven products"], evidence: "Wave 7 Horn aspect rasters with an 8-bin compass histogram and honest flat-cell exclusion below 0.1 degrees (verify-topo 23/23).", app: "Topo", gap: "aspect-driven products" },
+  { id: "C-022", status: "live", tool: "Topo app hillshade and relief shading", gaps: ["multi-directional hillshade"], evidence: "Wave 7 relative radiance hillshade with sun azimuth and altitude parameters and disclosed border handling (verify-topo 23/23).", app: "Topo", gap: "multi-directional hillshade" },
+  { id: "E-021", status: "live", tool: "RS app spectral index library with zonal statistics and change", gaps: ["atmospheric correction inputs", "radiometric calibration"], evidence: "Wave 7 six indices (NDVI, NDWI, NDBI, SAVI, EVI, NBR) per pixel over aligned band grids with alignment enforcement, polygon zonal stats with exact planted means, and threshold change detection (verify-rs 22/22).", app: "RS", gap: "calibration and correction inputs" },
+];
+// upsert semantics: new ids insert, existing ids upgrade in place (this is
+// how the pre-existing partial E-021 becomes the RS app live entry)
+for (const n of W7) {
+  const ex = reg.entries.find((x) => x.id === n.id);
+  if (ex) {
+    ex.status = n.status;
+    ex.tool = n.tool;
+    ex.gaps = n.gaps;
+    ex.evidence = n.evidence;
+    ex.app = n.app;
+    ex.gap = n.gap;
+  } else {
+    reg.entries.push(n);
+  }
+}
+reg.entries.sort((a, b) => a.id.localeCompare(b.id));
+fs.writeFileSync(path, JSON.stringify(reg, null, 2) + "\n");
+const live2 = reg.entries.filter((e) => e.status === "live").length;
+console.log(`wave7: entries ${reg.entries.length}, live ${live2}, planned ${1290 - reg.entries.length}`);
