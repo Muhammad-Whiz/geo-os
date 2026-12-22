@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="300" viewBox="0 0 1200 300" role="img" aria-label="geo-os banner">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#84cc16">
+        <animate attributeName="stop-color" values="#84cc16;#f97316;#84cc16" dur="8s" repeatCount="indefinite"/>
+      </stop>
+      <stop offset="100%" stop-color="#f97316">
+        <animate attributeName="stop-color" values="#f97316;#84cc16;#f97316" dur="8s" repeatCount="indefinite"/>
+      </stop>
+    </linearGradient>
+    <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M 40 0 L 0 0 0 40" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="1"/>
+    </pattern>
+    <radialGradient id="glow" cx="50%" cy="42%" r="60%">
+      <stop offset="0%" stop-color="rgba(255,255,255,0.22)"/>
+      <stop offset="100%" stop-color="rgba(0,0,0,0)"/>
+    </radialGradient>
+  </defs>
+  <rect width="1200" height="300" fill="url(#bg)"/>
+  <rect width="1200" height="300" fill="url(#grid)"/>
+  <rect width="1200" height="300" fill="url(#glow)"/>
+  <circle cx="1080" cy="70" r="90" fill="rgba(255,255,255,0.06)">
+    <animate attributeName="r" values="90;104;90" dur="6s" repeatCount="indefinite"/>
+  </circle>
+  <circle cx="130" cy="240" r="70" fill="rgba(0,0,0,0.10)">
+    <animate attributeName="cy" values="240;230;240" dur="7s" repeatCount="indefinite"/>
+  </circle>
+  <text x="60" y="150" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="54" font-weight="800" fill="#ffffff">GEO-OS — Professional Geospatial Operating System</text>
+  <text x="60" y="200" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="22" font-weight="400" fill="rgba(255,255,255,0.88)">A desktop-style geospatial workbench in the browser</text>
+  <text x="60" y="252" font-family="Consolas, monospace" font-size="16" fill="rgba(255,255,255,0.65)">github.com/Muhammad-Whiz/geo-os</text>
+</svg>
